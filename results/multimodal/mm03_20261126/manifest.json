@@ -1,7 +1,7 @@
 {
   "method": "M1Piper-MM03-StabilityHierarchy-DMO-v1",
   "status": "in_progress",
-  "as_of_beijing": "2026-11-29T00:00:25+08:00",
+  "as_of_beijing": "2026-11-29T01:46:45+08:00",
   "registration": "results/planning/multimodal_mm03_20261126/registration.json",
   "registration_commit": "e3e47e88d79ebef4a1adec638f86baffcc54916f",
   "host": "autodl-d57",
@@ -25,7 +25,7 @@
     "C": 4
   },
   "hardware_motion_commands": 0,
-  "milestone": "2026-11-29 跨日运行记录",
+  "milestone": "r60 工作块",
   "runtime": {
     "supervisor": {
       "pid": 489638,
@@ -178,41 +178,41 @@
   "raw_case_table": "physical_cases.jsonl",
   "budget": "budget.json",
   "resource_samples": {
-    "samples": 9073,
+    "samples": 9390,
     "initial": {
       "A": 7,
       "B": 7,
       "C": 4
     },
     "current": {
-      "beijing": "2026-11-29T00:00:16+08:00",
-      "time": 1795881616.7209063,
-      "cpu_stat": "usage_usec 1144205268870\nuser_usec 1098109092998\nsystem_usec 46096175871\nnr_periods 1147301\nnr_throttled 480\nthrottled_usec 392500631",
+      "beijing": "2026-11-29T01:46:35+08:00",
+      "time": 1795887995.4095247,
+      "cpu_stat": "usage_usec 1218454540473\nuser_usec 1168517699911\nsystem_usec 49936840561\nnr_periods 1211088\nnr_throttled 567\nthrottled_usec 399609808",
       "cpu_quota": "2500000 100000",
-      "ram_bytes": "126700756992",
+      "ram_bytes": "117523517440",
       "ram_limit_bytes": "128849018880",
-      "disk_free_bytes": 543371202560,
-      "gpu_name_usedMiB_totalMiB_utilPC": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 28199, 97887, 28",
+      "disk_free_bytes": 524332662784,
+      "gpu_name_usedMiB_totalMiB_utilPC": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 8723, 97887, 13",
       "inference": {
-        "calls": 44938,
-        "forwards": 18573,
-        "max_batch": 15,
-        "mean_batch": 2.4195337317611587,
-        "queue_wait_mean_ms": 1.6756425749907942,
+        "calls": 715975,
+        "forwards": 337524,
+        "max_batch": 17,
+        "mean_batch": 2.1212565624962965,
+        "queue_wait_mean_ms": 1.614304833256452,
         "device": "cuda",
         "queued": 0,
-        "models": 1,
-        "graph_calls": 18572,
-        "cached_graphs": 14,
+        "models": 19,
+        "graph_calls": 337520,
+        "cached_graphs": 48,
         "coalesce_ms": 0.7,
-        "eager_width_15_batches": 1,
-        "peak_torch_allocated_bytes": 508440576,
+        "eager_width_15_batches": 4,
+        "peak_torch_allocated_bytes": 1120294400,
         "pid": 489648
       },
       "memory_components_bytes": {
-        "anon": 17374597120,
-        "file": 108380114944,
-        "shmem": 204845056
+        "anon": 22006673408,
+        "file": 94519570432,
+        "shmem": 131141632
       },
       "lane_pids": {
         "inference": 489648,
@@ -230,19 +230,19 @@
     {
       "method": "D23",
       "seed": 1701,
-      "round": 25,
-      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r25/D23/seed1701/paired/full.pt",
-      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r25/D23/seed1701/paired/deploy.pt",
-      "receipt": "/root/autodl-tmp/mm03-20261126/B/rounds/r25/D23/seed1701/paired/receipt.json",
-      "full_sha256": "c3244dfa979cae44a4719750276ebb1c0a124398cbfde1072b27e23ad28a2a34",
-      "deploy_sha256": "6e9f33e8d9b441c12ec43ed9e731dc91fc6949f862a107710a16b1617437fbf5",
+      "round": 60,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r60/D23/seed1701/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r60/D23/seed1701/paired/deploy.pt",
+      "receipt": "/root/autodl-tmp/mm03-20261126/B/rounds/r60/D23/seed1701/paired/receipt.json",
+      "full_sha256": "3d17829a108a14193e817a9248a425985cac51b60a6d0164efb4e4f6fb97db6e",
+      "deploy_sha256": "df43c3d98424cf9a9fa1f5f3187abe960c9ceaa7fcc360a21d8fc542f609fbe5",
       "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1701/block0/deploy.pt",
       "rank": [
         0,
         0,
-        6,
-        -4,
-        -25
+        8,
+        -6,
+        -60
       ],
       "development": [
         {
@@ -257,7 +257,7 @@
           "side": "pull",
           "goal": 25,
           "success": false,
-          "events": 1
+          "events": 4
         },
         {
           "scene": "tr_nominal",
@@ -271,7 +271,7 @@
           "side": "push",
           "goal": 25,
           "success": false,
-          "events": 2
+          "events": 1
         },
         {
           "scene": "va_pose",
@@ -550,19 +550,19 @@
     {
       "method": "H9",
       "seed": 1702,
-      "round": 46,
-      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r46/H9/seed1702/paired/full.pt",
-      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r46/H9/seed1702/paired/deploy.pt",
-      "receipt": "/root/autodl-tmp/mm03-20261126/B/rounds/r46/H9/seed1702/paired/receipt.json",
-      "full_sha256": "592f9fa36d3f882b9562c4b5662c92f8a1a6acfda668bd74a853ed8a8e7ba488",
-      "deploy_sha256": "7d1e0fc8254cd1c38aa569b396c54abecbb428488ca79ae84ef7488444d741fa",
+      "round": 59,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r59/H9/seed1702/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r59/H9/seed1702/paired/deploy.pt",
+      "receipt": "/root/autodl-tmp/mm03-20261126/B/rounds/r59/H9/seed1702/paired/receipt.json",
+      "full_sha256": "eb47ca37eb2dee9c9c393d98f7683deea91f5fd877b29565a379990e6699a799",
+      "deploy_sha256": "25e632aa182bbd332842733483807e3167a0400cbfd3c55c7dfa7dbb967e1c93",
       "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1702/block0/deploy.pt",
       "rank": [
         0,
         0,
-        12,
-        0,
-        -46
+        15,
+        -1,
+        -59
       ],
       "development": [
         {
@@ -570,49 +570,49 @@
           "side": "pull",
           "goal": 15,
           "success": false,
-          "events": 1
+          "events": 0
         },
         {
           "scene": "tr_nominal",
           "side": "pull",
           "goal": 25,
           "success": false,
-          "events": 4
+          "events": 10
         },
         {
           "scene": "tr_nominal",
           "side": "push",
+          "goal": 15,
+          "success": false,
+          "events": 1
+        },
+        {
+          "scene": "tr_nominal",
+          "side": "push",
+          "goal": 25,
+          "success": false,
+          "events": 4
+        },
+        {
+          "scene": "va_pose",
+          "side": "pull",
           "goal": 15,
           "success": false,
           "events": 0
         },
         {
-          "scene": "tr_nominal",
-          "side": "push",
-          "goal": 25,
-          "success": false,
-          "events": 4
-        },
-        {
-          "scene": "va_pose",
-          "side": "pull",
-          "goal": 15,
-          "success": false,
-          "events": 1
-        },
-        {
           "scene": "va_pose",
           "side": "pull",
           "goal": 25,
           "success": false,
-          "events": 1
+          "events": 0
         },
         {
           "scene": "va_pose",
           "side": "push",
           "goal": 15,
           "success": false,
-          "events": 1
+          "events": 0
         },
         {
           "scene": "va_pose",
@@ -966,36 +966,36 @@
   "planned_formal_cases": 324,
   "new_blind_opened": false,
   "B_current": {
-    "partition": "rounds/r59/collect",
-    "cases_done": 24,
-    "planned": 24,
+    "partition": "rounds/r61/collect",
+    "cases_done": 9,
+    "planned": 216,
     "workers": 18,
     "launch_workers": 7,
     "worker_target_source": "/root/autodl-tmp/mm03-20261126/resources/worker_targets.json",
-    "wall_s": 59.359802855178714,
-    "completed_here": 24,
-    "steps_here": 383498,
-    "steps_s": 6460.5672787631665,
+    "wall_s": 14.977166336029768,
+    "completed_here": 9,
+    "steps_here": 48035,
+    "steps_s": 3207.2154987318777,
     "resumed_cases": 0,
     "processes": [
-      490672,
-      490675,
-      490676,
-      490677,
-      490678,
-      490679,
-      490680,
-      490681,
-      490682,
-      490683,
-      490684,
-      490685,
-      490686,
-      490687,
-      490688,
-      490689,
-      490690,
-      490691
+      521103,
+      521106,
+      521107,
+      521108,
+      521109,
+      521110,
+      521111,
+      521112,
+      521113,
+      521114,
+      521115,
+      521116,
+      521117,
+      521118,
+      521119,
+      521120,
+      521121,
+      521122
     ]
   },
   "A_current": {
