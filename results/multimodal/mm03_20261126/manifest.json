@@ -1,7 +1,7 @@
 {
   "method": "M1Piper-MM03-StabilityHierarchy-DMO-v1",
   "status": "in_progress",
-  "as_of_beijing": "2026-11-28T23:38:15+08:00",
+  "as_of_beijing": "2026-11-28T23:57:27+08:00",
   "registration": "results/planning/multimodal_mm03_20261126/registration.json",
   "registration_commit": "e3e47e88d79ebef4a1adec638f86baffcc54916f",
   "host": "autodl-d57",
@@ -25,22 +25,22 @@
     "C": 4
   },
   "hardware_motion_commands": 0,
-  "milestone": "第58轮物理配对与世界模型并行实测",
+  "milestone": "第58轮训练吞吐与完整轮次核验",
   "runtime": {
     "supervisor": {
-      "pid": 469651,
-      "pid_stamp": "1193624771",
-      "started_beijing": "2026-11-28T23:14:40+08:00",
+      "pid": 489638,
+      "pid_stamp": "1193866209",
+      "started_beijing": "2026-11-28T23:54:54+08:00",
       "state": "running",
       "live": true
     },
     "inference": {
       "unit": "inference",
-      "attempt": 18,
-      "started_beijing": "2026-11-28T23:14:40+08:00",
-      "log": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt018.log",
-      "wrapper": 469653,
-      "wrapper_stamp": "1193624776",
+      "attempt": 19,
+      "started_beijing": "2026-11-28T23:54:54+08:00",
+      "log": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt019.log",
+      "wrapper": 489640,
+      "wrapper_stamp": "1193866214",
       "argv": [
         "/root/autodl-tmp/dog-and-arm-mm03/.conda/envs/arm-and-dog/bin/python",
         "-u",
@@ -49,10 +49,10 @@
         "--root",
         "/root/autodl-tmp/mm03-20261126"
       ],
-      "git_commit": "e0a93a946f94a6a74e1fc8c2a0010676758f1d87",
+      "git_commit": "72dfebebc75a3ed39c5911b6ffd5c7ebf50763b5",
       "state": "running",
-      "pid": 469656,
-      "pid_stamp": "1193624781",
+      "pid": 489648,
+      "pid_stamp": "1193866220",
       "live": true
     },
     "A": {
@@ -82,11 +82,11 @@
     },
     "B": {
       "unit": "B",
-      "attempt": 21,
-      "started_beijing": "2026-11-28T23:14:42+08:00",
-      "log": "/root/autodl-tmp/mm03-20261126/logs/B.attempt021.log",
-      "wrapper": 469664,
-      "wrapper_stamp": "1193624988",
+      "attempt": 22,
+      "started_beijing": "2026-11-28T23:54:57+08:00",
+      "log": "/root/autodl-tmp/mm03-20261126/logs/B.attempt022.log",
+      "wrapper": 489663,
+      "wrapper_stamp": "1193866425",
       "argv": [
         "/root/autodl-tmp/dog-and-arm-mm03/.venv/bin/python",
         "-u",
@@ -97,10 +97,10 @@
         "--workers",
         "7"
       ],
-      "git_commit": "e0a93a946f94a6a74e1fc8c2a0010676758f1d87",
+      "git_commit": "72dfebebc75a3ed39c5911b6ffd5c7ebf50763b5",
       "state": "running",
-      "pid": 469666,
-      "pid_stamp": "1193624993",
+      "pid": 489665,
+      "pid_stamp": "1193866431",
       "live": true
     },
     "C": {
@@ -178,46 +178,46 @@
   "raw_case_table": "physical_cases.jsonl",
   "budget": "budget.json",
   "resource_samples": {
-    "samples": 9007,
+    "samples": 9064,
     "initial": {
       "A": 7,
       "B": 7,
       "C": 4
     },
     "current": {
-      "beijing": "2026-11-28T23:38:09+08:00",
-      "time": 1795880289.2194314,
-      "cpu_stat": "usage_usec 1126393489755\nuser_usec 1081106737652\nsystem_usec 45286752102\nnr_periods 1134026\nnr_throttled 440\nthrottled_usec 388773171",
+      "beijing": "2026-11-28T23:57:15+08:00",
+      "time": 1795881435.6273508,
+      "cpu_stat": "usage_usec 1142593426520\nuser_usec 1096594025220\nsystem_usec 45999401299\nnr_periods 1145490\nnr_throttled 480\nthrottled_usec 392500631",
       "cpu_quota": "2500000 100000",
-      "ram_bytes": "126691921920",
+      "ram_bytes": "98296389632",
       "ram_limit_bytes": "128849018880",
-      "disk_free_bytes": 548818796544,
-      "gpu_name_usedMiB_totalMiB_utilPC": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 63280, 97887, 78",
+      "disk_free_bytes": 543936929792,
+      "gpu_name_usedMiB_totalMiB_utilPC": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 9346, 97887, 15",
       "inference": {
-        "calls": 48690,
-        "forwards": 19759,
-        "max_batch": 14,
-        "mean_batch": 2.4641935320613393,
-        "queue_wait_mean_ms": 1.6922642819814477,
+        "calls": 15630,
+        "forwards": 7060,
+        "max_batch": 13,
+        "mean_batch": 2.2138810198300285,
+        "queue_wait_mean_ms": 1.6726391330380435,
         "device": "cuda",
-        "queued": 2,
+        "queued": 1,
         "models": 1,
-        "graph_calls": 19759,
-        "cached_graphs": 14,
+        "graph_calls": 7060,
+        "cached_graphs": 13,
         "coalesce_ms": 0.7,
         "eager_width_15_batches": 0,
-        "peak_torch_allocated_bytes": 507838464,
-        "pid": 469656
+        "peak_torch_allocated_bytes": 473929728,
+        "pid": 489648
       },
       "memory_components_bytes": {
-        "anon": 82426150912,
-        "file": 42537525248,
-        "shmem": 218480640
+        "anon": 21349388288,
+        "file": 76138004480,
+        "shmem": 152969216
       },
       "lane_pids": {
-        "inference": 469656,
+        "inference": 489648,
         "A": 404015,
-        "B": 469666,
+        "B": 489665,
         "C": 411312,
         "video": 399173
       }
@@ -966,36 +966,36 @@
   "planned_formal_cases": 324,
   "new_blind_opened": false,
   "B_current": {
-    "partition": "rounds/r58/collect",
-    "cases_done": 24,
+    "partition": "rounds/r59/collect",
+    "cases_done": 9,
     "planned": 24,
     "workers": 18,
     "launch_workers": 7,
     "worker_target_source": "/root/autodl-tmp/mm03-20261126/resources/worker_targets.json",
-    "wall_s": 61.721484830603,
-    "completed_here": 24,
-    "steps_here": 410122,
-    "steps_s": 6644.720248153389,
+    "wall_s": 25.3315515127033,
+    "completed_here": 9,
+    "steps_here": 83882,
+    "steps_s": 3311.364483850693,
     "resumed_cases": 0,
     "processes": [
-      470795,
-      470798,
-      470799,
-      470800,
-      470801,
-      470802,
-      470803,
-      470804,
-      470805,
-      470806,
-      470807,
-      470808,
-      470809,
-      470810,
-      470811,
-      470812,
-      470813,
-      470814
+      490672,
+      490675,
+      490676,
+      490677,
+      490678,
+      490679,
+      490680,
+      490681,
+      490682,
+      490683,
+      490684,
+      490685,
+      490686,
+      490687,
+      490688,
+      490689,
+      490690,
+      490691
     ]
   },
   "A_current": {
@@ -1020,7 +1020,7 @@
   "cf32_concurrency_comparison": "performance/cf32_concurrency/decision.json",
   "cf32_concurrency_forecast": "performance/cf32_concurrency/forecast.json",
   "cf32_latency_evidence": "performance/cf32_latency/summary.json",
-  "current_forecast": "performance/cf32_latency/forecast.json",
+  "current_forecast": "performance/streamed_replay/r58_forecast.json",
   "cold_archive": "execution/storage/cold_archive.json",
   "shared_camera_evidence": "performance/shared_camera/full_membership.json",
   "shared_camera_concurrency": "performance/shared_camera/decision.json",
@@ -1037,5 +1037,6 @@
   "round50_seed_admission": "performance/wm_lanes/r50_admission.json",
   "streamed_replay_evidence": "performance/streamed_replay/layout_decision.json",
   "round58_seed_comparison": "performance/streamed_replay/r58_decision.json",
-  "round58_wm_comparison": "performance/streamed_replay/wm_decision.json"
+  "round58_wm_comparison": "performance/streamed_replay/wm_decision.json",
+  "round58_complete_timing": "performance/streamed_replay/r58_round_result.json"
 }
