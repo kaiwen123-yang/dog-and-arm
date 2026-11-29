@@ -51,6 +51,7 @@ def use_packed_native(path, round_id):
 
 
 def refresh_wm(s, *, direct_storage=False, indexed_exposures=False):
+    from learning.multimodal.mm03_exposure_cache import configured_exposures,tensor_digest
     from learning.multimodal.world_model import PerceptualDynamics
     from learning.multimodal.wm_replay import PhysicalReplay
     from scripts.multimodal.train_wm import physical_loss
@@ -68,8 +69,18 @@ def refresh_wm(s, *, direct_storage=False, indexed_exposures=False):
     rng = torch.Generator(device=DEVICE).manual_seed(s["data_seed"])
     cap_path = Path(s["members"]).parent/"phase_capacity.json"
     cap = read(cap_path) if indexed_exposures and cap_path.is_file() else {}
-    replay = PhysicalReplay(None, "train", DEVICE, episode_dirs=members, direct_storage=direct_storage,
-                            indexed_exposures=indexed_exposures, exposure_stride_limit=cap.get("wm_exposure_stride_bytes"))
+    setup_start = time.monotonic()
+    with configured_exposures(s["root"],s["round"],s["seed"],DEVICE,indexed_exposures) as (cache,cache_note):
+        replay = PhysicalReplay(None, "train", DEVICE, episode_dirs=members, direct_storage=direct_storage,
+                                indexed_exposures=indexed_exposures, exposure_stride_limit=cap.get("wm_exposure_stride_bytes"),
+                                exposure_cache=cache)
+    torch.cuda.synchronize(DEVICE)
+    replay_setup_s = time.monotonic()-setup_start
+    if cache_note.get("comparison_round"):
+        audit_start = time.monotonic()
+        vision = replay.parts["vision"]
+        cache_note.update(features_sha256=tensor_digest(vision.features),decision_frames_sha256=tensor_digest(vision.frame_ids),
+                          exposures=vision.written,decisions=len(vision.frame_ids),validation_s=time.monotonic()-audit_start)
     out.mkdir(parents=True, exist_ok=True)
     # The first comparison's current-student native paths become common training data
     # only after C freezes its winner. The registered 128 windows still total 128.
@@ -141,6 +152,7 @@ def refresh_wm(s, *, direct_storage=False, indexed_exposures=False):
                      loss=float(loss.detach()), grad=float(grad), **peak(DEVICE)))
     emit(out / "receipt.json", dict(stage="wm", retained=1000, paid=paid0+1000-step0,
          direct_replay_storage=direct_storage,indexed_exposures=indexed_exposures,
+         physical_replay_setup_s=replay_setup_s,exposure_cache=cache_note,
          rollback=paid0-step0, source=s["parent"], members=len(members), children=s["round"], wm=str(ck),
          batch=128, horizon=7, members_file=s["members"], wall_s_last_run=time.monotonic()-started,
          validation_h7_before=read(prior_value)["h7_loss"], validation_h7_after=validation_loss(),

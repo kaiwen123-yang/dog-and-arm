@@ -6,7 +6,8 @@ import numpy as np
 import torch
 
 from learning.b0.contact_clock import ContactClock
-from .world_model import FINGER_THRESHOLD_N, VISION_DIM, camera_features
+from .mm03_exposure_cache import encode_episode
+from .world_model import FINGER_THRESHOLD_N
 
 
 class ExposureRows:
@@ -36,7 +37,7 @@ class ExposureRows:
 
 class PhysicalReplay:
     def __init__(self, root, split, device, *, only=None, episode_dirs=None, direct_storage=False,
-                 indexed_exposures=False, exposure_stride_limit=None):
+                 indexed_exposures=False, exposure_stride_limit=None, exposure_cache=None):
         if indexed_exposures and not direct_storage:
             raise ValueError("Indexed camera exposures require direct replay storage")
         self.device, self.split = torch.device(device), split
@@ -88,13 +89,9 @@ class PhysicalReplay:
                     not np.allclose(np.diff(t)[valid], ContactClock.policy_dt, rtol=0, atol=2e-6) or
                     np.any(idx < -1) or np.any(idx[visible] != latest[visible])):
                 raise ValueError(f'{path}: invalid 20 ms intervals or future camera frame')
-            rgb, depth, mask = arr('rgb'), arr('depth'), arr('depth_valid')
-            # Index zero is an explicit missing RGB-D observation.
-            camera = [torch.zeros(1, VISION_DIM, device=self.device)]
-            for begin in range(0, len(rgb), 128):
-                sl = slice(begin, begin+128)
-                camera.append(camera_features(as_tensor(rgb[sl]), as_tensor(depth[sl]), as_tensor(mask[sl])))
-            vision = torch.cat(camera)
+            vision = exposure_cache.lookup(path.parent,len(image_t)) if exposure_cache is not None else None
+            if vision is None:
+                vision = encode_episode(path.parent,self.device)
             p, o, prev = (as_tensor(arr(k)).float() for k in ('proprio', 'object_state', 'previous_action'))
             action_key = ('executed_action_clipped' if (path.parent / 'executed_action_clipped.npy').is_file()
                           else 'action_clipped')
