@@ -135,6 +135,8 @@ def reached(root):
         milestones.append("第70轮宽度受限的三种子实训与整轮完成时间")
     if (root/"performance/20261129-native-width/cache_decision.json").is_file():
         milestones.append("世界模型冻结曝光特征的生产对照")
+    if (root/"performance/20261129-native-width/gpu_overlap_decision.json").is_file():
+        milestones.append("第71轮排队种子提前监督训练实测")
     return milestones
 
 

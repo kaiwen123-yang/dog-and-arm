@@ -243,9 +243,11 @@ def bounded_native_note(root,out,manifest):
                  "round_result.json","r70_forecast.json","ledger_check.json","check_capacity.py","check_features.py",
                  "check_ledgers.py","windows.py","round_result.py","cache_registration.json","cache_pilot.json",
                  "cache_fallback_check.json","cache_live_reader_check.json","gradient_repeat_check.json","cache_build.json","cache_activation.json",
-                 "cache_decision.json","cache_cleanup.json","exposure_probe.py","cache_lifecycle.py"):
+                 "cache_decision.json","cache_cleanup.json","exposure_probe.py","cache_lifecycle.py",
+                 "background_admitted_r71.json","background_d23_r71.json","gpu_overlap_decision.json",
+                 "overlap_bounds_check.json","gpu_only_fit.py","overlap_observer.py"):
         slimcopy(source/name,out/group/name)
-    for name in ("bounded_native_width.json","frozen_wm_exposures.json","verified_collection_memo.json"):
+    for name in ("bounded_native_width.json","frozen_wm_exposures.json","verified_collection_memo.json","early_d23.json"):
         slimcopy(root/"resources"/name,out/"execution/resources"/name)
     manifest["round70_throughput"]=(group/"r70_decision.json").as_posix()
     cap=read(source/"r70_allocation.json")
@@ -267,6 +269,12 @@ def bounded_native_note(root,out,manifest):
             note+=(f"第 {cache['round']} 轮原帧构建物理回放用时 {cache['source_setup_s']:.1f} 秒，"
                    f"使用已核验曝光特征的两个种子平均用时 {cache['average_cached_setup_s']:.1f} 秒。"
                    f"三个完整曝光表及决策帧索引的校验值相同。{chosen}")
+    overlap=read(source/"gpu_overlap_decision.json")
+    if overlap.get("valid"):
+        manifest["queued_seed_overlap"]=(group/"gpu_overlap_decision.json").as_posix()
+        note+=(f"第 71 轮在两个 CF32 种子均未完成时，第三个种子的 D23 组提前使用空闲资源。"
+               f"与上述两个物理池同时运行了 {overlap['overlap_seconds']/60:.1f} 分钟，"
+               f"此前已完成 {overlap['complete_stage_receipts_before_either_native'].get('wm',0):,} 次世界模型更新。")
     return note+f" [逐轮实测与恢复依据](../{OUT.as_posix()}/{group.as_posix()}/)"
 
 
