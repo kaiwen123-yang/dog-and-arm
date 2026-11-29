@@ -1,5 +1,5 @@
 {
-  "as_of_beijing": "2026-11-29T13:47:35+08:00",
+  "as_of_beijing": "2026-11-29T15:20:50+08:00",
   "observed_cohort": {
     "baseline_round": 2,
     "optimized_round": 4,
@@ -3593,13 +3593,64 @@
         "previous_full_stage_wall_s": 243.76252555847168,
         "extra_gradient_evaluations": 1,
         "source": "/root/autodl-tmp/mm03-20261126/B/rounds/r71/wm/seed1703/receipt.json"
+      },
+      {
+        "round": "r72",
+        "seed": "seed1701",
+        "paid": 1000,
+        "retained": 1000,
+        "graph_updates": 998,
+        "check": {
+          "loss_max_abs": 0.0,
+          "gradient_max_abs": 0.0
+        },
+        "last_run_wall_s": 39.61906179971993,
+        "previous_same_seed_wall_s": 42.38616335019469,
+        "full_stage_wall_s": 158.1752073764801,
+        "previous_full_stage_wall_s": 167.5673816204071,
+        "extra_gradient_evaluations": 1,
+        "source": "/root/autodl-tmp/mm03-20261126/B/rounds/r72/wm/seed1701/receipt.json"
+      },
+      {
+        "round": "r72",
+        "seed": "seed1702",
+        "paid": 1000,
+        "retained": 1000,
+        "graph_updates": 998,
+        "check": {
+          "loss_max_abs": 0.0,
+          "gradient_max_abs": 0.0
+        },
+        "last_run_wall_s": 41.32310950383544,
+        "previous_same_seed_wall_s": 44.2692503221333,
+        "full_stage_wall_s": 162.5760178565979,
+        "previous_full_stage_wall_s": 226.97125267982483,
+        "extra_gradient_evaluations": 1,
+        "source": "/root/autodl-tmp/mm03-20261126/B/rounds/r72/wm/seed1702/receipt.json"
+      },
+      {
+        "round": "r72",
+        "seed": "seed1703",
+        "paid": 1000,
+        "retained": 1000,
+        "graph_updates": 998,
+        "check": {
+          "loss_max_abs": 0.0,
+          "gradient_max_abs": 0.0
+        },
+        "last_run_wall_s": 45.635906444862485,
+        "previous_same_seed_wall_s": 47.71195558272302,
+        "full_stage_wall_s": 182.3614478111267,
+        "previous_full_stage_wall_s": 185.3033151626587,
+        "extra_gradient_evaluations": 1,
+        "source": "/root/autodl-tmp/mm03-20261126/B/rounds/r72/wm/seed1703/receipt.json"
       }
     ],
     "validation": "Two actual eager warmup updates and a matching loss/all-gradient check at the first replay of each WM process. Sampling, clipping and the AdamW step retain their registered order."
   },
   "native_dispatch": {
-    "measured_completed_reordered_batches": 489,
-    "counted_new_native_cases": 14245,
+    "measured_completed_reordered_batches": 494,
+    "counted_new_native_cases": 14365,
     "worker_counts": [
       4,
       6,
@@ -3648,40 +3699,48 @@
     "case_configurations": 12
   },
   "native_cf_resources": {
-    "B": 12,
+    "B": 4,
     "C": 8,
     "B_CF": 6,
     "B_GPU": 3,
-    "B_CF_slots": 1,
-    "changed_beijing": "2026-11-29T13:36:25+08:00",
-    "reason": "Lend two finished CF32 seeds' native slots to ordinary scoring",
+    "B_CF_slots": 3,
+    "changed_beijing": "2026-11-29T15:19:10+08:00",
+    "reason": "Return scoring slots to the three CF32 seeds",
     "A_finished": true,
     "C_finished": true,
     "candidates_frozen": false,
     "previous": {
-      "B": 4,
+      "B": 12,
       "C": 8,
       "B_CF": 6,
       "B_GPU": 3,
-      "B_CF_slots": 3
+      "B_CF_slots": 1
     },
     "B_throughput_before": {
-      "partition": "rounds/r71/development",
-      "cases_done": 3,
-      "planned": 8,
-      "workers": 4,
+      "partition": "rounds/r72/regression",
+      "cases_done": 20,
+      "planned": 20,
+      "workers": 12,
       "launch_workers": 7,
       "worker_target_source": "/root/autodl-tmp/mm03-20261126/resources/worker_targets.json",
-      "wall_s": 11.406066849827766,
-      "completed_here": 3,
-      "steps_here": 21739,
-      "steps_s": 1905.9155347952624,
+      "wall_s": 49.5652789901942,
+      "completed_here": 20,
+      "steps_here": 290270,
+      "steps_s": 5856.3172832624605,
       "resumed_cases": 0,
       "processes": [
-        721416,
-        721419,
-        721420,
-        721421
+        761835,
+        761838,
+        761839,
+        761840,
+        761841,
+        761842,
+        761843,
+        761844,
+        761845,
+        761846,
+        761847,
+        761848
       ]
     },
     "A_last_batch": {
@@ -3699,20 +3758,42 @@
       "timestamp": "2026-11-26T02:55:24.053452+00:00"
     },
     "central_inference": {
-      "calls": 2777242,
-      "forwards": 1278050,
+      "calls": 3412343,
+      "forwards": 1588243,
       "max_batch": 18,
-      "mean_batch": 2.1730307890927585,
-      "queue_wait_mean_ms": 1.72585446332901,
+      "mean_batch": 2.1485018350466523,
+      "queue_wait_mean_ms": 1.6928924214657748,
       "device": "cuda",
       "queued": 0,
       "models": 32,
-      "graph_calls": 1278025,
+      "graph_calls": 1588218,
       "cached_graphs": 48,
       "coalesce_ms": 0.7,
       "eager_width_15_batches": 25,
       "peak_torch_allocated_bytes": 1120340480,
       "pid": 586398
+    },
+    "workers": {
+      "B": 4,
+      "C": 8,
+      "B_CF": 6,
+      "B_GPU": 3,
+      "B_CF_slots": 3
+    },
+    "elastic_cf": {
+      "protocol": "mm03-ordinary-native-lease-v1",
+      "mode": "ordinary_reserved",
+      "changed_beijing": "2026-11-29T15:19:10+08:00",
+      "reserved_ordinary": 4,
+      "effective_ordinary_capacity": 4,
+      "effective_workers_per_cf": 6,
+      "borrowed_ordinary_cores": 0,
+      "additional_shared_cpu_slots": 0,
+      "measured_cgroup_cpu_cores": null,
+      "measured_gpu_free_GiB": null,
+      "host_available_bytes": null,
+      "estimated_incremental_host_bytes": 0,
+      "live_pool_sizes": {}
     }
   },
   "paired_native_throughput": {
