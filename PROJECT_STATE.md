@@ -1,9 +1,9 @@
 # 项目状态：完整多模态腿臂算法主线
 
 <!-- mm03-live -->
-## 2026-11-29 12:48 北京时间 · MM03 实际进度
+## 2026-11-29 13:09 北京时间 · MM03 实际进度
 
-A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、1,626,046、7,680、210,000、375,000 次。 云端 A complete, B running, C complete。原始回合与完整包位于 /root/autodl-tmp/mm03-20261126。第 70 轮按单种子最多 6 个原生物理进程计算资源并限制扩容，双种子和三种子同轮分别完成 57.9 与 79.2 次有效配对更新/分。 [逐轮实测与恢复依据](results/multimodal/mm03_20261126/performance/bounded_native/) [实测报告](reports/MULTIMODAL_MM03_RESULTS.md) · [恢复清单](results/multimodal/mm03_20261126/manifest.json)
+A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、1,637,376、7,680、210,000、378,600 次。 云端 A complete, B running, C complete。原始回合与完整包位于 /root/autodl-tmp/mm03-20261126。第 70 轮按单种子最多 6 个原生物理进程计算资源并限制扩容，双种子和三种子同轮分别完成 57.9 与 79.2 次有效配对更新/分。从冻结成员到完成 72 个开发评测用时 54.9 分钟，近期同类双种子轮次中位数为 68.8 分钟。 [逐轮实测与恢复依据](results/multimodal/mm03_20261126/performance/bounded_native/) [实测报告](reports/MULTIMODAL_MM03_RESULTS.md) · [恢复清单](results/multimodal/mm03_20261126/manifest.json)
 <!-- /mm03-live -->
 
 ## 2026-11-26 10:05 北京时间 · MM03 启动准备
