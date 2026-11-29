@@ -66,8 +66,10 @@ def refresh_wm(s, *, direct_storage=False, indexed_exposures=False):
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0001)
     optimizer.load_state_dict(parent["optimizer"])
     rng = torch.Generator(device=DEVICE).manual_seed(s["data_seed"])
+    cap_path = Path(s["members"]).parent/"phase_capacity.json"
+    cap = read(cap_path) if indexed_exposures and cap_path.is_file() else {}
     replay = PhysicalReplay(None, "train", DEVICE, episode_dirs=members, direct_storage=direct_storage,
-                            indexed_exposures=indexed_exposures)
+                            indexed_exposures=indexed_exposures, exposure_stride_limit=cap.get("wm_exposure_stride_bytes"))
     out.mkdir(parents=True, exist_ok=True)
     # The first comparison's current-student native paths become common training data
     # only after C freezes its winner. The registered 128 windows still total 128.
@@ -365,9 +367,12 @@ def train(s, data_cache=None):
             if type(n) is not int or not 1<=n<=25:
                 raise ValueError(f"Invalid frozen native worker count {n}")
             emit(allocation_path,native_allocation)
-            native = NativePool(n)
+            cap_path = Path(s["members"]).parent/"phase_capacity.json"
+            cohort = read(cap_path) if cap_path.is_file() else {}
+            ceiling = cohort.get("native_width_ceiling") if cohort.get("membership")==s["members"] else None
+            native = NativePool(n,worker_ceiling=ceiling)
             with (out / "native_pool_processes.jsonl").open("a") as f:
-                print(json.dumps(dict(workers=n,optimizer_pid=os.getpid(),native_pids=[w.pid for w in native.workers],
+                print(json.dumps(dict(workers=len(native.workers),worker_ceiling=ceiling,optimizer_pid=os.getpid(),native_pids=[w.pid for w in native.workers],
                                       checkpoint=str(parent_path))),file=f)
     totals = dict(model_updates=0, model_queries=0, native_substeps=0, legal_model_slots=0,
                   command_label_draws=0, bc_rows=0)

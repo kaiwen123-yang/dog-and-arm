@@ -190,7 +190,14 @@ def reconcile_locked(root, base, *, live=None, memory=None):
                 try:
                     available=memory_available() if memory is None else memory
                     largest=max_private_bytes(actual)
-                    if eight_requested(root):
+                    ceiling=8
+                    if (root/"resources/bounded_native_width.json").is_file():
+                        capacities=(p for p in (root/"B/rounds").glob("r*/phase_capacity.json") if p.parent.name[1:].isdigit())
+                        latest=max(capacities,key=lambda p:int(p.parent.name[1:]),default=None)
+                        if latest is not None:
+                            ceiling=read(latest).get("native_width_ceiling",8)
+                    width=min(width,ceiling)
+                    if ceiling>=8 and eight_requested(root):
                         try:
                             cpu_load,gpu_free,cpu_budget=eight_compute_headroom(root)
                         except (OSError,ValueError,subprocess.CalledProcessError):
@@ -200,7 +207,7 @@ def reconcile_locked(root, base, *, live=None, memory=None):
                                 available>=policy["minimum_host_reserve_bytes"]+growth8):
                             width=8
                     growth=sum(max(0,width-len(v)) for v in actual.values())*largest
-                    idle=(available>=policy["minimum_host_reserve_bytes"]+growth and largest>0)
+                    idle=(width>6 and available>=policy["minimum_host_reserve_bytes"]+growth and largest>0)
                 except (OSError,ValueError,subprocess.CalledProcessError):
                     pass  # retain the measured four-worker ordinary allocation when telemetry is unavailable
     # Top-level fields remain the admitted baseline for newly constructed pools.

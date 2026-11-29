@@ -11,7 +11,9 @@ from .world_model import FINGER_THRESHOLD_N, VISION_DIM, camera_features
 
 class ExposureRows:
     """A decision-time view of the original feature vectors, stored once per exposure."""
-    def __init__(self, example, decisions, frames):
+    def __init__(self, example, decisions, frames, stride_limit=None):
+        if stride_limit is not None and example.shape[1]*example.element_size()>stride_limit:
+            raise ValueError("Encoded exposure exceeds its frozen memory budget")
         self.features = example.new_empty((1 + frames, example.shape[1]))
         self.features[0].zero_()
         self.frame_ids = torch.empty(decisions, device=example.device, dtype=torch.long)
@@ -34,7 +36,7 @@ class ExposureRows:
 
 class PhysicalReplay:
     def __init__(self, root, split, device, *, only=None, episode_dirs=None, direct_storage=False,
-                 indexed_exposures=False):
+                 indexed_exposures=False, exposure_stride_limit=None):
         if indexed_exposures and not direct_storage:
             raise ValueError("Indexed camera exposures require direct replay storage")
         self.device, self.split = torch.device(device), split
@@ -136,7 +138,7 @@ class PhysicalReplay:
             for key, value in vals.items():
                 if indexed_exposures and key == 'vision':
                     if key not in self.parts:
-                        self.parts[key] = ExposureRows(value, capacity, frames)
+                        self.parts[key] = ExposureRows(value, capacity, frames,exposure_stride_limit)
                     self.parts[key].append(start, offset, idx, value)
                     continue
                 if direct_storage:

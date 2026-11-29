@@ -34,14 +34,17 @@ def receive(stream):
 
 
 class NativePool:
-    def __init__(self, workers):
+    def __init__(self, workers, *, worker_ceiling=None):
+        if worker_ceiling is not None and (type(worker_ceiling) is not int or not 1<=worker_ceiling<=25):
+            raise ValueError(f"Invalid native worker ceiling {worker_ceiling}")
+        self.worker_ceiling = worker_ceiling
         self.workers = []
         self.owner = {}
         socket = os.environ.get("MM03_INFERENCE_SOCKET")
         self.unit = os.environ.get("MM03_UNIT")
         self.run_root = (Path(socket).parent.parent if self.unit in ("B","C") and socket else None)
         self.clear_timing()
-        self.spawn(workers)
+        self.spawn(min(workers,worker_ceiling) if worker_ceiling is not None else workers)
         self.log_change("start",[],[w.pid for w in self.workers])
 
     def clear_timing(self):
@@ -62,7 +65,7 @@ class NativePool:
         if self.run_root is None:
             return
         wall = time.monotonic()-self.since
-        record = dict(utc=datetime.now(timezone.utc).isoformat(), reason=reason, pid=os.getpid(),
+        record = dict(utc=datetime.now(timezone.utc).isoformat(), reason=reason, pid=os.getpid(),worker_ceiling=self.worker_ceiling,
                       before=len(old), after=len(new), previous_native_pids=old, native_pids=new,
                       previous_windows=self.windows, previous_native_substeps=self.native_steps,
                       previous_reset_wall_s=self.reset_wall, previous_native_advance_wall_s=self.advance_wall,
@@ -86,6 +89,8 @@ class NativePool:
             return
         if type(n) is not int or not 1 <= n <= 25:
             raise ValueError(f"Invalid MM03 C native-worker target: {n!r}")
+        if self.worker_ceiling is not None:
+            n = min(n,self.worker_ceiling)
         if n != len(self.workers):
             old = [w.pid for w in self.workers]
             if n>len(old):

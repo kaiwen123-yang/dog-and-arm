@@ -88,7 +88,7 @@ def indexed_wm_bytes(record, episodes):
     # 109 float32 state/action/contact values, one mask, four int64 indices
     # and H7 start/contact temporaries fit in 768 bytes per decision. Two
     # copies of the nine-step (52+23)-float prefixes fit in 8 KiB per episode.
-    return (768*record["wm_rows"] + 1536*(1+record["wm_exposures"])
+    return (768*record["wm_rows"] + record.get("wm_exposure_stride_bytes",1536)*(1+record["wm_exposures"])
             + 8192*episodes + GPU_WORK_PER_OPTIMIZER)
 
 
@@ -123,6 +123,23 @@ def indexed_wm_lanes(spec, cap, conservative_bytes, current_lanes):
     if slots==cap["slots"] and lanes>=2 and wm_bytes<=conservative_bytes:
         return 2, wm_bytes
     return current_lanes, conservative_bytes
+
+
+def bounded_native_capacity(max_slots, host_free, gpu_free, table_bytes, wm_bytes, widths):
+    """Choose seeds, then simultaneous WM builders, then the widest enforceable native pool."""
+    choices = []
+    for width in widths:
+        host = table_bytes + 4*GIB + width*(5*GIB//2)
+        # The streamed actor uses one final row table. Reserve the larger of
+        # its BC/Adam workspace and the paired actor plus all native contexts.
+        light = max(table_bytes+GPU_WORK_PER_OPTIMIZER,table_bytes+3*GIB+width*(3*GIB//2))
+        slots,lanes = phase_capacity(max_slots,host_free,gpu_free,host,wm_bytes,light)
+        fits_one = host + HOST_HEADROOM <= host_free and max(wm_bytes,light) + GPU_HEADROOM <= gpu_free
+        choices.append((fits_one,slots,min(2,lanes),width,host,light))
+    best = max(choices)
+    if not best[0]:
+        best = min(choices,key=lambda entry:entry[3])
+    return best[1:]
 
 
 def allocation(root, membership, scope):
@@ -210,11 +227,32 @@ def allocation(root, membership, scope):
                 # Reserve CUDA/EGL space for the largest admitted idle native pool.
                 other_gpu=max(2*private_rows+GPU_WORK_PER_OPTIMIZER,
                               private_rows+3*GIB+max(8,native_width)*(3*GIB//2))
+                previous = read(folder/"phase_capacity.json") if (folder/"phase_capacity.json").is_file() else {}
+                pinned = previous.get("native_width_ceiling") if previous.get("membership")==str(membership) else None
+                active_legacy = (previous.get("membership")==str(membership) and pinned is None
+                                 and any(folder.glob("H9-WM/seed*/paired/native_pool_allocation.json")))
+                bounded = (record.get("verified_indexed_wm_budget") and native_width==6 and
+                           not active_legacy and
+                           (pinned is not None or round_storage_policy(root,membership,"bounded_native_width.json")))
+                if bounded:
+                    # Only the audited FP32 depth layout opts into the FP32 feature bound.
+                    # The trainer checks the actual encoded width before allocating the table.
+                    all_float32 = all(np.load(Path(p)/"depth.npy",mmap_mode="r",allow_pickle=False).dtype==np.float32
+                                      for p in wm_members)
+                    record["wm_exposure_stride_bytes"] = 768 if all_float32 else 1536
                 wm_gpu,direct=wm_replay_budget(root,membership,record)
-                slots,wm_slots=phase_capacity(min(requested,policy["max_slots"],phase["max_slots"]),
+                max_slots = min(requested,policy["max_slots"],phase["max_slots"])
+                slots,wm_slots=phase_capacity(max_slots,
                                                available,free,host_per_fit,wm_gpu,other_gpu)
                 if record.get("verified_indexed_wm_budget"):
                     wm_slots = min(wm_slots,2)
+                if bounded:
+                    if pinned is not None and (type(pinned) is not int or not 6<=pinned<=8):
+                        raise ValueError(f"Invalid frozen native width in {folder}")
+                    widths = (pinned,) if pinned is not None else (8,7,6)
+                    slots,wm_slots,width,host_per_fit,other_gpu = bounded_native_capacity(
+                        max_slots,available,free,private_rows,wm_gpu,widths)
+                    record.update(native_width_ceiling=width,private_host_estimate_per_fit=host_per_fit)
                 record.update(previous_uniform_slots=record["slots"],slots=slots,wm_slots=wm_slots,
                               gpu_estimate_other_fit=other_gpu,wm_admission_gpu_bytes=wm_gpu,
                               planned_direct_wm_storage=direct)
