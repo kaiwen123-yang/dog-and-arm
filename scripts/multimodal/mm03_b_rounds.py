@@ -1,8 +1,11 @@
 """Continuous B work blocks with matched data, replayable pair forks and an isolated terminal split."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+import hashlib
 from itertools import product
+import os
 from pathlib import Path
+import struct
 import subprocess
 import time
 
@@ -143,7 +146,60 @@ def preserve_initial_collection(root,r):
         freeze_file(immutable,snapshot)
 
 
+def collection_ledger_signatures(root):
+    sources,outputs = hashlib.sha256(),hashlib.sha256()
+    def include(digest,path):
+        digest.update(os.fsencode(path)+b"\0")
+        try:
+            stream=path.open("rb")
+        except FileNotFoundError:
+            digest.update(b"-")
+            return
+        # Rewrites can preserve size and mtime, even within the same ctime tick.
+        with stream:
+            size=os.fstat(stream.fileno()).st_size
+            digest.update(b"+"+struct.pack("<Q",size))
+            if size<=1024*1024:
+                digest.update(stream.read())
+            else:
+                for block in iter(lambda:stream.read(1024*1024),b""):
+                    digest.update(block)
+    for members in sorted((root/"B/rounds").glob("r*/members.json")):
+        folder=members.parent
+        for f in (members,folder/"collection_complete.json",folder/"collection_at_membership_freeze.json"):
+            include(sources,f)
+        for f in sorted((folder/"collect").glob("*/result.json")):
+            include(sources,f)
+        include(outputs,folder/"collection_actual.json")
+    return sources.hexdigest(),outputs.hexdigest()
+
+
 def collection_ledgers(root,terminal=False):
+    # A new member, late case, edited case or missing output invalidates the
+    # receipts together. Only identical snapshots with the same terminal flag reuse them.
+    if os.name!="posix" or not (root/"resources/verified_collection_memo.json").is_file():
+        return rebuild_collection_ledgers(root,terminal)
+    import fcntl
+    folder=root/"B/locks"
+    folder.mkdir(parents=True,exist_ok=True)
+    marker=folder/"collection_ledger_signature.json"
+    with (folder/"collection_ledger.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        src,out=collection_ledger_signatures(root)
+        check=dict(version=1,terminal=terminal,sources=src,outputs=out)
+        try:
+            cached=read(marker)
+        except (FileNotFoundError,ValueError):
+            cached=None
+        if cached==check:
+            return
+        rebuild_collection_ledgers(root,terminal)
+        after,outputs=collection_ledger_signatures(root)
+        if after==src:
+            emit(marker,dict(check,outputs=outputs))
+
+
+def rebuild_collection_ledgers(root,terminal=False):
     dirs = sorted((root/"B"/"rounds").glob("r*/members.json"))
     stages = [(int(p.parent.name[1:]),p.parent,read(p)) for p in dirs]
     first_pool = {}

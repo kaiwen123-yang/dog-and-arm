@@ -125,14 +125,14 @@ def indexed_wm_lanes(spec, cap, conservative_bytes, current_lanes):
     return current_lanes, conservative_bytes
 
 
-def bounded_native_capacity(max_slots, host_free, gpu_free, table_bytes, wm_bytes, widths):
+def bounded_native_capacity(max_slots, host_free, gpu_free, table_bytes, wm_bytes, widths, bridge_work_bytes=0):
     """Choose seeds, then simultaneous WM builders, then the widest enforceable native pool."""
     choices = []
     for width in widths:
         host = table_bytes + 4*GIB + width*(5*GIB//2)
         # The streamed actor uses one final row table. Reserve the larger of
         # its BC/Adam workspace and the paired actor plus all native contexts.
-        light = max(table_bytes+GPU_WORK_PER_OPTIMIZER,table_bytes+3*GIB+width*(3*GIB//2))
+        light = table_bytes + max(GPU_WORK_PER_OPTIMIZER,bridge_work_bytes,3*GIB+width*(3*GIB//2))
         slots,lanes = phase_capacity(max_slots,host_free,gpu_free,host,wm_bytes,light)
         fits_one = host + HOST_HEADROOM <= host_free and max(wm_bytes,light) + GPU_HEADROOM <= gpu_free
         choices.append((fits_one,slots,min(2,lanes),width,host,light))
@@ -250,9 +250,13 @@ def allocation(root, membership, scope):
                     if pinned is not None and (type(pinned) is not int or not 6<=pinned<=8):
                         raise ValueError(f"Invalid frozen native width in {folder}")
                     widths = (pinned,) if pinned is not None else (8,7,6)
+                    # Bridge binding holds its BC table while joining both the
+                    # physical (180 values) and actor (48 values) exposure columns.
+                    bridge_work = 3*GIB + 2*record["wm_exposures"]*(record["wm_exposure_stride_bytes"]+256)
                     slots,wm_slots,width,host_per_fit,other_gpu = bounded_native_capacity(
-                        max_slots,available,free,private_rows,wm_gpu,widths)
-                    record.update(native_width_ceiling=width,private_host_estimate_per_fit=host_per_fit)
+                        max_slots,available,free,private_rows,wm_gpu,widths,bridge_work)
+                    record.update(native_width_ceiling=width,private_host_estimate_per_fit=host_per_fit,
+                                  bridge_workspace_bound_bytes=bridge_work)
                 record.update(previous_uniform_slots=record["slots"],slots=slots,wm_slots=wm_slots,
                               gpu_estimate_other_fit=other_gpu,wm_admission_gpu_bytes=wm_gpu,
                               planned_direct_wm_storage=direct)

@@ -131,6 +131,10 @@ def reached(root):
         milestones.append("第45轮双种子与三种子真物理配对复测")
     if (root/"performance/20261128-streamed-replay/r58_round_result.json").is_file():
         milestones.append("第58轮训练吞吐与完整轮次核验")
+    if (root/"performance/20261129-native-width/round_result.json").is_file():
+        milestones.append("第70轮宽度受限的三种子实训与整轮完成时间")
+    if (root/"performance/20261129-native-width/cache_decision.json").is_file():
+        milestones.append("世界模型冻结曝光特征的生产对照")
     return milestones
 
 

@@ -232,6 +232,44 @@ def streamed_replay_note(root, out, manifest):
     return note + f" [第 58 轮吞吐与完整回执](../{OUT.as_posix()}/{group.as_posix()}/)"
 
 
+def bounded_native_note(root,out,manifest):
+    source=root/"performance/20261129-native-width"
+    decision=read(source/"r70_decision.json")
+    if not decision.get("valid"):
+        return ""
+    group=Path("performance/bounded_native")
+    for name in ("registration.json","admission_check.json","feature_check.json","cutover.json","r70_allocation.json",
+                 "r70_window_2.json","r70_window_3.json","r70_decision.json","r70_measurement_issue.json",
+                 "round_result.json","r70_forecast.json","ledger_check.json","check_capacity.py","check_features.py",
+                 "check_ledgers.py","windows.py","round_result.py","cache_registration.json","cache_pilot.json",
+                 "cache_fallback_check.json","cache_live_reader_check.json","gradient_repeat_check.json","cache_build.json","cache_activation.json",
+                 "cache_decision.json","cache_cleanup.json","exposure_probe.py","cache_lifecycle.py"):
+        slimcopy(source/name,out/group/name)
+    for name in ("bounded_native_width.json","frozen_wm_exposures.json","verified_collection_memo.json"):
+        slimcopy(root/"resources"/name,out/"execution/resources"/name)
+    manifest["round70_throughput"]=(group/"r70_decision.json").as_posix()
+    cap=read(source/"r70_allocation.json")
+    note=(f"第 70 轮按单种子最多 {cap['native_width_ceiling']} 个原生物理进程计算资源并限制扩容，"
+          f"双种子和三种子同轮分别完成 {decision['two_updates_min']:.1f} 与 "
+          f"{decision['three_updates_min']:.1f} 次有效配对更新/分。")
+    result=read(source/"round_result.json")
+    if result:
+        manifest["round70_complete_timing"]=(group/"round_result.json").as_posix()
+        note+=(f"从冻结成员到完成 72 个开发评测用时 {result['after_members_minutes']:.1f} 分钟，"
+               f"近期同类双种子轮次中位数为 {result['ordinary_two_seed_median_after_members']:.1f} 分钟。")
+    if (source/"r70_forecast.json").is_file():
+        manifest["current_forecast"]=(group/"r70_forecast.json").as_posix()
+    cache=read(source/"cache_decision.json")
+    if cache:
+        manifest["wm_exposure_cache_comparison"]=(group/"cache_decision.json").as_posix()
+        if cache.get("valid"):
+            chosen="后续刷新继续复用该快照。" if cache["retained"] else "后续刷新继续从原帧构建。"
+            note+=(f"第 {cache['round']} 轮原帧构建物理回放用时 {cache['source_setup_s']:.1f} 秒，"
+                   f"使用已核验曝光特征的两个种子平均用时 {cache['average_cached_setup_s']:.1f} 秒。"
+                   f"三个完整曝光表及决策帧索引的校验值相同。{chosen}")
+    return note+f" [逐轮实测与恢复依据](../{OUT.as_posix()}/{group.as_posix()}/)"
+
+
 def mirror_records(root,out):
     small=("background_handoff.json","A/design.json","A/channel_results.json","A/command_reference.json","A/budget.json","A/low/compatibility.json",
            "A/completion.json","A/complete.json","B/teacher_registration.json","B/candidate_freeze.json",
@@ -530,6 +568,7 @@ def snapshot(root,repo,milestone):
         if (trial_dir/"forecast.json").is_file():
             manifest["cf32_concurrency_forecast"]="performance/cf32_concurrency/forecast.json"
     streamed_note = streamed_replay_note(root,out,manifest)
+    native_note = bounded_native_note(root,out,manifest)
     write(out/"manifest.json",manifest)
     write(out/"budget.json",cost)
     (out/"physical_cases.jsonl").write_text("".join(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\n" for r in rows))
@@ -570,6 +609,8 @@ def snapshot(root,repo,milestone):
         report+=[latency_text+f" [同批次计时、生产吞吐与最新估时](../{OUT.as_posix()}/performance/cf32_latency/README.md)"]
     if streamed_note:
         report.append(streamed_note)
+    if native_note:
+        report.append(native_note)
     report+=["","## 视频与恢复",f"MM02 的四条原轨迹共 {len(videos)} 个全程或局部视频。[同回合视频索引](../{OUT.as_posix()}/videos/mm02/index.json)"]
     for example in read(root/"videos/mm03/examples.json").get("videos",[]):
         label="完整教师" if example["teacher_decisions"] else "全程学生"
@@ -639,7 +680,8 @@ def snapshot(root,repo,milestone):
     s=state.read_text()
     start,end="<!-- mm03-live -->","<!-- /mm03-live -->"
     i=s.find(start);j=s.find(end)
-    speed_note=(resource_note+" ") if resource_note else (latency_text+" ") if latency_text else ""
+    current_native = native_note.replace("](../"+OUT.as_posix(),"]("+OUT.as_posix())
+    speed_note=(current_native+" ") if current_native else (resource_note+" ") if resource_note else (latency_text+" ") if latency_text else ""
     entry=(f"{start}\n## {stamp[:16].replace('T',' ')} 北京时间 · MM03 实际进度\n\n{summary} "
            f"云端 {status}。原始回合与完整包位于 {root}。"
            f"{speed_note}[实测报告]({REPORT.as_posix()}) · [恢复清单]({OUT.as_posix()}/manifest.json)\n{end}")
@@ -669,6 +711,8 @@ def snapshot(root,repo,milestone):
             f.write("\n"+resource_note+f" [实测记录]({OUT.as_posix()}/performance/host_rows/)\n")
         if batch_note and "中央推理批次核验" in milestone:
             f.write("\n" + batch_note + f" [推理核验]({OUT.as_posix()}/{manifest['inference_batch_evidence']})\n")
+        if current_native and ("第70轮" in milestone or "冻结曝光特征" in milestone):
+            f.write("\n"+current_native+"\n")
         if wm_note and ("世界模型并发实测" in milestone or "原准入实测" in milestone):
             f.write("\n" + wm_note + f" [实付回执]({OUT.as_posix()}/{manifest['wm_stage_comparison']})\n")
     return manifest
