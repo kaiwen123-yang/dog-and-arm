@@ -1,7 +1,7 @@
 {
   "method": "M1Piper-MM03-StabilityHierarchy-DMO-v1",
   "status": "in_progress",
-  "as_of_beijing": "2026-11-29T13:31:51+08:00",
+  "as_of_beijing": "2026-11-29T13:47:35+08:00",
   "registration": "results/planning/multimodal_mm03_20261126/registration.json",
   "registration_commit": "e3e47e88d79ebef4a1adec638f86baffcc54916f",
   "host": "autodl-d57",
@@ -25,7 +25,7 @@
     "C": 4
   },
   "hardware_motion_commands": 0,
-  "milestone": "世界模型冻结曝光特征的生产对照",
+  "milestone": "第71轮排队种子提前监督训练实测",
   "runtime": {
     "supervisor": {
       "pid": 586388,
@@ -178,31 +178,31 @@
   "raw_case_table": "physical_cases.jsonl",
   "budget": "budget.json",
   "resource_samples": {
-    "samples": 11492,
+    "samples": 11539,
     "initial": {
       "A": 7,
       "B": 7,
       "C": 4
     },
     "current": {
-      "beijing": "2026-11-29T13:31:37+08:00",
-      "time": 1795930297.2923703,
-      "cpu_stat": "usage_usec 1709634813322\nuser_usec 1634657125496\nsystem_usec 74977687825\nnr_periods 1634106\nnr_throttled 4508\nthrottled_usec 1751209145",
+      "beijing": "2026-11-29T13:47:23+08:00",
+      "time": 1795931243.055477,
+      "cpu_stat": "usage_usec 1726856089244\nuser_usec 1650860069483\nsystem_usec 75996019760\nnr_periods 1643564\nnr_throttled 4770\nthrottled_usec 1764061951",
       "cpu_quota": "2500000 100000",
-      "ram_bytes": "126701400064",
+      "ram_bytes": "126702878720",
       "ram_limit_bytes": "128849018880",
-      "disk_free_bytes": 380792238080,
-      "gpu_name_usedMiB_totalMiB_utilPC": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 60167, 97887, 38",
+      "disk_free_bytes": 374923161600,
+      "gpu_name_usedMiB_totalMiB_utilPC": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 36045, 97887, 28",
       "inference": {
-        "calls": 2774104,
-        "forwards": 1275658,
+        "calls": 2960525,
+        "forwards": 1364627,
         "max_batch": 18,
-        "mean_batch": 2.1746455554701964,
-        "queue_wait_mean_ms": 1.7263444355223674,
+        "mean_batch": 2.1694756149482606,
+        "queue_wait_mean_ms": 1.7161870671820938,
         "device": "cuda",
-        "queued": 0,
+        "queued": 4,
         "models": 32,
-        "graph_calls": 1275633,
+        "graph_calls": 1364602,
         "cached_graphs": 48,
         "coalesce_ms": 0.7,
         "eager_width_15_batches": 25,
@@ -210,9 +210,9 @@
         "pid": 586398
       },
       "memory_components_bytes": {
-        "anon": 66954797056,
-        "file": 58006388736,
-        "shmem": 349351936
+        "anon": 35283619840,
+        "file": 89975197696,
+        "shmem": 842752000
       },
       "lane_pids": {
         "inference": 586398,
@@ -966,36 +966,30 @@
   "planned_formal_cases": 324,
   "new_blind_opened": false,
   "B_current": {
-    "partition": "rounds/r71/collect",
-    "cases_done": 24,
+    "partition": "rounds/r72/collect",
+    "cases_done": 8,
     "planned": 24,
-    "workers": 18,
+    "workers": 12,
     "launch_workers": 7,
     "worker_target_source": "/root/autodl-tmp/mm03-20261126/resources/worker_targets.json",
-    "wall_s": 67.99452353641391,
-    "completed_here": 24,
-    "steps_here": 446286,
-    "steps_s": 6563.558015977495,
+    "wall_s": 31.701062152162194,
+    "completed_here": 8,
+    "steps_here": 58490,
+    "steps_s": 1845.048589200367,
     "resumed_cases": 0,
     "processes": [
-      711005,
-      711008,
-      711009,
-      711010,
-      711011,
-      711012,
-      711013,
-      711014,
-      711015,
-      711016,
-      711017,
-      711018,
-      711019,
-      711020,
-      711021,
-      711022,
-      711023,
-      711024
+      725798,
+      725801,
+      725802,
+      725803,
+      725804,
+      725805,
+      725806,
+      725807,
+      725808,
+      725809,
+      725810,
+      725811
     ]
   },
   "A_current": {
@@ -1041,5 +1035,6 @@
   "round58_complete_timing": "performance/streamed_replay/r58_round_result.json",
   "round70_throughput": "performance/bounded_native/r70_decision.json",
   "round70_complete_timing": "performance/bounded_native/round_result.json",
-  "wm_exposure_cache_comparison": "performance/bounded_native/cache_decision.json"
+  "wm_exposure_cache_comparison": "performance/bounded_native/cache_decision.json",
+  "queued_seed_overlap": "performance/bounded_native/gpu_overlap_decision.json"
 }
