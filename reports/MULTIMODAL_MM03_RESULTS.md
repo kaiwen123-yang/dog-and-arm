@@ -1,8 +1,8 @@
 # MM03 多模态腿臂仿真实验
 
-2026-11-30T20:45:56+08:00（北京时间），第96轮视觉桥曝光输入与实训耗时。
+2026-11-30T21:03:22+08:00（北京时间），r96 工作块。
 
-A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,235,951、7,680、288,000、519,000 次。
+A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,236,416、7,680、288,000、519,000 次。
 
 原生 MuJoCo 3.3.0，2 ms 伺服、20 ms 学习控制、100 ms 腕部 RGB-D。按原 12 事件判分。真实硬件运动命令 0。
 
@@ -84,7 +84,7 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 | H9 | 1703 | 96 | 0/8 | 3/8 | 0/8 | timeout:settle (3)、timeout:approach_base (2) |
 | H9-WM | 1701 | 96 | 0/8 | 3/8 | 1/8 | timeout:approach_base (2)、timeout:settle (2) |
 | H9-WM | 1702 | 96 | 0/8 | 0/8 | 0/8 | timeout:approach_base (7)、wheel_support_or_tilt (1) |
-| H9-WM | 1703 | 95 | 0/8 | 2/8 | 1/8 | unexpected_contact:robot_self (4)、operation_station_drift (1) |
+| H9-WM | 1703 | 96 | 0/8 | 4/8 | 0/8 | door_contact_outside_manipulation (3)、unexpected_contact:robot_self (2) |
 
 ## 训练吞吐
 
