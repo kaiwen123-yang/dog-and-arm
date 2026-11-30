@@ -580,7 +580,8 @@ def snapshot(root,repo,milestone):
     bridge_source = root/"performance/20261130-bridge-exposures"
     bridge_dest = Path("performance/bridge_exposures")
     for name in ("registration.json","pilot_initial.json","pilot.json","activation.json","production.json","timing.json",
-                 "bc_admission_check.json","bc_overlap.json"):
+                 "bc_admission_check.json","bc_activation.json","bc_overlap.json","inference_dispatch_before.json",
+                 "inference_width16_check.json","inference_recovery.json","inference_live.json"):
         slimcopy(bridge_source/name,out/bridge_dest/name)
     slimcopy(root/"resources/bridge_exposures.json",out/"execution/resources/bridge_exposures.json")
     bridge_result = read(bridge_source/"production.json")
@@ -588,6 +589,10 @@ def snapshot(root,repo,milestone):
         manifest["bridge_exposures"] = (bridge_dest/"production.json").as_posix()
         native_note += (f" 第 {bridge_result['round']} 轮已有 {bridge_result['measured_stages']} 个视觉桥阶段写出耗时和原预算回执。"
                         f" [视觉桥实测](../{OUT.as_posix()}/{manifest['bridge_exposures']})")
+    if (bridge_source/"timing.json").is_file():
+        manifest["current_forecast"] = (bridge_dest/"timing.json").as_posix()
+    if (bridge_source/"bc_overlap.json").is_file():
+        manifest["queued_bc_measurement"] = (bridge_dest/"bc_overlap.json").as_posix()
     archive_batch = root/"storage/batch_20261130.json"
     if archive_batch.is_file():
         manifest["november30_archive"] = "execution/storage/batch_20261130.json"
