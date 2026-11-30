@@ -10,17 +10,19 @@ import xml.etree.ElementTree as ET
 
 from scripts.multimodal.mm03_b import SEEDS
 from scripts.multimodal.mm03_b_parallel import GIB,GPU_HEADROOM,HOST_HEADROOM,GPU_WORK_PER_OPTIMIZER,estimated_row_bytes,host_memory
-from scripts.multimodal.mm03_b_rounds import fit_round
+from scripts.multimodal.mm03_b_rounds import fit_round, low_for, previous, round_bc_spec, stage
 from scripts.multimodal.mm03_elastic import busy,eight_compute_headroom,native_pools
 from scripts.multimodal.mm03_launch import DEFAULT,alive,now,pid_stamp,read,runtime_environment,write
 
 
-def admission_bounds(cap, ownership):
+def admission_bounds(cap, ownership, *, bc_only=False):
     """Reserve all remaining incumbent growth plus one supervised group, including its WM."""
     rows = estimated_row_bytes(0,cap["source_decision_rows"])
     host_actor = rows+4*GIB
     gpu_actor = rows+max(GPU_WORK_PER_OPTIMIZER,cap["bridge_workspace_bound_bytes"])
-    gpu_extra = max(gpu_actor,cap["wm_admission_gpu_bytes"])
+    # Both incumbents retain their full original bridge/native reserve in either mode.
+    # The BC-only child cannot enter a bridge or a WM, including after a retry.
+    gpu_extra = rows+GPU_WORK_PER_OPTIMIZER if bc_only else max(gpu_actor,cap["wm_admission_gpu_bytes"])
     # The only added method is D23. It has no native pool, and an elastic
     # width loan requires three live native pools. Both incumbents stay at six.
     host_incumbent = host_actor+6*(5*GIB//2)
@@ -64,7 +66,7 @@ def candidate(root, folder):
     if len(owners)!=2:
         return None
     target=next(s for s in SEEDS if s not in owners)
-    if (folder/f"wm/seed{target}/spec.json").exists() or (folder/f"D23/seed{target}/paired/receipt.json").exists():
+    if (folder/f"wm/seed{target}/spec.json").exists() or (folder/f"D23/seed{target}/bc/spec.json").exists():
         return None
     load,_,cores=eight_compute_headroom(root)
     if load is None or load>cores-2:
@@ -88,9 +90,17 @@ def candidate(root, folder):
         ownership[seed]=dict(owner=owner,stamp=pid_stamp(owner),workers=children,paid=paid,host=host,gpu=gpu)
     limits=admission_bounds(cap,ownership)
     free_host=host_memory()[1]
+    mode = "group"
     if not enough_room(cap,limits,free_host,free_gpu):
-        return None
-    return dict(target=target,at=now(),observed_cpu=load,ownership=ownership,bounds=limits,free_host=free_host,free_gpu=free_gpu)
+        policy = read(root/"resources/early_d23.json")
+        round_number = int(folder.name[1:])
+        if not policy.get("bc_only_from_round",float("inf")) <= round_number <= policy.get("bc_only_through_round",round_number):
+            return None
+        limits = admission_bounds(cap,ownership,bc_only=True)
+        if not enough_room(cap,limits,free_host,free_gpu):
+            return None
+        mode = "bc"
+    return dict(mode=mode,target=target,at=now(),observed_cpu=load,ownership=ownership,bounds=limits,free_host=free_host,free_gpu=free_gpu)
 
 
 def attempt(root, folder):
@@ -109,7 +119,7 @@ def attempt(root, folder):
             if item is None:
                 return
             identity=[(s,v["owner"],v["stamp"],v["workers"]) for s,v in item["ownership"].items()]
-            if checks and identity!=prior:
+            if checks and (identity!=prior or item["mode"]!=checks[-1]["mode"]):
                 return
             checks.append(item);prior=identity
             if i<2:
@@ -120,11 +130,20 @@ def attempt(root, folder):
             return
         seed=item["target"];number=int(folder.name[1:])
         argv=state["argv"];workers=int(argv[argv.index("--workers")+1])
-        write(output/"admission.json",dict(at=now(),round=number,seed=seed,measurements=checks,coordinator_pid=state["pid"]))
+        write(output/"admission.json",dict(at=now(),mode=item["mode"],round=number,seed=seed,measurements=checks,coordinator_pid=state["pid"]))
         started=time.time()
         try:
             # The normal trainer takes its per-seed lock and rechecks each
             # receipt. The original coordinator owns all scoring and selection.
+            if item["mode"]=="bc":
+                spec=round_bc_spec(root,number,"D23",seed,folder/"members.json",
+                                   low_for(root,number,seed),previous(root,number,"D23",seed))
+                result=stage(spec)
+                write(output/"receipt.json",dict(at=now(),mode="bc",seed=seed,method="D23",
+                      started=started,end=time.time(),paid=result["paid"],retained=result["retained"],
+                      official_receipt=str(Path(spec["output"])/"receipt.json"),
+                      stage_updates={"bc":{"paid":result["paid"],"retained":result["retained"]}}))
+                return
             paired=fit_round(root,number,"D23",seed,workers,"C0")
             receipt=read(paired/"receipt.json")
             group=paired.parent

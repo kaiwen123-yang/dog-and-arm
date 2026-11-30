@@ -362,6 +362,11 @@ def low_for(root, r, seed):
     return Path(read(path)["low"])
 
 
+def round_bc_spec(root, r, method, seed, member, low, parent):
+    output = train_dir(root, r, method, seed) / "bc"
+    return train_spec(root,method,seed,r,"bc",parent / "full.pt",low,member,output,2048)
+
+
 def fit_round(root, r, method, seed, workers, variant="C0"):
     out = train_dir(root, r, method, seed)
     member = membership(root, r)
@@ -375,7 +380,7 @@ def fit_round(root, r, method, seed, workers, variant="C0"):
     ws = read(wspec) if wspec.exists() else dict(stage="wm", root=str(root), output=str(wm),
         parent=str(wm_parent), members=str(member), seed=seed, round=r,
         data_seed=seed+7212*r, use_selected_C_replay=fwd_replay)
-    bc_spec = train_spec(root,method,seed,r,"bc",parent / "full.pt",low,member,out / "bc",2048)
+    bc_spec = round_bc_spec(root,r,method,seed,member,low,parent)
     # In the first paired segment both H9 arms must have exactly the same full BC parent.
     # Each actually performs the prescribed BC updates. The already verified common parent
     # is then explicitly used by both 512-step forks (including optimizer moments).

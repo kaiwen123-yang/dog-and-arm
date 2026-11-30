@@ -579,7 +579,8 @@ def snapshot(root,repo,milestone):
     native_note = bounded_native_note(root,out,manifest)
     bridge_source = root/"performance/20261130-bridge-exposures"
     bridge_dest = Path("performance/bridge_exposures")
-    for name in ("registration.json","pilot_initial.json","pilot.json","activation.json","production.json","timing.json"):
+    for name in ("registration.json","pilot_initial.json","pilot.json","activation.json","production.json","timing.json",
+                 "bc_admission_check.json","bc_overlap.json"):
         slimcopy(bridge_source/name,out/bridge_dest/name)
     slimcopy(root/"resources/bridge_exposures.json",out/"execution/resources/bridge_exposures.json")
     bridge_result = read(bridge_source/"production.json")
