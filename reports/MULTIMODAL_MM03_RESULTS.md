@@ -1,8 +1,8 @@
 # MM03 多模态腿臂仿真实验
 
-2026-11-30T14:46:57+08:00（北京时间），r92 工作块。
+2026-11-30T20:45:56+08:00（北京时间），第96轮视觉桥曝光输入与实训耗时。
 
-A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,144,256、7,680、276,000、497,400 次。
+A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,235,951、7,680、288,000、519,000 次。
 
 原生 MuJoCo 3.3.0，2 ms 伺服、20 ms 学习控制、100 ms 腕部 RGB-D。按原 12 事件判分。真实硬件运动命令 0。
 
@@ -66,7 +66,7 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 ## 真实教师前缀后的学生续演
 
-已结束 9979 案，9979 案实际切换到学生，892 案继续完成全部事件。
+已结束 10368 案，10368 案实际切换到学生，943 案继续完成全部事件。
 
 ## 正式纯学生评测
 
@@ -76,15 +76,15 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 | 方法 | 微调种子 | 轮次 | 全程成功 | 驶近 | 停稳 | 首败最多的原因 |
 |---|---:|---:|---:|---:|---:|---|
-| D23 | 1701 | 92 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (7)、timeout:settle (1) |
-| D23 | 1702 | 92 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (7)、door_contact_outside_manipulation (1) |
-| D23 | 1703 | 92 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (6)、timeout:settle (2) |
-| H9 | 1701 | 92 | 0/8 | 2/8 | 1/8 | unexpected_contact:finger_non_grasp_handle (2)、timeout:approach_base (2) |
-| H9 | 1702 | 92 | 0/8 | 2/8 | 1/8 | timeout:approach_base (5)、timeout:reach_handle (1) |
-| H9 | 1703 | 92 | 0/8 | 3/8 | 0/8 | timeout:settle (2)、unexpected_contact:robot_self (2) |
-| H9-WM | 1701 | 92 | 0/8 | 2/8 | 1/8 | unexpected_contact:robot_self (3)、timeout:approach_base (3) |
-| H9-WM | 1702 | 92 | 0/8 | 2/8 | 1/8 | timeout:approach_base (5)、unexpected_contact:robot_self (2) |
-| H9-WM | 1703 | 92 | 0/8 | 3/8 | 1/8 | unexpected_contact:robot_self (4)、timeout:settle (1) |
+| D23 | 1701 | 96 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (6)、timeout:settle (2) |
+| D23 | 1702 | 96 | 0/8 | 3/8 | 0/8 | wheel_support_or_tilt (8) |
+| D23 | 1703 | 96 | 0/8 | 4/8 | 1/8 | wheel_support_or_tilt (4)、timeout:settle (2) |
+| H9 | 1701 | 96 | 0/8 | 3/8 | 2/8 | unexpected_contact:robot_self (2)、timeout:approach_base (2) |
+| H9 | 1702 | 96 | 0/8 | 1/8 | 0/8 | timeout:approach_base (3)、persistent_saturation:piper_joint2 (2) |
+| H9 | 1703 | 96 | 0/8 | 3/8 | 0/8 | timeout:settle (3)、timeout:approach_base (2) |
+| H9-WM | 1701 | 96 | 0/8 | 3/8 | 1/8 | timeout:approach_base (2)、timeout:settle (2) |
+| H9-WM | 1702 | 96 | 0/8 | 0/8 | 0/8 | timeout:approach_base (7)、wheel_support_or_tilt (1) |
+| H9-WM | 1703 | 95 | 0/8 | 2/8 | 1/8 | unexpected_contact:robot_self (4)、operation_station_drift (1) |
 
 ## 训练吞吐
 
@@ -98,7 +98,7 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 第 56 轮完整训练数据上，行为克隆分块装表使进程匿名内存峰值从 9.99 降至 1.78 GiB。世界模型按相机曝光保存视觉特征，CUDA 预留峰值从 19.46 降至 10.37 GiB。三个种子的抽样行序、训练批次、损失和梯度均逐项一致。第 58 轮物理配对的双种子和三种子分别完成 55.3 和 79.2 次有效更新/分，本轮选择 3 路。世界模型从装表到完成更新，单路为 435 次/分，两路合计 928 次/分，后续采用两路并行。第 58 轮从冻结训练成员到完成开发评测用时 39.3 分钟，之前同类双种子轮次的中位数为 54.6 分钟。以第 58 轮冻结成员和当时可用内存复算，D23 成本对照单独按监督训练装表后，可并行的种子从 1 个增至 3 个。终末成本对照在候选判定后按实际余量调度。 [第 58 轮吞吐与完整回执](../results/multimodal/mm03_20261126/performance/streamed_replay/)
 
-第 70 轮按单种子最多 6 个原生物理进程计算资源并限制扩容，双种子和三种子同轮分别完成 57.9 与 79.2 次有效配对更新/分。从冻结成员到完成 72 个开发评测用时 54.9 分钟，近期同类双种子轮次中位数为 68.8 分钟。第 71 轮原帧构建物理回放用时 174.0 秒，使用已核验曝光特征的两个种子平均用时 120.7 秒。三个完整曝光表及决策帧索引的校验值相同。后续刷新继续复用该快照。第 71 轮在两个 CF32 种子均未完成时，第三个种子的 D23 组提前使用空闲资源。与上述两个物理池同时运行了 9.6 分钟，此前已完成 1,000 次世界模型更新。 [逐轮实测与恢复依据](../results/multimodal/mm03_20261126/performance/bounded_native/)
+第 70 轮按单种子最多 6 个原生物理进程计算资源并限制扩容，双种子和三种子同轮分别完成 57.9 与 79.2 次有效配对更新/分。从冻结成员到完成 72 个开发评测用时 54.9 分钟，近期同类双种子轮次中位数为 68.8 分钟。第 71 轮原帧构建物理回放用时 174.0 秒，使用已核验曝光特征的两个种子平均用时 120.7 秒。三个完整曝光表及决策帧索引的校验值相同。后续刷新继续复用该快照。第 71 轮在两个 CF32 种子均未完成时，第三个种子的 D23 组提前使用空闲资源。与上述两个物理池同时运行了 9.6 分钟，此前已完成 1,000 次世界模型更新。 [逐轮实测与恢复依据](../results/multimodal/mm03_20261126/performance/bounded_native/) 第 96 轮已有 9 个视觉桥阶段写出耗时和原预算回执。 [视觉桥实测](../results/multimodal/mm03_20261126/performance/bridge_exposures/production.json)
 
 
 
