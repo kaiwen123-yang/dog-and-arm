@@ -587,14 +587,25 @@ def snapshot(root,repo,milestone):
     bridge_result = read(bridge_source/"production.json")
     if bridge_result:
         manifest["bridge_exposures"] = (bridge_dest/"production.json").as_posix()
-        native_note += (f" 第 {bridge_result['round']} 轮已有 {bridge_result['measured_stages']} 个视觉桥阶段写出耗时和原预算回执。"
-                        f" [视觉桥实测](../{OUT.as_posix()}/{manifest['bridge_exposures']})")
+        native_note += f" 第 {bridge_result['round']} 轮已有 {bridge_result['measured_stages']} 个视觉桥阶段写出耗时和原预算回执。"
+        pair = bridge_result.get("next_round_first_pair")
+        if pair:
+            native_note += (f" 第 {pair['original']['round']}、{pair['streamed']['round']} 轮同一对 H9-WM 种子"
+                            f"各完成 600 次视觉桥更新，两份工作的总耗时分别为 {pair['original']['seconds']:.1f} 和 "
+                            f"{pair['streamed']['seconds']:.1f} 秒。")
+        native_note += f" [视觉桥实测](../{OUT.as_posix()}/{manifest['bridge_exposures']})"
     if (bridge_source/"timing.json").is_file():
         manifest["current_forecast"] = (bridge_dest/"timing.json").as_posix()
     if (bridge_source/"bc_overlap.json").is_file():
         manifest["queued_bc_measurement"] = (bridge_dest/"bc_overlap.json").as_posix()
     archive_batch = root/"storage/batch_20261130.json"
-    if archive_batch.is_file():
+    archived_now = read(archive_batch)
+    archive_text = ""
+    if archived_now.get("complete"):
+        first, last = archived_now["rounds_covered"]
+        archive_text = (f"11 月 30 日归档覆盖第 {first} 至 {last} 轮及历史过程记录，共核验 "
+                        f"{archived_now['h_archived_paths']:,} 个原路径，AutoDL 净释放 "
+                        f"{archived_now['source_unique_bytes_released']/2**30:.2f} GiB。")
         manifest["november30_archive"] = "execution/storage/batch_20261130.json"
         slimcopy(archive_batch,out/manifest["november30_archive"])
     write(out/"manifest.json",manifest)
@@ -648,6 +659,8 @@ def snapshot(root,repo,milestone):
                       f"训练使用的回放字段、回合判分和学生视频渲染输入保留在 AutoDL。"
                       f"当前有 {archive['released_groups']}/{archive['planned_groups']} 个批次已通过 H 盘回读并在云端完成释放。"
                       f" [恢复位置与逐项查找方法](../{OUT.as_posix()}/{manifest['cold_archive']})")
+    if archive_text:
+        report.append(archive_text+f" [本批归档与续训回执](../{OUT.as_posix()}/{manifest['november30_archive']})")
     if mapped_check:
         report.append(f"在第 21 轮同一份冻结成员上，{mapped_check['episodes']:,} 条轨迹共享原始相机文件。"
                       f"完整读取测试的显存峰值为 {mapped_check['peak_cuda_GiB']:.2f} GiB。"
@@ -711,7 +724,7 @@ def snapshot(root,repo,milestone):
     current_native = native_note.replace("](../"+OUT.as_posix(),"]("+OUT.as_posix())
     speed_note=(current_native+" ") if current_native else (resource_note+" ") if resource_note else (latency_text+" ") if latency_text else ""
     entry=(f"{start}\n## {stamp[:16].replace('T',' ')} 北京时间 · MM03 实际进度\n\n{summary} "
-           f"云端 {status}。原始回合与完整包位于 {root}。"
+           f"云端 {status}。训练输入、候选模型与优化器位于 {root}。{archive_text}"
            f"{speed_note}[实测报告]({REPORT.as_posix()}) · [恢复清单]({OUT.as_posix()}/manifest.json)\n{end}")
     if i<0:
         title,rest=s.split("\n",1);s=title+"\n\n"+entry+"\n"+rest
@@ -729,6 +742,8 @@ def snapshot(root,repo,milestone):
                 f"已结束且有回执的物理回合 {len(rows):,} 个，累计 {cost['episode_substeps']:,} 子步。"
                 f"额外真前向、恢复短窗、方向检查及在跑进程分别见[账本]({OUT.as_posix()}/budget.json)"
                 f"与[恢复清单]({OUT.as_posix()}/manifest.json)。发布时保留原始轨迹、完整包及各次退出日志。\n")
+        if archive_text and "H盘历史过程归档" in milestone:
+            f.write("\n"+archive_text+f" [本批回执]({OUT.as_posix()}/{manifest['november30_archive']})\n")
         if speed and "提速" in milestone:
             f.write("\n"+paragraph(speed)+f" [测量记录]({OUT.as_posix()}/performance/summary.json)\n")
         if compare_text and "三种子并行" in milestone:
