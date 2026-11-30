@@ -26,7 +26,7 @@ def report(path, data):
 
 
 def bind_bridge(actor, vocab, wm_path, members, train_recovery, output, round_id,
-                binding_identity, device):
+                binding_identity, device, *, exposure_mode="reference"):
     """Fit one new bridge to this *specific* frozen encoder and physical-model checkpoint."""
     import torch
     from torch.nn import functional as F
@@ -58,7 +58,19 @@ def bind_bridge(actor, vocab, wm_path, members, train_recovery, output, round_id
     model.load_state_dict(wm["model"], strict=True)
     model.eval().requires_grad_(False)
     print(f"bridge training exposures from {len(members)} episodes; encoder {encoder}",flush=True)
-    x, y = exposures(actor, members, dev)
+    setup_start = time.perf_counter()
+    graph_replays = 0
+    if exposure_mode in ("graph", "coalesced") and dev.type == "cuda":
+        from learning.multimodal.mm03_bridge_exposures import bridge_exposures
+        x, y, graph_replays = bridge_exposures(actor, members, dev, graph_enabled=exposure_mode=="graph")
+        if exposure_mode=="graph" and not graph_replays:
+            exposure_mode = "coalesced"
+    else:
+        exposure_mode = "reference"
+        x, y = exposures(actor, members, dev)
+    if dev.type == "cuda":
+        torch.cuda.synchronize(dev)
+    exposure_seconds = time.perf_counter() - setup_start
     generator = torch.Generator(device=dev).manual_seed(31701 + int(round_id))
     with torch.random.fork_rng(devices=[dev] if dev.type == "cuda" else []):
         torch.manual_seed(31701 + int(round_id))
@@ -98,6 +110,7 @@ def bind_bridge(actor, vocab, wm_path, members, train_recovery, output, round_id
     report(out / "bridge.json", dict(encoder_id=encoder, binding=str(binding_identity), wm_path=str(wm_path),
            retained=600, paid=attempts+600-start_step, exposures=len(x), batch=256,
            train=bridge_errors(model, bridge, x, y), last_run_wall_s=time.perf_counter()-started,
+           exposure_mode=exposure_mode, exposure_setup_s=exposure_seconds, exposure_graph_replays=graph_replays,
            bundle=str(bundle)))
     return bundle
 

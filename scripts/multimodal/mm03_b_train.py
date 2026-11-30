@@ -169,8 +169,15 @@ def bridge(s):
     actor, vocab, _ = load_task_actor(s["parent"], DEVICE)
     actor.requires_grad_(False)
     mp = read(s["members"])
+    policy_path = Path(s["root"])/"resources"/"bridge_exposures.json"
+    policy = read(policy_path) if policy_path.is_file() else {}
+    mode = "reference"
+    if policy.get("enabled") and s["round"] >= policy["from_round"]:
+        reference = (s["round"], s.get("method", out.parents[1].name), s["seed"]) == tuple(policy.get("reference_group", ()))
+        if not reference:
+            mode = policy.get("mode", "reference")
     bundle = bind_bridge(actor, vocab, s["wm"], mp["wm"], mp["recovery"], out,
-                         s["round"], s["parent"], DEVICE)
+                         s["round"], s["parent"], DEVICE, exposure_mode=mode)
     report = read(out / "bridge.json")
     emit(out / "receipt.json", dict(stage="bridge", retained=600, paid=report["paid"],
          binding=report["encoder_id"], bundle=str(bundle), wall_s_last_run=report["last_run_wall_s"]))

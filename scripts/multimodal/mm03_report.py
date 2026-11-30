@@ -577,6 +577,20 @@ def snapshot(root,repo,milestone):
             manifest["cf32_concurrency_forecast"]="performance/cf32_concurrency/forecast.json"
     streamed_note = streamed_replay_note(root,out,manifest)
     native_note = bounded_native_note(root,out,manifest)
+    bridge_source = root/"performance/20261130-bridge-exposures"
+    bridge_dest = Path("performance/bridge_exposures")
+    for name in ("registration.json","pilot_initial.json","pilot.json","activation.json","production.json","timing.json"):
+        slimcopy(bridge_source/name,out/bridge_dest/name)
+    slimcopy(root/"resources/bridge_exposures.json",out/"execution/resources/bridge_exposures.json")
+    bridge_result = read(bridge_source/"production.json")
+    if bridge_result:
+        manifest["bridge_exposures"] = (bridge_dest/"production.json").as_posix()
+        native_note += (f" 第 {bridge_result['round']} 轮已有 {bridge_result['measured_stages']} 个视觉桥阶段写出耗时和原预算回执。"
+                        f" [视觉桥实测](../{OUT.as_posix()}/{manifest['bridge_exposures']})")
+    archive_batch = root/"storage/batch_20261130.json"
+    if archive_batch.is_file():
+        manifest["november30_archive"] = "execution/storage/batch_20261130.json"
+        slimcopy(archive_batch,out/manifest["november30_archive"])
     write(out/"manifest.json",manifest)
     write(out/"budget.json",cost)
     (out/"physical_cases.jsonl").write_text("".join(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\n" for r in rows))

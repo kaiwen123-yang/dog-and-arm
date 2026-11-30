@@ -137,6 +137,10 @@ def reached(root):
         milestones.append("世界模型冻结曝光特征的生产对照")
     if (root/"performance/20261129-native-width/gpu_overlap_decision.json").is_file():
         milestones.append("第71轮排队种子提前监督训练实测")
+    if (root/"performance/20261130-bridge-exposures/production.json").is_file():
+        milestones.append("第96轮视觉桥曝光输入与实训耗时")
+    if (root/"storage/batch_20261130.json").is_file():
+        milestones.append("11月30日H盘历史过程归档与续训核验")
     return milestones
 
 
