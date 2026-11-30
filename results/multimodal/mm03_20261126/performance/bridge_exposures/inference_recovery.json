@@ -1,0 +1,172 @@
+{
+  "at": "2026-11-30T21:16:36+08:00",
+  "round": 97,
+  "first_failed_batches": {
+    "19": {
+      "first_failing_group": [
+        "task",
+        "16"
+      ],
+      "source": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt019.log"
+    },
+    "20": {
+      "first_failing_group": [
+        "task",
+        "16"
+      ],
+      "source": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt020.log"
+    },
+    "21": {
+      "first_failing_group": [
+        "task",
+        "16"
+      ],
+      "source": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt021.log"
+    }
+  },
+  "recovery": {
+    "unit": "B",
+    "attempt": 26,
+    "key": [
+      "61279d2340f9b5f363c8e8412fb10788d28e023e",
+      [
+        "rounds/r97/collect",
+        198,
+        2592
+      ]
+    ],
+    "queued": true,
+    "at": "2026-11-30T21:08:53+08:00",
+    "log": "/root/autodl-tmp/mm03-20261126/logs/B.attempt026.log",
+    "source_exit": 1
+  },
+  "case_ids_match_registration": true,
+  "recorded_before_restart": 198,
+  "recorded_after_restart": 18,
+  "received_cases": 216,
+  "same_r96_stage_receipts": true,
+  "corrected_source_commit": "8f01bdb7a861e7263c1ca6bf7cf48c72d39597bf",
+  "training_before_rotation": {
+    "unit": "B",
+    "attempt": 27,
+    "started_beijing": "2026-11-30T21:08:55+08:00",
+    "log": "/root/autodl-tmp/mm03-20261126/logs/B.attempt027.log",
+    "wrapper": 92409,
+    "wrapper_stamp": "1210150295",
+    "argv": [
+      "/root/autodl-tmp/dog-and-arm-mm03/.venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.multimodal.mm03_b",
+      "--root",
+      "/root/autodl-tmp/mm03-20261126",
+      "--workers",
+      "7"
+    ],
+    "git_commit": "9b155d4a4604ead8e289b6be11123e61e3a76ab1",
+    "state": "running",
+    "pid": 92411,
+    "pid_stamp": "1210150301"
+  },
+  "service_before_rotation": {
+    "unit": "inference",
+    "attempt": 22,
+    "started_beijing": "2026-11-30T21:08:53+08:00",
+    "log": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt022.log",
+    "wrapper": 92374,
+    "wrapper_stamp": "1210150084",
+    "argv": [
+      "/root/autodl-tmp/dog-and-arm-mm03/.conda/envs/arm-and-dog/bin/python",
+      "-u",
+      "-m",
+      "scripts.multimodal.mm03_inference",
+      "--root",
+      "/root/autodl-tmp/mm03-20261126"
+    ],
+    "git_commit": "9b155d4a4604ead8e289b6be11123e61e3a76ab1",
+    "state": "running",
+    "pid": 92377,
+    "pid_stamp": "1210150089"
+  },
+  "active_clients_before": 0,
+  "gpu_output_responses_verified": 8064,
+  "diagnosis": "first failed batch was width 16 in the independent policy server on attempts 19, 20 and 21; CUDA driver root cause is unconfirmed",
+  "rotation": {
+    "id": "f961457aae6b4f5d8b005b40a1991db3",
+    "reason": "Serve recurrent 16-response task batches through validated eager forward after R97 recovery",
+    "stage": "complete",
+    "began_beijing": "2026-11-30T21:16:37+08:00",
+    "original": {
+      "unit": "inference",
+      "attempt": 22,
+      "started_beijing": "2026-11-30T21:08:53+08:00",
+      "log": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt022.log",
+      "wrapper": 92374,
+      "wrapper_stamp": "1210150084",
+      "argv": [
+        "/root/autodl-tmp/dog-and-arm-mm03/.conda/envs/arm-and-dog/bin/python",
+        "-u",
+        "-m",
+        "scripts.multimodal.mm03_inference",
+        "--root",
+        "/root/autodl-tmp/mm03-20261126"
+      ],
+      "git_commit": "9b155d4a4604ead8e289b6be11123e61e3a76ab1",
+      "state": "running",
+      "pid": 92377,
+      "pid_stamp": "1210150089"
+    },
+    "observed_original_clients": 0,
+    "interim": {
+      "pid": 100452,
+      "pid_stamp": "1210196430"
+    },
+    "first_cutover_beijing": "2026-11-30T21:16:38+08:00",
+    "original_clients_at_retirement": 0,
+    "primary": {
+      "unit": "inference",
+      "attempt": 23,
+      "started_beijing": "2026-11-30T21:16:40+08:00",
+      "log": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt023.log",
+      "wrapper": 100474,
+      "wrapper_stamp": "1210196758",
+      "argv": [
+        "/root/autodl-tmp/dog-and-arm-mm03/.conda/envs/arm-and-dog/bin/python",
+        "-u",
+        "-m",
+        "scripts.multimodal.mm03_inference",
+        "--root",
+        "/root/autodl-tmp/mm03-20261126"
+      ],
+      "git_commit": "8f01bdb7a861e7263c1ca6bf7cf48c72d39597bf",
+      "state": "running",
+      "pid": 100477,
+      "pid_stamp": "1210196763"
+    },
+    "second_cutover_beijing": "2026-11-30T21:16:41+08:00",
+    "finished_beijing": "2026-11-30T21:16:41+08:00",
+    "interim_clients_at_retirement": 0
+  },
+  "service_after": {
+    "unit": "inference",
+    "attempt": 23,
+    "started_beijing": "2026-11-30T21:16:40+08:00",
+    "log": "/root/autodl-tmp/mm03-20261126/logs/inference.attempt023.log",
+    "wrapper": 100474,
+    "wrapper_stamp": "1210196758",
+    "argv": [
+      "/root/autodl-tmp/dog-and-arm-mm03/.conda/envs/arm-and-dog/bin/python",
+      "-u",
+      "-m",
+      "scripts.multimodal.mm03_inference",
+      "--root",
+      "/root/autodl-tmp/mm03-20261126"
+    ],
+    "git_commit": "8f01bdb7a861e7263c1ca6bf7cf48c72d39597bf",
+    "state": "running",
+    "pid": 100477,
+    "pid_stamp": "1210196763"
+  },
+  "stable_B_pid": 92411,
+  "after": "2026-11-30T21:16:41+08:00"
+}
