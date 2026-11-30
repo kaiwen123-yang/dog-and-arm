@@ -1,8 +1,8 @@
 # MM03 多模态腿臂仿真实验
 
-2026-11-30T21:48:27+08:00（北京时间），第97轮视觉桥双种子与宽16推理服务核验。
+2026-11-30T22:32:31+08:00（北京时间），11月30日H盘历史过程归档与续训核验。
 
-A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,243,792、7,680、290,575、520,200 次。
+A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,259,112、7,680、291,000、524,400 次。
 
 原生 MuJoCo 3.3.0，2 ms 伺服、20 ms 学习控制、100 ms 腕部 RGB-D。按原 12 事件判分。真实硬件运动命令 0。
 
@@ -66,7 +66,7 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 ## 真实教师前缀后的学生续演
 
-已结束 10490 案，10490 案实际切换到学生，961 案继续完成全部事件。
+已结束 10572 案，10572 案实际切换到学生，967 案继续完成全部事件。
 
 ## 正式纯学生评测
 
@@ -76,12 +76,12 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 | 方法 | 微调种子 | 轮次 | 全程成功 | 驶近 | 停稳 | 首败最多的原因 |
 |---|---:|---:|---:|---:|---:|---|
-| D23 | 1701 | 96 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (6)、timeout:settle (2) |
-| D23 | 1702 | 96 | 0/8 | 3/8 | 0/8 | wheel_support_or_tilt (8) |
-| D23 | 1703 | 96 | 0/8 | 4/8 | 1/8 | wheel_support_or_tilt (4)、timeout:settle (2) |
-| H9 | 1701 | 96 | 0/8 | 3/8 | 2/8 | unexpected_contact:robot_self (2)、timeout:approach_base (2) |
-| H9 | 1702 | 96 | 0/8 | 1/8 | 0/8 | timeout:approach_base (3)、persistent_saturation:piper_joint2 (2) |
-| H9 | 1703 | 96 | 0/8 | 3/8 | 0/8 | timeout:settle (3)、timeout:approach_base (2) |
+| D23 | 1701 | 97 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (7)、timeout:settle (1) |
+| D23 | 1702 | 97 | 0/8 | 3/8 | 0/8 | wheel_support_or_tilt (8) |
+| D23 | 1703 | 97 | 0/8 | 3/8 | 0/8 | wheel_support_or_tilt (7)、timeout:settle (1) |
+| H9 | 1701 | 97 | 0/8 | 0/8 | 0/8 | timeout:approach_base (4)、unexpected_contact:robot_self (2) |
+| H9 | 1702 | 97 | 0/8 | 4/8 | 2/8 | timeout:settle (2)、unexpected_contact:robot_panel (2) |
+| H9 | 1703 | 97 | 0/8 | 4/8 | 0/8 | timeout:settle (3)、unexpected_contact:robot_panel (3) |
 | H9-WM | 1701 | 97 | 0/8 | 4/8 | 2/8 | timeout:approach_base (3)、timeout:settle (2) |
 | H9-WM | 1702 | 97 | 0/8 | 0/8 | 0/8 | timeout:approach_base (7)、unexpected_contact:finger_non_grasp_handle (1) |
 | H9-WM | 1703 | 96 | 0/8 | 4/8 | 0/8 | door_contact_outside_manipulation (3)、unexpected_contact:robot_self (2) |
@@ -112,7 +112,9 @@ MM02 的四条原轨迹共 8 个全程或局部视频。[同回合视频索引](
 
 [全程学生 · warm_development_H9_1701_tr_nominal_pull15_pure · 1/12 事件](../results/multimodal/mm03_20261126/videos/mm03/warm_h9_pull15_1080p.mp4)
 
-已完成阶段的旧评测数组和完整 CF32 曝光原件按云端原路径在 H 盘建索引。训练使用的回放字段、回合判分和学生视频渲染输入保留在 AutoDL。当前有 787/787 个批次已通过 H 盘回读并在云端完成释放。 [恢复位置与逐项查找方法](../results/multimodal/mm03_20261126/execution/storage/cold_archive.json)
+已完成阶段的旧评测数组和完整 CF32 曝光原件按云端原路径在 H 盘建索引。训练使用的回放字段、回合判分和学生视频渲染输入保留在 AutoDL。当前有 1508/1508 个批次已通过 H 盘回读并在云端完成释放。 [恢复位置与逐项查找方法](../results/multimodal/mm03_20261126/execution/storage/cold_archive.json)
+
+11 月 30 日归档覆盖第 49 至 96 轮及历史过程记录，共核验 349,757 个原路径，AutoDL 净释放 99.13 GiB。 [本批归档与续训回执](../results/multimodal/mm03_20261126/execution/storage/batch_20261130.json)
 
 在第 21 轮同一份冻结成员上，4,644 条轨迹共享原始相机文件。完整读取测试的显存峰值为 6.31 GiB。 [图像与批次核验](../results/multimodal/mm03_20261126/performance/shared_camera/parity.json)
 
