@@ -37,23 +37,24 @@ class LocalVelocityTeacher:
         self.wheel_order = [np.flatnonzero(self.drive.wheels == i).item() for i in self.map.actuator_ids[12:16]]
         self.rotation = np.empty(9)
 
-    def update(self, data, request):
+    def update(self, data, request, *, emit=True):
         vx, wz = self.request = np.clip(request, -self.bounds, self.bounds)
         d = self.drive
-        mj.mju_quat2Mat(self.rotation, data.qpos[d.root_q+3:d.root_q+7])
-        gyro_vertical = self.rotation.reshape(3, 3)[2] @ data.qvel[d.root_v+3:d.root_v+6]
-        # The returned stance belongs to this decision boundary. Integrating the
-        # applied command below produces the next local state.
-        legs = d.leg_rest + self.stance_yaw*d.leg_yaw_gain
+        if emit:
+            legs = d.leg_rest + self.stance_yaw*d.leg_yaw_gain
         if wz == 0:
             self.integral = 0.
             turn = 0.
         else:
+            mj.mju_quat2Mat(self.rotation, data.qpos[d.root_q+3:d.root_q+7])
+            gyro_vertical = self.rotation.reshape(3, 3)[2] @ data.qvel[d.root_v+3:d.root_v+6]
             error = wz - gyro_vertical
             self.integral = float(np.clip(self.integral + self.dt*error, -.30, .30))
             turn = np.clip(wz + self.cfg["yaw_rate_kp"]*error + self.cfg["yaw_rate_ki"]*self.integral,
                            -self.turn_limit, self.turn_limit)
             self.stance_yaw = float(np.clip(self.stance_yaw + self.dt*wz, -self.trim_limit, self.trim_limit))
+        if not emit:
+            return None
         axis, offsets = wheel_geometry(data, d.body, d.wheel_joints)
         wheels = wheel_rates(axis, offsets, d.radius, vx, turn)
         # legs is the explicit position reference, with no dynamic bias added.
@@ -80,7 +81,7 @@ class CommandTeacher(P6CorrectionTeacher):
             # request is upstream of PI and downstream of its enable decision.
             self.request = np.array([self.drive.last_speed, self.drive.effective_yaw_request])
         # Navigation's 50 Hz request is held through all ten 2 ms updates.
-        low = self.local.update(self.scratch, self.request)
+        low = self.local.update(self.scratch, self.request, emit=label is not None)
         if label is None:
             return None
         self.request = self.local.request.copy()

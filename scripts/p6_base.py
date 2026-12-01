@@ -90,7 +90,7 @@ class BaseDrive:
     def leg_commands(self, data):
         return self.leg_rest + self.leg_yaw*self.leg_yaw_gain + data.qfrc_bias[self.leg_dofs] / self.leg_kp
 
-    def wheel_commands(self, data, target_xy, target_yaw_rad, mode='hold'):
+    def wheel_commands(self, data, target_xy, target_yaw_rad, mode='hold', *, state=None, emit=True):
         if mode not in ('approach', 'retreat', 'hold', 'grip'):
             raise ValueError(f'Unknown base mode {mode!r}')
         if mode != self.mode:
@@ -102,7 +102,8 @@ class BaseDrive:
             self.correct_heading = False
 
         cfg = self.cfg
-        state = self.state(data)
+        if state is None:
+            state = self.state(data)
         delta = target_xy - state['xy']
         yaw = state['yaw']
         forward = np.array([math.cos(yaw), math.sin(yaw)])
@@ -170,5 +171,7 @@ class BaseDrive:
             turn = np.clip(turn, -turn_limit, turn_limit)
         self.effective_yaw_request = float(requested_rate) if self.correct_heading else 0.
         self.last_speed, self.last_turn = float(speed), float(turn)
+        if not emit:
+            return None
         sign, lateral = wheel_geometry(data, self.body, self.wheel_joints)
         return wheel_rates(sign, lateral, self.radius, speed, turn)

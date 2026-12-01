@@ -196,19 +196,25 @@ def model(a,base):
         b={k:v[ids] for k,v in device_rows.items()}
         p,v,aux,lv=wm(b["h"],b["p"],b["v"],b["act"])
         return F.smooth_l1_loss(p,b["np"])+F.mse_loss(v,b["nv"])+(.5*((aux-b["target"]).square()*(-lv).exp()+lv)).mean()
+    from scripts.multimodal.mm04_update_graph import FixedBackward
+    backward=FixedBackward()
     for step in range(begin,nw+nb):
         bridge=step>=nw
         wm.model.requires_grad_(not bridge);wm.bridge.requires_grad_(bridge)
         opt=bridge_opt if bridge else optim
-        opt.zero_grad(set_to_none=True)
-        objective=loss(rng.choice(train,256));objective.backward()
-        nn.utils.clip_grad_norm_(wm.parameters(),10.);opt.step()
+        ids=rng.choice(train,256)
+        if bridge or not backward.run("world_model",wm.model.parameters(),
+                                      (torch.as_tensor(ids,device=a.device),),loss):
+            opt.zero_grad(set_to_none=True)
+            objective=loss(ids);objective.backward()
+            nn.utils.clip_grad_norm_(wm.parameters(),10.)
+        opt.step()
         if (step+1)%200==0 or step+1==nw+nb:
             save(ck,dict(wm=wm.state_dict(),optim=optim.state_dict(),bridge=bridge_opt.state_dict(),step=step+1,rng=rng.bit_generator.state,identity=spec(a)))
             with torch.no_grad(): held=float(loss(val[:1024]))
             emit(out/"actual.json",dict(state="completed" if step+1==nw+nb else "running",wm_updates=min(nw,step+1),
                 bridge_updates=max(0,step+1-nw),heldout_loss=held,train_rows=len(train),heldout_rows=len(val),
-                extra_recovery_substeps=d["recovery_steps"],checkpoint=str(ck)))
+                extra_recovery_substeps=d["recovery_steps"],checkpoint=str(ck),optimizer_graph=backward.receipt()))
             if step+1<nw+nb and (a.root/"F/yield"/os.environ.get("MM04_JOB_NAME",f"E-model-{a.seed}")).is_file(): raise SystemExit(75)
 
 class Objective:

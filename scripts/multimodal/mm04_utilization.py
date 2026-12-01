@@ -123,7 +123,8 @@ def published_cases(root,start_utc,end_utc):
             if "physics_steps" not in v or (lane=="B" and not ("active" in v and "prefix" in v)):continue
             records.append(dict(file=str(f.relative_to(root)),lane=lane,mtime=timestamp,
                 collector=v.get("collector"),worker=v.get("worker_pid"),cache_hit=v.get("cache_hit"),
-                case_wall_s=v.get("wall_s"),physics_steps=v["physics_steps"]))
+                case_wall_s=v.get("wall_s"),physics_steps=v["physics_steps"],prefix_cache=v.get("prefix_identical_exposures"),
+                wrist_reused=v.get("wrist_context_reused"),image_wall_s=v.get("image_wall_s"),teacher_intervals=v.get("teacher_intervals")))
     return records
 
 
@@ -137,8 +138,10 @@ def case_window(root,summary,end):
         extra=sum(summary["lane_accounting"][lane].get(k,0) for k in ("cf_native_substeps","extra_recovery_substeps","native_substeps"))
         ledger[lane]=dict(receipts=len(subset),episode_substeps=steps,extra_substeps=extra,
             receipts_per_s=len(subset)/span,physics_substeps_per_s=(steps+extra)/span)
-    return records,dict(start_utc=summary["start_utc"],end_utc=end,seconds=span,lanes=ledger,
-        persistent_B=sum(row["lane"]=="B" and row["collector"]=="persistent-v1" for row in records))
+    versions=Counter(str(v["collector"]) for v in records if v["lane"]=="B")
+    d_counts=Counter("prefix-cache" if v["prefix_cache"] is not None else "pre-cache" for v in records if v["lane"]=="D")
+    return records,dict(collector_versions=dict(versions),D_receipt_versions=dict(d_counts),start_utc=summary["start_utc"],end_utc=end,seconds=span,lanes=ledger,
+        persistent_B=sum(row["lane"]=="B" and str(row["collector"]).startswith("persistent-") for row in records))
 
 
 def run(root,label,seconds):

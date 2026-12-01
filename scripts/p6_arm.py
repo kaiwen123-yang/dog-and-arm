@@ -137,7 +137,10 @@ class Arm:
             else:
                 raise ValueError(f'Unknown P6 arm phase {phase!r}')
             self.position, self.rotation = self._tool_pose(data, self.angle_deg, clearance, retreat)
-            self.raw_position, self.raw_rotation = self._tool_pose(data, self.raw_angle_deg, clearance, retreat)
+            if self.raw_angle_deg == self.angle_deg:
+                self.raw_position, self.raw_rotation = self.position.copy(), self.rotation.copy()
+            else:
+                self.raw_position, self.raw_rotation = self._tool_pose(data, self.raw_angle_deg, clearance, retreat)
 
         self.seed, self.ik_position_error, self.ik_rotation_error = self.ik.solve(
             self.position, self.rotation, self.seed, iterations=35)

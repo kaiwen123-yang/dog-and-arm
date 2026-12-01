@@ -137,13 +137,17 @@ class P6CorrectionTeacher:
             self.arm_queries += 1
         # Mirror P6's bias removal and XML ordering even for noncanonical
         # actuator order. The hold is *after* updating the base integrators.
-        candidate = np.empty(self.model.nu)
-        candidate[drive.legs] = drive.leg_commands(d)
-        candidate[drive.wheels] = drive.wheel_commands(d, destination, heading, base_mode)
+        boundary = self.step % 10 == 0
+        if boundary:
+            # Leg commands use the attitude trim before the wheel controller advances it.
+            candidate = np.empty(self.model.nu)
+            candidate[drive.legs] = drive.leg_commands(d)
+        wheels = drive.wheel_commands(d, destination, heading, base_mode, state=state, emit=boundary)
         self._context = (elapsed, fraction, base_mode, state, drift, heading_err, tilt, slow, in_zone, angle, width)
         self._pending = True
-        if self.step % 10:
+        if not boundary:
             return None
+        candidate[drive.wheels] = wheels
         ids = self.arm_ids
         candidate[ids] = np.r_[self.q_arm, self.q_finger] + d.qfrc_bias[self.dofs[ids]] / self.gains[ids]
         ids = self.position_ids
@@ -177,9 +181,6 @@ class P6CorrectionTeacher:
          in_zone, angle, width) = self._context
         cfg, dt, phase, arm = self.cfg, self.dt, self.phase, self.arm
         c = contact
-        xyz = data.site_xpos[arm.grasp_id]
-        grip_error = np.linalg.norm(xyz - data.site_xpos[arm.handle_id])
-        tracking = np.linalg.norm(xyz - arm.position)
         no_contact = c.force_norm_sum <= cfg["contact_threshold_n"]
         supported = bool(c.supported.all())
         self.sat_time = np.where(abs(data.actuator_force) >= self.force_limit*cfg["sat_fraction"],
@@ -192,6 +193,8 @@ class P6CorrectionTeacher:
         self.sliding = self.sliding + dt if slipping else 0.
         if self.failure:
             return
+        if gripping or phase in ("grasp", "retreat_arm"):
+            grip_error = np.linalg.norm(data.site_xpos[arm.grasp_id] - data.site_xpos[arm.handle_id])
         arm_pos = data.qpos[arm.ik.q]
         if not np.isfinite(data.qpos).all() or any(w.number for w in data.warning):
             self.failure = "nonfinite_or_solver_warning"
@@ -218,7 +221,9 @@ class P6CorrectionTeacher:
             return
         stable = slow and in_zone and supported
         reached = abs(angle - self.goal) <= cfg["angle_tolerance_deg"]
-        near = tracking <= cfg["tracking_tol_m"] and arm.ik_position_error <= .002 and arm.ik_rotation_error <= .02
+        if phase in ("pregrasp", "approach_arm", "retreat_arm"):
+            tracking = np.linalg.norm(data.site_xpos[arm.grasp_id] - arm.position)
+            near = tracking <= cfg["tracking_tol_m"] and arm.ik_position_error <= .002 and arm.ik_rotation_error <= .02
         ramp_done = fraction >= 1.
         low, high = cfg["grasp_width_range_m"]
         q, v = self.scratch.qpos, self.scratch.qvel

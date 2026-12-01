@@ -104,7 +104,10 @@ def publish(root,force=False):
     for relative in ("A/legacy-lock.json","A/widths.json","A/repeatability.json","B/reference-motion.json","B/collector-performance.json",
                      "E/admission.json","F/final-selection.json","F/first-success.json",
                      "F/performance/eta-live.json","F/performance/production-comparison.json",
-                     "F/performance/rollout-graph.json","F/performance/contact-reader.json","F/performance/d-model-cache.json"):
+                     "F/performance/rollout-graph.json","F/performance/contact-reader.json","F/performance/d-model-cache.json",
+                     "F/performance/round2-production-comparison.json","B/collector-performance-v2.json",
+                     "F/performance/optimizer-parity/production.json","F/performance/round2-teacher/parity.json",
+                     "F/performance/round2-prefix-exposures.json","resources/prefix-camera-v1/index.json"):
         artifact=root/relative
         if artifact.exists():
             write(PUB/relative,read(artifact))
@@ -128,6 +131,11 @@ def publish(root,force=False):
     details=""
     if (root/"F/performance/eta-live.json").exists():
         details+="\n目标时间为北京时间 12 月 2 日 22:00。实际收束取决于登记的条件续段、独立确认、正式评测和发布。[按当前工作量估算](../results/multimodal/mm04_20261201/F/performance/eta-live.json) · [生产吞吐实测](../results/multimodal/mm04_20261201/F/performance/production-comparison.json)\n"
+    if (root/"F/performance/round2-production-comparison.json").is_file():
+        details+="\n[第二轮生产吞吐及资源实测](../results/multimodal/mm04_20261201/F/performance/round2-production-comparison.json) · [B 同权重轨迹对照](../results/multimodal/mm04_20261201/B/collector-performance-v2.json) · [优化更新数值复核](../results/multimodal/mm04_20261201/F/performance/optimizer-parity/production.json)\n"
+    admission=read(root/"E/admission.json")
+    if admission and not admission["admitted"]:
+        details+="\nE 的有限配对已结束，H8 和 CF32 未达到已登记的接入条件。D 主矩阵继续 M-BC 与 M-RL，M-RL-WM 记为未执行。\n"
     if motion:
         details+="\n局部工程参考实测（检查实际位移与转角）："+"、".join(f"{k} {v['passed']}/{v['total']}" for k,v in motion.items())+"。\n"
     if compare:
@@ -169,9 +177,18 @@ def flush(root):
     if not pending.exists():return
     entry=read(pending)
     git("push","origin","HEAD:main")
-    remote=git("ls-remote","origin","refs/heads/main").split()[0]
+    try:
+        remote=git("ls-remote","origin","refs/heads/main").split()[0]
+        transport="AutoDL academic HTTPS"
+    except subprocess.CalledProcessError:
+        # An HTTP 503 from the academic proxy must not strand an already pushed
+        # checkpoint. Read the same ref from the repository's authenticated push endpoint.
+        endpoint=git("remote","get-url","--push","origin")
+        remote=git("ls-remote",endpoint,"refs/heads/main").split()[0]
+        transport="repository SSH endpoint"
+
     if remote!=entry["commit"]:raise RuntimeError("Remote readback changed: "+remote)
-    write(root/"F/published.json",dict(**entry,verified=now()))
+    write(root/"F/published.json",dict(**entry,verified=now(),readback_transport=transport))
     pending.unlink()
 
 if __name__=="__main__":

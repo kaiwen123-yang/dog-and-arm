@@ -5,6 +5,7 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+from scripts.multimodal.mm04_update_graph import FixedBackward
 
 SCALE = np.array([.07,.08,*([1.]*7)],np.float32)
 GAMMA = .99
@@ -37,26 +38,34 @@ class Learner:
         self.q_opt=torch.optim.Adam(self.critics.parameters(),lr=.0003)
         self.a_target=deepcopy(self.actor).requires_grad_(False)
         self.q_target=deepcopy(self.critics).requires_grad_(False)
+        self.backward_graph=FixedBackward()
         self.counts=dict(critic_warm=0,critic=0,actor_td3=0,bc=0,model_joint=0)
 
     def pack(self):
         return {k:getattr(self,k).state_dict() for k in ('actor','critics','a_opt','q_opt','a_target','q_target')} | {"counts":self.counts.copy()}
 
     def load(self,p):
+        self.backward_graph=FixedBackward()
         for k,v in p.items():
             if k=="counts": self.counts=v.copy()
             else: getattr(self,k).load_state_dict(v)
 
     def critic_step(self,batch,warm=False):
-        with torch.no_grad():
-            a=self.a_target.compose(batch["next"],batch["next_base"],(torch.randn_like(batch["act"])*.05).clamp(-.10,.10))
-            z=torch.cat((batch["next"],a),1)
-            target=batch["reward"]+batch["discount"]*torch.minimum(*(q(z)[:,0] for q in self.q_target))
-        z=torch.cat((batch["state"],batch["act"]),1)
-        loss=sum(F.smooth_l1_loss(q(z)[:,0],target) for q in self.critics)
-        self.q_opt.zero_grad(set_to_none=True)
-        loss.backward()
-        nn.utils.clip_grad_norm_(self.critics.parameters(),10.)
+        # Draw once outside capture, matching the eager generator position and exact noise.
+        noise=torch.randn_like(batch["act"])
+        values=(batch["state"],batch["act"],batch["next"],batch["next_base"],batch["reward"],batch["discount"],noise)
+        def objective(state,act,next_state,next_base,reward,discount,n):
+            with torch.no_grad():
+                a=self.a_target.compose(next_state,next_base,(n*.05).clamp(-.10,.10))
+                z=torch.cat((next_state,a),1)
+                target=reward+discount*torch.minimum(*(q(z)[:,0] for q in self.q_target))
+            z=torch.cat((state,act),1)
+            return sum(F.smooth_l1_loss(q(z)[:,0],target) for q in self.critics)
+
+        if not self.backward_graph.run("critic",self.critics.parameters(),values,objective):
+            self.q_opt.zero_grad(set_to_none=True)
+            objective(*values).backward()
+            nn.utils.clip_grad_norm_(self.critics.parameters(),10.)
         self.q_opt.step()
         self.counts["critic_warm" if warm else "critic"]+=1
         if warm: self.update_targets()
@@ -64,22 +73,35 @@ class Learner:
     def update_targets(self):
         with torch.no_grad():
             for src,dst in ((self.critics,self.q_target),(self.actor,self.a_target)):
-                for p,t in zip(src.parameters(),dst.parameters(),strict=True): t.lerp_(p,.005)
+                if self.backward_graph.enabled and next(src.parameters()).is_cuda:
+                    torch._foreach_lerp_(list(dst.parameters()),list(src.parameters()),.005)
+                else:
+                    for p,t in zip(src.parameters(),dst.parameters(),strict=True):t.lerp_(p,.005)
 
     def actor_step(self,batch):
         self.critics.requires_grad_(False)
-        q=self.critics[0](torch.cat((batch["state"],self.actor.compose(batch["state"],batch["base"])),1))
-        self.a_opt.zero_grad(set_to_none=True)
-        (-q.mean()).backward()
-        nn.utils.clip_grad_norm_(self.actor.parameters(),10.)
+        def objective(state,base):
+            q=self.critics[0](torch.cat((state,self.actor.compose(state,base)),1))
+            return -q.mean()
+
+        values=(batch["state"],batch["base"])
+        if not self.backward_graph.run("actor",self.actor.parameters(),values,objective):
+            self.a_opt.zero_grad(set_to_none=True)
+            objective(*values).backward()
+            nn.utils.clip_grad_norm_(self.actor.parameters(),10.)
         self.a_opt.step()
         self.critics.requires_grad_(True)
         self.update_targets()
         self.counts["actor_td3"]+=1
 
     def bc_step(self,s,b,label,model_term=None):
-        pred=self.actor.compose(s,b)
-        loss=F.smooth_l1_loss(pred,label,beta=.05)
+        def objective(state,base,target):
+            return F.smooth_l1_loss(self.actor.compose(state,base),target,beta=.05)
+        if model_term is None and self.backward_graph.run("bc",self.actor.parameters(),(s,b,label),objective):
+            self.a_opt.step()
+            self.counts["bc"]+=1
+            return {}
+        loss=objective(s,b,label)
         metrics={}
         params=list(self.actor.parameters())
         if model_term is not None:

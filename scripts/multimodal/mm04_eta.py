@@ -163,6 +163,9 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);args=p.parse_args()
     root=args.root; repo=Path.cwd(); info=meters(root);e=eval_facts(root,repo);out={}
     for eb,db,wm,key in ((2,3,False,'early-stop-no-wm'),(2,4,False,'initial-no-wm'),(2,4,True,'initial-with-wm'),(4,8,False,'all-extensions-no-wm'),(4,8,True,'all-extensions-with-wm')):
+        admission=load(root/'E/admission.json')
+        if admission and bool(admission['admitted'])!=wm:
+            continue
         out[key]={}
         for fast,name in ((True,'faster'),(False,'slower')):
             cap=576-(24+24+5 if fast else 120+144+5)

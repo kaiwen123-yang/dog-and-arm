@@ -194,7 +194,7 @@ def evalset(a,lane,folder,ck,scenes,tag="development"):
     return cases
 
 def actual(folder,counts,learner,state,**extra):
-    emit(folder/"actual.json",dict(state=state,**counts,updates=learner.counts.copy(),
+    emit(folder/"actual.json",dict(state=state,**counts,updates=learner.counts.copy(),optimizer_graph=learner.backward_graph.receipt(),
         hardware_motion_commands=0,extra_recovery_substeps=0,**extra))
 
 def longest_native_episode(side,goal):

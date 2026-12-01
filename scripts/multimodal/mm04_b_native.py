@@ -110,7 +110,12 @@ def run(job, policy=None, rng=None, *, collector_root=None):
     hist, past = deque(maxlen=10), deque(maxlen=10)
     rows = []
     prefix = active = substeps = unloaded = 0
-    force_age = np.zeros(model.nu, dtype=int)
+    force_age = np.zeros(model.nu, dtype=np.int64)
+    fast=None
+    if collector_root is not None and teacher is None:
+        from scripts.multimodal.mm04_b_native_step import LocalStep
+        fast=LocalStep(collector_root,model,d,m,judge,drive,cfg,force_age)
+    fast_steps=mixed_steps=0
     failure = None
     last_load = np.zeros(4)
     stop_xy = start_yaw = stop_yaw = None
@@ -130,37 +135,45 @@ def run(job, policy=None, rng=None, *, collector_root=None):
                                  or (group == "arm_excursion" and judge.phase == "reach_handle")):
             active_start = True
             arm = prev[16:].copy()
-        state = drive.state(d)
-        if active_start and active == 0:
-            start_yaw = state["yaw"]
+            if collector_root is not None and group=="contact_hold":
+                # The contact prefix has physically finished. All seven arm
+                # targets now remain at the actually executed handoff command.
+                # Its query-only teacher is never used again in this local task.
+                teacher=None
         p = sensors.proprio(d.qpos, d.qvel)
         for _ in range(10 if not hist else 1):
             hist.append(p.copy())
             past.append(prev.copy())
-        x = np.r_[hist[-1], np.mean(hist,0), past[-1], np.mean(past,0)].astype("f")
-        cmd = request(job, active*.02, start_yaw or 0., state["yaw"], cfg) if active_start else np.zeros(2)
-        yaw_feedback = np.clip(cmd[1] + .8*(cmd[1]-state["yaw_rate"]), -cfg["travel_turn_limit_rad_s"],cfg["travel_turn_limit_rad_s"])
-        # A bounded trim proportional to requested turn rate recentres at rest.
-        trim = .12*np.tanh(yaw_feedback/max(cfg["yaw_rate_rad_s"], .01))
-        if job.get("reference_version")=="v2.1":
-            # A jump of opposite sign in the entire leg stance destabilized
-            # the v2.0 reference at zero command. Angular-rate feedback now
-            # drives only the differential wheel servo, with a stop deadband.
-            yaw_feedback = np.clip(cmd[1]+.18*(cmd[1]-state["yaw_rate"]),-.12,.12)
-            if cmd[1] == 0 and abs(state["yaw_rate"]) < .04:
-                yaw_feedback=0.
-            target_trim=.045*np.tanh(cmd[1]/max(cfg["yaw_rate_rad_s"],.01))
-            filtered_trim += (1.-np.exp(-.02/.45))*(target_trim-filtered_trim)
-            trim=filtered_trim
-        leg = drive.leg_rest + trim*drive.leg_yaw_gain
-        axes, offsets = wheel_geometry(d, drive.body,drive.wheel_joints)
-        rates = wheel_rates(axes, offsets, drive.radius, cmd[0],yaw_feedback)
-        ref = np.clip((np.r_[leg[legs], rates[wheels]] - m.offset[:16]) / m.scale[:16], -1, 1)
-        v = np.array([np.dot(d.xmat[drive.body].reshape(3,3)[:,0],d.qvel[:3]),state["yaw_rate"]])
         if not active_start:
             actual = label.target.copy()
             prefix += 1
         else:
+            # Every real prefix observation above remains in the policy history.
+            # Only the student-active intervals need a query vector and local
+            # low-level reference labels; the prefix actuator comes from P6.
+            state = drive.state(d)
+            if active == 0:
+                start_yaw = state["yaw"]
+            x = np.r_[hist[-1], np.mean(hist,0), past[-1], np.mean(past,0)].astype("f")
+            cmd = request(job, active*.02, start_yaw or 0., state["yaw"], cfg)
+            yaw_feedback = np.clip(cmd[1] + .8*(cmd[1]-state["yaw_rate"]), -cfg["travel_turn_limit_rad_s"],cfg["travel_turn_limit_rad_s"])
+            # A bounded trim proportional to requested turn rate recentres at rest.
+            trim = .12*np.tanh(yaw_feedback/max(cfg["yaw_rate_rad_s"], .01))
+            if job.get("reference_version")=="v2.1":
+                # A jump of opposite sign in the entire leg stance destabilized
+                # the v2.0 reference at zero command. Angular-rate feedback now
+                # drives only the differential wheel servo, with a stop deadband.
+                yaw_feedback = np.clip(cmd[1]+.18*(cmd[1]-state["yaw_rate"]),-.12,.12)
+                if cmd[1] == 0 and abs(state["yaw_rate"]) < .04:
+                    yaw_feedback=0.
+                target_trim=.045*np.tanh(cmd[1]/max(cfg["yaw_rate_rad_s"],.01))
+                filtered_trim += (1.-np.exp(-.02/.45))*(target_trim-filtered_trim)
+                trim=filtered_trim
+            leg = drive.leg_rest + trim*drive.leg_yaw_gain
+            axes, offsets = wheel_geometry(d, drive.body,drive.wheel_joints)
+            rates = wheel_rates(axes, offsets, drive.radius, cmd[0],yaw_feedback)
+            ref = np.clip((np.r_[leg[legs], rates[wheels]] - m.offset[:16]) / m.scale[:16], -1, 1)
+            v = np.array([np.dot(d.xmat[drive.body].reshape(3,3)[:,0],d.qvel[:3]),state["yaw_rate"]])
             if group == "arm_excursion" and label is not None and judge.phase == "reach_handle":
                 arm = label.target[16:].copy()
             elif group == "static_arm":
@@ -173,28 +186,38 @@ def run(job, policy=None, rng=None, *, collector_root=None):
             actual = np.r_[low, arm].clip(-1.,1.)
             active += 1
         servo = (m.offset + m.scale*actual)*m.finger_factor
-        count = 0
-        for sub in range(10):
+        count=0
+        pending=False
+        if fast is not None:
+            count,unloaded,pending,supported,failure=fast.advance(10,servo,unloaded)
+            substeps+=count
+            fast_steps+=count
+            mixed_steps+=int(pending)
+        for sub in range(count,10) if failure is None else ():
             if teacher is not None and sub:
                 teacher.before(d)
             if not active_start:
                 q, vel = d.qpos.copy(), d.qvel.copy()
-            d.ctrl[m.actuator_ids] = servo + d.qfrc_bias[m.dof]*m.bias_gain
-            mj.mj_step(model,d)
+            if pending:
+                # The fused loop already advanced this mixed contact step. Score
+                # that exact solved state without reintegrating or resetting it.
+                pending=False
+            else:
+                d.ctrl[m.actuator_ids] = servo + d.qfrc_bias[m.dof]*m.bias_gain
+                mj.mj_step(model,d)
             count += 1
             substeps += 1
-            # Each consumer's native state machine queries slip only while gripping.
-            # Both retain the full meter whenever slip enters a failure predicate.
             need_slip=teacher is not None and (collector_root is None or teacher.needs_wheel_slip or
                 (not active_start and judge.phase in ("grasp","open","hold","release")))
             c=judge.meter.measure(d,wheel_slip=need_slip)
+            supported=c.supported
             if not active_start:
                 judge.observe(d,q,vel,contact=c)
                 failure = (judge.failure or {}).get("reason")
             if teacher is not None:
                 teacher.after(d,c)
             unloaded = 0 if c.supported.all() else unloaded+1
-            force_age = np.where(abs(d.actuator_force)>=judge.effort, force_age+1,0)
+            force_age[:] = np.where(abs(d.actuator_force)>=judge.effort, force_age+1,0)
             mj.mju_quat2Mat(tilt_rotation.reshape(-1),d.qpos[drive.root_q+3:drive.root_q+7])
             roll=math.atan2(tilt_rotation[2,1],tilt_rotation[2,2])
             pitch=math.asin(np.clip(-tilt_rotation[2,0],-1.,1.))
@@ -215,13 +238,13 @@ def run(job, policy=None, rng=None, *, collector_root=None):
             drift = float(np.linalg.norm(next_state["xy"]-stop_xy)) if stop_xy is not None else 0.
             heading = abs(signed_angle(next_state["yaw"]-stop_yaw)) if stop_xy is not None else 0.
             error = ((np.array([np.dot(d.xmat[drive.body].reshape(3,3)[:,0],d.qvel[:3]),next_state["yaw_rate"]])-cmd)/[.07,.10])**2
-            reward = (1.-.35*min(error.sum(),10.)-.4*(1.-c.supported.mean())
+            reward = (1.-.35*min(error.sum(),10.)-.4*(1.-supported.mean())
                       -.20*min(drift/.04+heading/.1,5.)-.10*(abs(next_state["roll"])+abs(next_state["pitch"]))/.15
                       -.05*np.mean(force_age>0)-.05*np.mean(np.abs(actual[:16]-prev[:16]))-2.*bool(failure))
             rows.append((x,cmd.copy(),ref,v,last_load.copy(),actual[:16].copy(),latent,float(reward),
-                         count,float(drift),float(heading),float(error.sum()),float(np.mean(c.supported))))
+                         count,float(drift),float(heading),float(error.sum()),float(np.mean(supported))))
             last_drift,last_heading=drift,heading
-        last_load = c.supported.astype("f")
+        last_load = supported.astype("f")
         prev = actual
     sensors.close()
     fields = ("features","command","teacher","velocity","load","actual","latent","reward","substeps","drift","heading","trackerr","support")
@@ -234,6 +257,8 @@ def run(job, policy=None, rng=None, *, collector_root=None):
                  mean_tracking_mse=float(arrays["trackerr"].mean()) if rows else None,
                  passed=bool(active==1500 and not failure and last_drift<cfg["position_tol_m"] and
                              last_heading<np.deg2rad(cfg["heading_tol_deg"]) and np.mean(arrays["trackerr"])<.25))
+    if collector_root is not None:
+        stats.update(fused_wheel_steps=fast_steps,mixed_contact_handoffs=mixed_steps)
     return arrays,stats,home[:12]
 
 
@@ -293,7 +318,7 @@ def serve():
             compare={k:hashlib.sha256(np.ascontiguousarray(v).view(np.uint8)).hexdigest()
                      for k,v in data.items()}
             result.update(policy=str(policy_path),valid_student_transitions=n,decision_digests=compare,
-                          collector="persistent-v1",worker_pid=os.getpid(),wall_s=time.monotonic()-started,
+                          collector="persistent-v2",worker_pid=os.getpid(),wall_s=time.monotonic()-started,
                           cache_hit=load_model.cache_info().hits>before.hits,draw_seed=job["seed"])
             if job["sample"] and n:
                 with (folder/"transitions.part").open("wb") as dest:

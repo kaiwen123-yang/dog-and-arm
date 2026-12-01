@@ -77,6 +77,12 @@ def simulate(job, src, dst):
     writer = BWriter(model,cfg,scene,job["side"],job["goal"],path.name,"MM04",sensors=sensors)
     writer.meta.update(source="prefix" if job["switch_at"] else "pure",source_policy=job["method"])
     m = writer.mapping
+    prefix_camera=None
+    if cacheable and job["switch_at"] and contact_root:
+        from scripts.multimodal.mm04_prefix_camera import load,scene_key
+        location=Path(contact_root)/"resources/prefix-camera-v1"/scene_key(compiled,cfg,color)
+        prefix_camera=load(location)
+    cached_exposures=0
     prev = np.zeros(23,np.float32)
     n = students = 0
     peak_wheel = np.zeros(4)
@@ -84,7 +90,12 @@ def simulate(job, src, dst):
     try:
         while True:
             t = float(d.time)
-            p, image = writer.boundary(t,d.qpos,d.qvel)
+            saved=None
+            if prefix_camera is not None and not latched and n%5==0:
+                saved=prefix_camera.lookup(t,d.qpos,d.qvel)
+            p, image = writer.boundary(t,d.qpos,d.qvel,image=saved)
+            if saved is not None and writer.arrays["image_t"][-1]==t:
+                cached_exposures+=1
             done = bool(judge.failure or judge.passed)
             truncated = n >= job["remaining"] and not done
             prefix = judge.i < job["switch_at"] and not latched
@@ -138,7 +149,7 @@ def simulate(job, src, dst):
             prev = actual
             n += 1
             students += int(not prefix)
-        result = dict(**judge.result(),wrist_context_reused=warm_wrist,wrist_contexts=len(_WRISTS),image_wall_s=writer.image_wall_s,control_intervals=n,student_intervals=students,teacher_intervals=n-students,
+        result = dict(**judge.result(),prefix_identical_exposures=cached_exposures,wrist_context_reused=warm_wrist,wrist_contexts=len(_WRISTS),image_wall_s=writer.image_wall_s,control_intervals=n,student_intervals=students,teacher_intervals=n-students,
                       budget_truncate=truncated,origin="teacher_prefix" if job["switch_at"] else "frame0",
                       scene=job["scene"],side=job["side"],goal=job["goal"],evaluation=job["evaluation"],teacher_steps=n-students,ordered_event_count=len(judge.events),mode="prefix" if job["switch_at"] else "pure",source_policy=job["method"])
         if job.get("save_anchors") or (not job["switch_at"] and judge.passed):
