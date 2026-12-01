@@ -1,18 +1,18 @@
 {
-  "as_of": "2026-12-01T22:50:27+08:00",
+  "as_of": "2026-12-01T22:52:38+08:00",
   "status": {
-    "timestamp": "2026-12-01T22:50:23+08:00",
+    "timestamp": "2026-12-01T22:52:33+08:00",
     "coordinator": 14191,
     "jobs": 637,
     "states": {
-      "settled": 514,
+      "settled": 515,
+      "yielded": 9,
       "running": 6,
-      "yielded": 8,
-      "failed": 2
+      "failed": 3
     },
     "running": [
-      "D-r59-1701",
-      "E-model-1703",
+      "E-probe-CF32-current-1703",
+      "E-probe-no-WM-1703",
       "B-block-L-BC-1701-1",
       "B-block-L-BC-1702-1",
       "D-main-M-RL-1703-1",
@@ -22,24 +22,25 @@
     "heavy_gpu_reserved": 3,
     "hardware": {
       "total_mib": 97887,
-      "free_mib": 92096,
-      "gpu_pct": 12,
-      "ram_remaining_gib": 90.3
+      "free_mib": 91013,
+      "gpu_pct": 17,
+      "ram_remaining_gib": 89.0
     },
     "observed_combined_gpu_highwater_mib": {
-      "E-model": 5998,
+      "E-model": 6147,
       "D-main-M-BC-1701": 4188,
       "B-block-L-PPO-1701": 4468,
       "D-main-M-RL-1701": 4468,
-      "E-probe-no-WM": 4468,
+      "E-probe-no-WM": 6874,
       "B-block-L-PPO-1702": 4458,
       "D-main-M-BC-1703": 4386,
-      "E-probe-CF32-current": 4023,
+      "E-probe-CF32-current": 6874,
       "B-block-L-PPO-1703": 5674,
-      "D-r59": 5998,
-      "D-main-M-RL-1703": 5998,
+      "D-r59": 6147,
+      "D-main-M-RL-1703": 6874,
       "B-block-L-BC-1702": 4257,
-      "B-block-L-BC-1703": 5107
+      "B-block-L-BC-1703": 5107,
+      "E-probe-H8-current": 6076
     },
     "waiting": {
       "E-anchors-1702": "/root/autodl-tmp/mm04-20261201/D/r59/r59/seed1702/block0/episodes/ep000011/result.json",
@@ -133,9 +134,6 @@
       "D-main-M-RL-WM-1703-6": "/root/autodl-tmp/mm04-20261201/D/main/M-RL-WM/seed1703/block5/actual.json",
       "D-main-M-RL-WM-1703-7": "/root/autodl-tmp/mm04-20261201/D/main/M-RL-WM/seed1703/block6/actual.json",
       "D-main-M-RL-WM-1703-8": "/root/autodl-tmp/mm04-20261201/D/main/M-RL-WM/seed1703/block7/actual.json",
-      "E-probe-no-WM-1703": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1703/block0/actual.json",
-      "E-probe-H8-current-1703": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1703/block0/actual.json",
-      "E-probe-CF32-current-1703": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1703/block0/actual.json",
       "B-screen-L-BC-1": "/root/autodl-tmp/mm04-20261201/B/L-BC/seed1701/block1/result.json",
       "B-screen-L-BC-2": "/root/autodl-tmp/mm04-20261201/B/L-BC/seed1701/block2/result.json",
       "B-screen-L-BC-3": "/root/autodl-tmp/mm04-20261201/B/L-BC/seed1701/block3/result.json",
@@ -151,6 +149,7 @@
       "F-formal": "/root/autodl-tmp/mm04-20261201/F/final-selection.json"
     },
     "failed": [
+      "E-probe-H8-current-1703",
       "E-probe-H8-current-1701",
       "E-probe-CF32-current-1701"
     ],
@@ -180,34 +179,26 @@
         "block": 1,
         "bc_updates": 1024,
         "ppo_updates": 0,
-        "control_intervals": 216261,
-        "iteration": 19
+        "control_intervals": 248545,
+        "iteration": 22
       },
       "B/L-BC/seed1702/block1": {
         "method": "L-BC",
         "seed": 1702,
         "block": 1,
         "bc_updates": 1024,
-        "loss_control_velocity_support": [
-          3.0013250125193736e-06,
-          0.013126388192176819,
-          0.017634665593504906
-        ],
         "ppo_updates": 0,
-        "control_intervals": 0
+        "control_intervals": 33411,
+        "iteration": 3
       },
       "B/L-BC/seed1703/block1": {
         "method": "L-BC",
         "seed": 1703,
         "block": 1,
         "bc_updates": 1024,
-        "loss_control_velocity_support": [
-          4.233810614096001e-06,
-          0.025898650288581848,
-          0.0023457687348127365
-        ],
         "ppo_updates": 0,
-        "control_intervals": 0
+        "control_intervals": 35760,
+        "iteration": 3
       },
       "B/L-PPO/seed1701/block1": {
         "method": "L-PPO",
@@ -315,56 +306,56 @@
       },
       "D/main/M-RL/seed1703/block1": {
         "state": "running",
-        "control_intervals": 2763,
-        "physics_substeps": 27591,
-        "teacher_intervals": 2417,
-        "student_transitions": 338,
-        "episodes": 8,
+        "control_intervals": 5645,
+        "physics_substeps": 56381,
+        "teacher_intervals": 4798,
+        "student_transitions": 831,
+        "episodes": 16,
         "updates": {
           "critic_warm": 2048,
-          "critic": 8,
-          "actor_td3": 4,
-          "bc": 10,
+          "critic": 24,
+          "actor_td3": 12,
+          "bc": 22,
           "model_joint": 0
         },
         "hardware_motion_commands": 0,
         "extra_recovery_substeps": 0,
         "paid_updates": {
           "critic_warm": 2048,
-          "critic": 8,
-          "actor_td3": 4,
-          "bc": 10,
+          "critic": 24,
+          "actor_td3": 12,
+          "bc": 22,
           "model_joint": 0
         },
-        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1703/block1/episodes/ep000007/result.json"
+        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1703/block1/episodes/ep000015/result.json"
       },
       "D/r59/r59/seed1701/block0": {
         "state": "running",
-        "control_intervals": 32943,
-        "physics_substeps": 329394,
-        "teacher_intervals": 8909,
-        "student_transitions": 24024,
-        "episodes": 18,
+        "control_intervals": 36612,
+        "physics_substeps": 366081,
+        "teacher_intervals": 9277,
+        "student_transitions": 27324,
+        "episodes": 21,
         "interrupted_intervals": 2048,
         "interrupted_substeps": 20480,
         "unretained_student_intervals": 4,
         "updates": {
           "critic_warm": 2048,
-          "critic": 744,
-          "actor_td3": 372,
-          "bc": 64,
+          "critic": 848,
+          "actor_td3": 424,
+          "bc": 71,
           "model_joint": 0
         },
         "hardware_motion_commands": 0,
         "extra_recovery_substeps": 0,
         "paid_updates": {
           "critic_warm": 2048,
-          "critic": 744,
-          "actor_td3": 372,
-          "bc": 64,
+          "critic": 848,
+          "actor_td3": 424,
+          "bc": 71,
           "model_joint": 0
         },
-        "episode_result": "/root/autodl-tmp/mm04-20261201/D/r59/r59/seed1701/block0/episodes/ep000017/result.json"
+        "episode_result": "/root/autodl-tmp/mm04-20261201/D/r59/r59/seed1701/block0/episodes/ep000020/result.json"
       },
       "D/r59/r59/seed1702/block0": {
         "state": "running",
@@ -476,6 +467,16 @@
         "extra_recovery_substeps": 37544,
         "checkpoint": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1701/block0/model.pt"
       },
+      "E/model/shared/seed1703/block0": {
+        "state": "completed",
+        "wm_updates": 4000,
+        "bridge_updates": 600,
+        "heldout_loss": -1.542142629623413,
+        "train_rows": 9244,
+        "heldout_rows": 2828,
+        "extra_recovery_substeps": 32619,
+        "checkpoint": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1703/block0/model.pt"
+      },
       "E/probe/no-WM/seed1701/block0": {
         "state": "completed",
         "bc_updates": 512,
@@ -484,6 +485,12 @@
         "development": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1701/block0/development.json",
         "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1701/block0/latest.pt",
         "max_ordered_events": 0
+      },
+      "E/probe/no-WM/seed1703/block0": {
+        "state": "running",
+        "bc_updates": 512,
+        "cf_native_substeps": 0,
+        "model_queries": 0
       }
     }
   },
@@ -491,24 +498,24 @@
     "A_diagnostics": 177084,
     "B_reference": 865711,
     "B_legacy": 2227462,
-    "B_training": 3021937,
+    "B_training": 3868967,
     "B_evaluation": 0,
     "C_development": 249232,
-    "D_training": 754931,
+    "D_training": 820408,
     "D_evaluation": 0,
-    "E_evaluation": 29716,
+    "E_evaluation": 36219,
     "F_formal": 0
   },
   "cases_per_partition": {
     "A_diagnostics": 18,
     "B_reference": 96,
     "B_legacy": 120,
-    "B_training": 160,
+    "B_training": 206,
     "B_evaluation": 0,
     "C_development": 72,
-    "D_training": 54,
+    "D_training": 65,
     "D_evaluation": 0,
-    "E_evaluation": 8,
+    "E_evaluation": 9,
     "F_formal": 0
   },
   "local_reference": {
