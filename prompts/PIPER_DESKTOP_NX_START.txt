@@ -1,5 +1,7 @@
 PiperH-Desk-Hybrid-v1 / Jetson Orin NX 独立支线接续
 
+2026-12-02 追加：固定治具名义前拉在 MuJoCo 3.3.0 完成 9/9，62.18 s、终角 60.03764°，使用冻结 u1 + servo-z1 小幅垂向补偿。先看 reports/PIPER_DESKTOP_SIM_OPEN_20261202.md 和其中完整仿真视频。补偿只在名义仿真验证过；现场依旧只读，下文保留上一轮实机接续与历史预抓取结果。
+
 读取本分支 reports/PIPER_DESKTOP_NX_RESULTS.md、deployment/piper_desktop/POLICY.md、config/piper_desktop_nx.yaml、最近的 DAILY_WORK_LOG.md。先只读核对 origin/main 和现场工作树、D54 MM04 与 MM03 r104 状态。现场只读入口、板端目录、模型哈希和已验证命令均在该报告。Windows 开发，NX 通过第二平台有线网 SSH 登录；执行走板上的 env-u1。
 
 现阶段完成源 u1 恢复、原轨迹历史/目标/动作等价、257 拍桌面预抓取仿真和带/不带相机的两次真实反馈 shadow。预抓取仿真终点还在把手外约 81 mm。现场六轴零位与预抓取参考的 J3 相差约 80°，不可把 shadow 的首个预测作为从当前姿态起步的物理目标。

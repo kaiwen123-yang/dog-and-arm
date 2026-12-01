@@ -1,0 +1,160 @@
+{
+  "task": "PiperH-Desk-Hybrid-v1",
+  "direction": "pull",
+  "reference": "pull_60_train",
+  "model": "rigid fixed Piper H and nominal passive pull door",
+  "mujoco": "3.3.0",
+  "target_angle_deg": 60,
+  "source_first_frame": 338,
+  "source_endpoint_frame": 3297,
+  "source_qpos_sha256": "811f9bb8d2f638393501903ec56e86339b785e252efad1f1f3623ac30eca62c6",
+  "source_phase_sha256": "37de92e106be2273ff427ab635c874b2d0c78e15505d7f3415edd57b30956c06",
+  "fixture_xml_sha256": "fc9fd9aee57d63906041fbe082d4330f12e802fa7774b1d532da78fb4bd5e7df",
+  "frames": 3110,
+  "decisions": 3109,
+  "duration_s": 62.18,
+  "sample_s": 0.02,
+  "final_stationary_intervals": 150,
+  "max_tcp_error_m": 4.910167067497582e-05,
+  "max_rotation_error_rad": 0.0006045052591672354,
+  "tcp_error_scope": "through end of post_release_hold; stow and final are joint-space tasks",
+  "virtual_root_xyz": [
+    0.5987675786018372,
+    0.2988494038581848,
+    0.5359612107276917
+  ],
+  "virtual_root_quat_wxyz": [
+    0.9241227806978162,
+    0.0,
+    0.0,
+    0.38209565058416445
+  ],
+  "prefix_qpos_max_error": 0.09834576752245176,
+  "prefix_gain_max_error": 0.3504231038202168,
+  "singularity_handling": "During free-space pregrasp, regularize J4/J6 toward source angles as |J5| falls below 0.16 rad; retain exact IK during grasp and opening.",
+  "stow": "Follow P6 source joint-space fold then J1 swing with quintic bias transition from rigid-fixture wrist/arm offset to exact source arm home and full jaw home width.",
+  "final_arm_and_full_width": [
+    0.0,
+    0.8,
+    -1.4,
+    0.0,
+    0.6,
+    0.0,
+    0.04
+  ],
+  "terminal_max_abs_velocity": 0.0,
+  "stages": {
+    "pregrasp": {
+      "first_frame": 0,
+      "end_frame_exclusive": 257,
+      "seconds": 5.14,
+      "max_tcp_error_m": 4.910167067497582e-05,
+      "max_rotation_error_rad": 0.0006045052591672354,
+      "max_arm_increment_rad": 0.01071962407454663,
+      "min_arm_limit_margin_rad": 0.8005379906083323,
+      "reference_hinge_start_deg": 0.0,
+      "reference_hinge_end_deg": 0.0
+    },
+    "approach_arm": {
+      "first_frame": 257,
+      "end_frame_exclusive": 415,
+      "seconds": 3.16,
+      "max_tcp_error_m": 1.9980929912180436e-05,
+      "max_rotation_error_rad": 3.0198302641367494e-05,
+      "max_arm_increment_rad": 0.008820735722614437,
+      "min_arm_limit_margin_rad": 0.5393843100412767,
+      "reference_hinge_start_deg": 0.0,
+      "reference_hinge_end_deg": 0.0
+    },
+    "grasp": {
+      "first_frame": 415,
+      "end_frame_exclusive": 525,
+      "seconds": 2.2,
+      "max_tcp_error_m": 4.696794977085173e-06,
+      "max_rotation_error_rad": 3.214454121073695e-05,
+      "max_arm_increment_rad": 0.000804630784871363,
+      "min_arm_limit_margin_rad": 0.5389575082837172,
+      "reference_hinge_start_deg": 0.0,
+      "reference_hinge_end_deg": 0.07243170821885886
+    },
+    "open": {
+      "first_frame": 525,
+      "end_frame_exclusive": 2235,
+      "seconds": 34.2,
+      "max_tcp_error_m": 1.9989705890838855e-05,
+      "max_rotation_error_rad": 6.484638077904874e-05,
+      "max_arm_increment_rad": 0.004688906564189299,
+      "min_arm_limit_margin_rad": 0.032561543140412263,
+      "reference_hinge_start_deg": 0.07243170821885886,
+      "reference_hinge_end_deg": 59.863746225899526
+    },
+    "hold": {
+      "first_frame": 2235,
+      "end_frame_exclusive": 2311,
+      "seconds": 1.52,
+      "max_tcp_error_m": 2.495103475153828e-08,
+      "max_rotation_error_rad": 1.0696781595798505e-07,
+      "max_arm_increment_rad": 0.0005080144249709484,
+      "min_arm_limit_margin_rad": 0.033113928235013246,
+      "reference_hinge_start_deg": 59.863746225899526,
+      "reference_hinge_end_deg": 59.82834535543135
+    },
+    "release": {
+      "first_frame": 2311,
+      "end_frame_exclusive": 2393,
+      "seconds": 1.6400000000000001,
+      "max_tcp_error_m": 2.5632061558871115e-08,
+      "max_rotation_error_rad": 1.0966402980196311e-07,
+      "max_arm_increment_rad": 0.00023826520035763465,
+      "min_arm_limit_margin_rad": 0.03154294718408823,
+      "reference_hinge_start_deg": 59.82834535543135,
+      "reference_hinge_end_deg": 60.05109831483298
+    },
+    "retreat_arm": {
+      "first_frame": 2393,
+      "end_frame_exclusive": 2551,
+      "seconds": 3.16,
+      "max_tcp_error_m": 1.993203655566204e-05,
+      "max_rotation_error_rad": 7.870149540107039e-05,
+      "max_arm_increment_rad": 0.011226759607956716,
+      "min_arm_limit_margin_rad": 0.032884167382851714,
+      "reference_hinge_start_deg": 60.05109831483298,
+      "reference_hinge_end_deg": 60.05109831483298
+    },
+    "post_release_hold": {
+      "first_frame": 2551,
+      "end_frame_exclusive": 2701,
+      "seconds": 3.0,
+      "max_tcp_error_m": 1.9321813611648557e-05,
+      "max_rotation_error_rad": 8.129046324612091e-05,
+      "max_arm_increment_rad": 4.136638763918565e-05,
+      "min_arm_limit_margin_rad": 0.08848324308764033,
+      "reference_hinge_start_deg": 60.05109831483298,
+      "reference_hinge_end_deg": 60.05109831483298
+    },
+    "stow": {
+      "first_frame": 2701,
+      "end_frame_exclusive": 2959,
+      "seconds": 5.16,
+      "max_tcp_error_m": 0.003950987862630346,
+      "max_rotation_error_rad": 0.012607131667813515,
+      "max_arm_increment_rad": 0.02797777225801773,
+      "min_arm_limit_margin_rad": 0.08637556892660259,
+      "reference_hinge_start_deg": 60.05109831483298,
+      "reference_hinge_end_deg": 60.05109831483298
+    },
+    "final": {
+      "first_frame": 2959,
+      "end_frame_exclusive": 3109,
+      "seconds": 3.0,
+      "max_tcp_error_m": 0.0036284579222053887,
+      "max_rotation_error_rad": 0.0009387308444987285,
+      "max_arm_increment_rad": 0.0,
+      "min_arm_limit_margin_rad": 0.8,
+      "reference_hinge_start_deg": 60.05109831483298,
+      "reference_hinge_end_deg": 60.05109831483298
+    }
+  },
+  "geometry_scope": "Offline FK/IK of frozen source motion at the nominal fixture, before closed-loop integration.",
+  "reference_sha256": "05bb5b1c815ce337381461b0272a36bc811c85212a0f85f0b85473f51dae720a"
+}

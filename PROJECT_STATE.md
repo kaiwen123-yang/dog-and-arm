@@ -1,5 +1,9 @@
 # 项目状态：完整多模态腿臂算法主线
 
+## 2026-12-02 · 固定 Piper H 在被动虚拟门上完成前拉开门
+
+第二平台仿真中，冻结 u1 加固定臂垂向伺服补偿，第 5 个开发回合连续完成九项动作，62.18 s 后门角 60.038°。前四个开发回合因净力或位置偏差超限未通过。现场与 NX 没有执行运动。[原速双视角视频](results/piper_desktop/open_20261202/attempt_05/simulated_open.mp4) · [实测与复现](reports/PIPER_DESKTOP_SIM_OPEN_20261202.md)
+
 ## 固定 Piper H 的 NX 部署支线
 
 2026-12-01 北京时间。π0/π0.5 的板端部署与源文件逐项一致。冻结的 546 维 u1 已在 NX 上使用真实反馈运行 500 拍只读推理，CAN 发送增量为 0。独立固定臂模型跑通无接触预抓取的 257 拍动力学前缀，实机动作、接触及开关门尚未执行。现场首拍 J3 反馈为 0°，与仿真参考起姿相差约 80°。 [实测报告与入口](reports/PIPER_DESKTOP_NX_RESULTS.md) · [同回合仿真视频](results/piper_desktop/sim_prefix_01/simulated_pregrasp.mp4)

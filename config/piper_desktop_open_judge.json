@@ -1,0 +1,31 @@
+{
+  "id": "PiperH-Desk-Hybrid-v1-fixed-pull-judge-v1",
+  "domain": "MuJoCo simulated fixed Piper H, front-bar opening, 500 Hz",
+  "source": ["learning/multimodal/judge.py", "config/p6_pull.yaml", "config/p4_pull_60.yaml", "scripts/p6_contacts.py"],
+  "target_deg": 60.0,
+  "closed_deg": 0.0,
+  "dt_s": 0.002,
+  "angle_tol_deg": 2.0,
+  "contact_n": 0.01,
+  "tcp_tol_m": 0.005,
+  "grasp_width_min_m": 0.012,
+  "grasp_width_max_m": 0.035,
+  "release_min_m": 0.081,
+  "retreat_min_m": 0.08,
+  "door_quiet_rad_s": 0.01,
+  "stow_error_rad": 0.025,
+  "stow_speed_rad_s": 0.05,
+  "max_net_force_n": 6.0,
+  "loss_s": 0.15,
+  "sat_fraction": 0.98,
+  "sat_s": 0.25,
+  "dwell_s": {"reach_handle": 0.06, "grasp": 0.20, "open": 0.15, "hold": 0.5, "release": 0.15, "retreat_arm": 0.15, "post_release_hold": 3.0, "stow": 0.15, "final": 3.0},
+  "timeout_reference_s": {"reach_handle": 16, "grasp": 5, "open": 55, "hold": 7, "release": 6, "retreat_arm": 8, "post_release_hold": 8, "stow": 10, "final": 8},
+  "notes": [
+    "Declare target and reference phase rate before simulation. A different target must be given a separate result identity. Physical dwell times stay fixed when the reference slows; only the maximum search time per phase scales by inverse reference rate.",
+    "A step is the solved 2 ms interval; qpos/qvel and Cartesian/contact fields refer to its start, six-axis joint margins include its end. Events need consecutive intervals and cannot reuse an interval from the previous event.",
+    "Start with detached fingers, closed passive door and TCP outside grasp tolerance. The door must still be closed on grasp confirmation. Bilateral contact requires each finger to load the selected physical bar.",
+    "After confirmed release, contact must remain absent through the final recorded step. Post-release hold and final dwell require the door within tolerance and quiet. Final dwell also requires all six joints within home position and speed tolerances and the arm clear of the handle. Continue monitoring any recorded tail after completion.",
+    "The fixed base removes chassis travel, parking, support, yaw and wheel tests. The 0.05 rad/s joint speed bound in the 3 s final dwell is a fixed-arm stop criterion. The net force threshold is a simulation diagnostic; measured real door force is NA."
+  ]
+}
