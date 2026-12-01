@@ -1,32 +1,34 @@
 {
-  "as_of": "2026-12-01T22:45:15+08:00",
+  "as_of": "2026-12-01T22:46:26+08:00",
   "status": {
-    "timestamp": "2026-12-01T22:45:10+08:00",
+    "timestamp": "2026-12-01T22:46:23+08:00",
     "coordinator": 14191,
     "jobs": 637,
     "states": {
-      "settled": 512,
-      "yielded": 3,
+      "settled": 513,
+      "yielded": 4,
       "running": 4
     },
     "running": [
       "B-block-L-BC-1701-1",
       "B-block-L-PPO-1701-1",
-      "E-model-1701",
-      "D-main-M-BC-1701-1"
+      "D-main-M-RL-1701-1",
+      "E-probe-no-WM-1701"
     ],
     "native_reserved": 10,
     "heavy_gpu_reserved": 3,
     "hardware": {
       "total_mib": 97887,
-      "free_mib": 93709,
-      "gpu_pct": 23,
-      "ram_remaining_gib": 95.8
+      "free_mib": 93629,
+      "gpu_pct": 1,
+      "ram_remaining_gib": 95.7
     },
     "observed_combined_gpu_highwater_mib": {
-      "E-model": 4178,
-      "D-main-M-BC-1701": 4178,
-      "B-block-L-PPO-1701": 4178
+      "E-model": 4188,
+      "D-main-M-BC-1701": 4188,
+      "B-block-L-PPO-1701": 4258,
+      "D-main-M-RL-1701": 4258,
+      "E-probe-no-WM": 4258
     },
     "waiting": {
       "E-anchors-1702": "/root/autodl-tmp/mm04-20261201/D/r59/r59/seed1702/block0/episodes/ep000011/result.json",
@@ -59,9 +61,6 @@
       "D-main-M-RL-WM-1701-6": "/root/autodl-tmp/mm04-20261201/D/main/M-RL-WM/seed1701/block5/actual.json",
       "D-main-M-RL-WM-1701-7": "/root/autodl-tmp/mm04-20261201/D/main/M-RL-WM/seed1701/block6/actual.json",
       "D-main-M-RL-WM-1701-8": "/root/autodl-tmp/mm04-20261201/D/main/M-RL-WM/seed1701/block7/actual.json",
-      "E-probe-no-WM-1701": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1701/block0/actual.json",
-      "E-probe-H8-current-1701": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1701/block0/actual.json",
-      "E-probe-CF32-current-1701": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1701/block0/actual.json",
       "B-block-L-BC-1702-2": "/root/autodl-tmp/mm04-20261201/B/L-BC/seed1702/block1/result.json",
       "B-block-L-BC-1702-3": "/root/autodl-tmp/mm04-20261201/B/L-BC/seed1702/block2/result.json",
       "B-block-L-BC-1702-4": "/root/autodl-tmp/mm04-20261201/B/L-BC/seed1702/block3/result.json",
@@ -167,24 +166,45 @@
         "block": 1,
         "bc_updates": 1024,
         "ppo_updates": 0,
-        "control_intervals": 147447,
-        "iteration": 13
+        "control_intervals": 159934,
+        "iteration": 14
       },
       "B/L-PPO/seed1701/block1": {
         "method": "L-PPO",
         "seed": 1701,
         "block": 1,
         "bc_updates": 1024,
-        "loss_control_velocity_support": [
-          2.4557168671890395e-06,
-          0.009171643294394016,
-          0.004510670900344849
-        ],
-        "ppo_updates": 0,
-        "control_intervals": 0
+        "ppo_updates": 32,
+        "control_intervals": 11287,
+        "iteration": 1
       }
     },
     "D": {
+      "D/main/M-BC/seed1701/block1": {
+        "state": "running",
+        "control_intervals": 2222,
+        "physics_substeps": 22217,
+        "teacher_intervals": 2044,
+        "student_transitions": 177,
+        "episodes": 1,
+        "updates": {
+          "critic_warm": 0,
+          "critic": 0,
+          "actor_td3": 0,
+          "bc": 8,
+          "model_joint": 0
+        },
+        "hardware_motion_commands": 0,
+        "extra_recovery_substeps": 0,
+        "paid_updates": {
+          "critic_warm": 0,
+          "critic": 0,
+          "actor_td3": 0,
+          "bc": 8,
+          "model_joint": 0
+        },
+        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-BC/seed1701/block1/episodes/ep000000/result.json"
+      },
       "D/r59/r59/seed1701/block0": {
         "state": "running",
         "control_intervals": 31343,
@@ -314,14 +334,20 @@
         "extra_recovery_substeps": 0
       },
       "E/model/shared/seed1701/block0": {
-        "state": "running",
-        "wm_updates": 800,
-        "bridge_updates": 0,
-        "heldout_loss": -1.0816116333007812,
+        "state": "completed",
+        "wm_updates": 4000,
+        "bridge_updates": 600,
+        "heldout_loss": -1.605540156364441,
         "train_rows": 10824,
         "heldout_rows": 4983,
         "extra_recovery_substeps": 37544,
         "checkpoint": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1701/block0/model.pt"
+      },
+      "E/probe/no-WM/seed1701/block0": {
+        "state": "running",
+        "bc_updates": 512,
+        "cf_native_substeps": 0,
+        "model_queries": 0
       }
     }
   },
@@ -329,10 +355,10 @@
     "A_diagnostics": 177084,
     "B_reference": 865711,
     "B_legacy": 2227462,
-    "B_training": 1605170,
+    "B_training": 1866620,
     "B_evaluation": 0,
     "C_development": 249232,
-    "D_training": 636982,
+    "D_training": 659199,
     "D_evaluation": 0,
     "E_evaluation": 0,
     "F_formal": 0
@@ -341,10 +367,10 @@
     "A_diagnostics": 18,
     "B_reference": 96,
     "B_legacy": 120,
-    "B_training": 86,
+    "B_training": 99,
     "B_evaluation": 0,
     "C_development": 72,
-    "D_training": 42,
+    "D_training": 43,
     "D_evaluation": 0,
     "E_evaluation": 0,
     "F_formal": 0
