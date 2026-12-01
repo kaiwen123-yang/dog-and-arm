@@ -1,0 +1,162 @@
+{
+  "domain": "fixed-base simulated Piper H and passive door; no hardware data",
+  "inputs": {
+    "physics.npz": {
+      "bytes": 13084118,
+      "sha256": "a23a0b46a668870e6922007e99968b789765dde2c7886cb7225aadffc36eeff6"
+    },
+    "trajectory.npz": {
+      "bytes": 977015,
+      "sha256": "68c5e36d2d91e9891d817029370bcf39991eccb77c955b940eb01018fe989545"
+    },
+    "commands.npz": {
+      "bytes": 1553381,
+      "sha256": "29f8cb965be1efe1e189fa54c3ad8d4de1a3f1abe18c43c67933c1f7019b3f4a"
+    },
+    "simulation.json": {
+      "bytes": 1685,
+      "sha256": "b2a76d192c4733d0b1c237420d3988b44453010068c6ad281c26a80594fd8740"
+    }
+  },
+  "time_and_state_alignment": {
+    "physics_steps": 71340,
+    "commands": 7134,
+    "trajectory_states": 7135,
+    "duration_s": 142.68,
+    "first_times_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_spacing_error_s": {
+      "physics": 9.549652735252323e-15,
+      "trajectory": 9.549652735252323e-14,
+      "commands": 9.549652735252323e-14
+    },
+    "command_times_equal_trajectory_starts": true,
+    "all_20ms_boundaries_max_difference": {
+      "arm_q_rad": 0.0,
+      "arm_qvel_rad_s": 0.0,
+      "door_deg": 0.0,
+      "width_m": 0.0
+    },
+    "command_target_shape": [
+      7134,
+      7
+    ],
+    "physics_qpos_discrete_integration_residual": {
+      "six_axis_max_rad": 2.220446049250313e-16,
+      "hinge_max_rad": 2.1898173378775976e-16
+    }
+  },
+  "initial_hinge_deg": 0.0,
+  "final_hinge_deg": -1.7634650141475427e-115,
+  "first_confirmed_grasp_start": {
+    "start_s": 9.72,
+    "end_s": 9.92,
+    "duration_s": 0.2,
+    "steps": 100
+  },
+  "last_grip_before_detachment": {
+    "start_s": 9.72,
+    "end_s": 46.76,
+    "duration_s": 37.04,
+    "steps": 18520
+  },
+  "first_grip_after_reapproach": {
+    "start_s": 76.958,
+    "end_s": 123.65,
+    "duration_s": 46.692,
+    "steps": 23346
+  },
+  "force_free_gap": {
+    "start_s": 46.8,
+    "end_s": 76.68,
+    "duration_s": 29.88,
+    "steps": 14940,
+    "opening_angle_range_deg": [
+      59.82868046115588,
+      60.037640266859654
+    ],
+    "max_abs_hinge_speed_rad_s": 0.01624516707296844,
+    "min_max_tcp_handle_m": [
+      0.0017104752180244827,
+      0.7630978661828003
+    ],
+    "time_of_farthest_s": 63.00800000003104,
+    "min_max_measured_full_width_m": [
+      0.014129990352437748,
+      0.09411288803512513
+    ],
+    "max_sum_of_contact_point_force_norms_n": 0.0,
+    "max_each_finger_normal_n": [
+      0.0,
+      0.0
+    ],
+    "midcycle_quiet_stowed_clear_window": {
+      "start_s": 59.104,
+      "end_s": 62.202,
+      "duration_s": 3.098,
+      "steps": 1549
+    }
+  },
+  "closed_final": {
+    "first_sustained_release_with_open_jaw": {
+      "start_s": 124.398,
+      "end_s": 134.628,
+      "duration_s": 10.23,
+      "steps": 5115
+    },
+    "uninterrupted_zero_contact_to_end": {
+      "start_s": 123.686,
+      "end_s": 142.68,
+      "duration_s": 18.994,
+      "steps": 9497
+    },
+    "uninterrupted_stowed_stopped_quiet_to_end": {
+      "start_s": 138.824,
+      "end_s": 142.68,
+      "duration_s": 3.856,
+      "steps": 1928
+    },
+    "final_tcp_handle_m": 0.6994375147480533,
+    "final_max_arm_velocity_rad_s": 5.199336763567393e-05,
+    "final_width_m": 0.02821141608079873
+  },
+  "entire_run": {
+    "unexpected_contacts_above_0p01N": 0,
+    "solver_warnings": 0,
+    "joint_limit_min_margin_rad": 0.02595914157344148,
+    "peak_opening_deg": 60.347561425951966
+  },
+  "note": "Zero contact means exactly zero solved door/arm point-force norm sum and finger loads in every 2 ms interval. This is a clock, physics and contact-evidence check independent of the task verdict.",
+  "continuous_switch": {
+    "transition_decision": 3109,
+    "transition_s": 62.18000000003003,
+    "adjacent_label_samples": [
+      "open/final",
+      "close/pregrasp",
+      "close/pregrasp"
+    ],
+    "absolute_trajectory_clock_session": true,
+    "integration_before_and_after_equal_elementwise": true,
+    "integration_vector_elements": 129,
+    "byte_identical_fields_reported_at_switch": [
+      "integration_sha256",
+      "qpos_sha256",
+      "qvel_sha256",
+      "history_sha256",
+      "previous_sha256",
+      "last_target_sha256",
+      "qfrc_bias_sha256"
+    ],
+    "hashes_independently_recomputed_from_binary_files": {
+      "integration": "0d22cab6f0dda90c903f590be4203018954b7e071150c25842fddb07b1ff9c58",
+      "qpos": "172929024dec812b6d6af6e4d0833f9a39813f5ebbfb31cc0f29fc471a0b117c",
+      "qvel": "05ebb0181f91c8682851d47569b12573faa8b389ee92c835bb161509668e354f",
+      "last_target": "48a548e38a134568224ffd4b2836281f349006593b829f3bcb02da0a2a128bd7"
+    },
+    "simulator_source_sha256": "aee153818ac808a3813a7780096447c9c93b5525e58e7bfe8cc75173c4d5b7d9",
+    "trace_origin": "One MjData and one DeskHistory instance precede the decision loop; the recorded switch changes only reference, servo calibration, trajectory label and ramp. Each 2 ms interval comes from mj_step on the same instance. No prior terminal snapshot was passed into this continuous run."
+  }
+}

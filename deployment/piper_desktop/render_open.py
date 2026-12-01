@@ -38,7 +38,7 @@ def camera(azimuth, elevation, distance):
     return cam
 
 
-def frames(times):
+def frames(times, fps=25):
     # The last recorded substep can be shorter than a decision on a failed run.
     if times.ndim != 1 or len(times) < 2 or abs(times[0]) > 1e-8 or np.any(np.diff(times) <= 0):
         raise ValueError("Expected increasing physical timestamps beginning at zero")
@@ -48,8 +48,8 @@ def frames(times):
     diffs = np.diff(elapsed_ms)
     if not np.all(diffs[:-1] == 20) or not 0 < diffs[-1] <= 20:
         raise ValueError("Expected 20 ms decisions and an optional partial last interval")
-    # 25 Hz frames at their original timestamps plus the genuine final qpos.
-    indices = np.unique(np.r_[np.arange(0, len(times), 2), len(times) - 1])
+    # A combined rollout keeps every 20 ms decision, including the handoff.
+    indices = np.unique(np.r_[np.arange(0, len(times), 50 // fps), len(times) - 1])
     return indices, elapsed_ms[indices]
 
 
@@ -58,22 +58,49 @@ def render(scene, run, output, preview=False):
     simulation = json.loads((run / "simulation.json").read_bytes())
     judge_path = run / "judge.json"
     judge = json.loads(judge_path.read_bytes())
-    closing = judge.get("operation") == "close"
-    if closing != (simulation["direction"] == "close"):
+    operation = judge.get("operation", "open")
+    direction = simulation["direction"]
+    if direction == "pull":
+        direction = "open"
+    if operation not in ("open", "close", "open_close") or operation != direction:
         raise ValueError("Judge and simulation describe different operations")
-    operation = "close" if closing else "open"
+    combined = operation == "open_close"
     if simulation["scene_sha256"] != digest(scene) or judge["trace_sha256"] != digest(run / "physics.npz"):
         raise ValueError("Scene or judge does not match this physical rollout")
     with np.load(trajectory, allow_pickle=False) as saved:
         qpos, times = saved["qpos"], saved["time_s"]
         phase_ids, names = saved["phase_id"], saved["phase_names"].astype(str)
-    indices, timestamps_ms = frames(times)
+    fps = 50 if combined else 25
+    indices, timestamps_ms = frames(times, fps)
     if len(times) != simulation["decision_count"] + 1 or abs(times[-1] - simulation["integrated_s"]) > 1e-7:
         raise ValueError("Saved state series does not span the recorded simulation")
     if phase_ids.shape != times.shape or phase_ids.dtype.kind not in "iu":
         raise ValueError("Expected one integer phase index per physical state")
     if np.any(phase_ids < 0) or np.any(phase_ids >= len(names)):
         raise ValueError("Phase index outside the trajectory's name table")
+    labels = []
+    segments = []
+    for name in names:
+        if combined:
+            segment, separator, phase = name.partition("/")
+            if not separator or segment not in ("open", "close") or not phase:
+                raise ValueError(f"Combined phase requires open/ or close/ prefix: {name}")
+        else:
+            segment, phase = operation, name
+        label = "重新抓持" if segment == "close" and phase == "grasp" else PHASE_ZH.get(phase, phase)
+        if combined and phase == segment:
+            label = "转动门扇"
+        segments.append(segment)
+        labels.append(("开门" if segment == "open" else "关门") + " · " + label if combined else label)
+    handoff = None
+    if combined:
+        closing_rows = np.array(segments)[phase_ids] == "close"
+        if closing_rows[0] or np.any(closing_rows[:-1] & ~closing_rows[1:]) or (judge["success"] and not closing_rows[-1]):
+            raise ValueError("Expected a single transition from opening to closing")
+        if closing_rows.any():
+            k = int(np.flatnonzero(closing_rows)[0])
+            handoff = {"first_close_phase_row": k, "first_close_phase_pts_s": float(times[k]),
+                       "last_open_phase_pts_s": float(times[k-1])}
     spec = mj.MjSpec.from_file(str(scene))
     spec.add_texture(name="open_replay_background", type=mj.mjtTexture.mjTEXTURE_SKYBOX,
                      builtin=mj.mjtBuiltin.mjBUILTIN_FLAT, width=16, height=96,
@@ -106,8 +133,8 @@ def render(scene, run, output, preview=False):
     canvas = Image.new("RGB", (1280, 720), "#f3f4f1")
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((0, 0, 1280, 64), fill="#17242a")
-    draw.text((22, 12), "Piper H   固定臂关门仿真" if closing else "Piper H   固定臂开门仿真",
-              font=title, fill="white")
+    heading = {"open":"固定臂开门仿真", "close":"固定臂关门仿真", "open_close":"固定臂连续开门与关门仿真"}
+    draw.text((22, 12), "Piper H   " + heading[operation], font=title, fill="white")
     draw.text((22, 669), "全景", font=label, fill="#334952")
     verdict = "回合判定通过" if judge["success"] else "回合判定未通过"
     if judge.get("failure"):
@@ -124,11 +151,11 @@ def render(scene, run, output, preview=False):
     if not preview and (video.exists() or manifest.exists()):
         raise FileExistsError("Choose a fresh output directory, or use its existing recording")
     # The final recorded state gets its own true PTS even after a partial control interval.
-    timing = f"settb=1/1000,setpts='if(eq(N,{len(indices)-1}),{int(timestamps_ms[-1])},N*40)'"
+    timing = f"settb=1/1000,setpts='if(eq(N,{len(indices)-1}),{int(timestamps_ms[-1])},N*{1000 // fps})'"
     with tempfile.TemporaryDirectory(dir=output) as directory:
         candidate = Path(directory) / "simulation.mp4"
         command = ["ffmpeg", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1280x720",
-                   "-r", "25", "-i", "-", "-vf", timing, "-vsync", "vfr", "-enc_time_base", "1:1000",
+                   "-r", str(fps), "-i", "-", "-vf", timing, "-vsync", "vfr", "-enc_time_base", "1:1000",
                    "-video_track_timescale", "1000", "-c:v", "libx264", "-threads", "3", "-preset", "fast",
                    "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(candidate)]
         with mj.Renderer(model, height=590, width=834) as wide, mj.Renderer(model, height=375, width=388) as close:
@@ -156,10 +183,9 @@ def render(scene, run, output, preview=False):
                     frame.paste(Image.fromarray(close.render()), (872, 78))
                     hud = ImageDraw.Draw(frame)
                     hud.text((1256, 31), f"{ms / 1000:6.2f} s  |  1.0x", font=clock, anchor="rm", fill="white")
-                    phase = names[phase_ids[k]]
-                    label_zh = "重新抓持" if closing and phase == "grasp" else PHASE_ZH.get(phase, phase)
-                    hud.text((872, 551), label_zh, font=phase_font, fill="#1d3236")
-                    hud.text((872, 644), f"{angle:5.2f}°", font=value, fill="#1d3236")
+                    hud.text((872, 551), labels[phase_ids[k]], font=phase_font, fill="#1d3236")
+                    display_angle = round(angle, 2) + 0.0
+                    hud.text((872, 644), f"{display_angle:5.2f}°", font=value, fill="#1d3236")
                     jaw_mm = 1000 * (data.qpos[fingers[0]] - data.qpos[fingers[1]])
                     hud.text((1086, 644), f"{jaw_mm:4.1f} mm", font=value, fill="#1d3236")
                     if preview:
@@ -178,12 +204,13 @@ def render(scene, run, output, preview=False):
         if len(pts) != len(indices) or not np.allclose(pts, timestamps_ms / 1000, atol=1e-6, rtol=0):
             raise ValueError("Decoded presentation timestamps differ from the original simulation")
         report = dict(operation=operation, trajectory=str(trajectory.resolve()), trajectory_sha256=digest(trajectory),
+                      simulation_sha256=digest(run / "simulation.json"),
                       fixture=str(scene.resolve()), fixture_sha256=digest(scene), render_mujoco=mj.__version__,
                       simulation_mujoco=simulation["mujoco"], controller=simulation["controller"],
                       servo_calibration_sha256=simulation.get("servo_calibration_sha256"),
                       render_method="Assign recorded qpos, run mj_forward, render two views; no physics steps.",
                       original_states=len(times), rendered_frames=len(indices), first_sample_s=float(times[0]),
-                      last_sample_s=float(times[-1]), nominal_fps=25, last_frame_pts_s=pts[-1],
+                      last_sample_s=float(times[-1]), nominal_fps=fps, last_frame_pts_s=pts[-1],
                       source_phase_names=names.tolist(), rendered_phase_counts=dict(Counter(names[phase_ids[indices]])),
                       hinge_joint="door_single_hinge",
                       jaw_width_formula_m="qpos[piper_gripper_joint1] - qpos[piper_gripper_joint2]",
@@ -194,6 +221,11 @@ def render(scene, run, output, preview=False):
                       judge_sha256=digest(judge_path), original_physics_sha256=judge["trace_sha256"],
                       video=video.name, sha256=digest(candidate), decoded_stream=decoded["streams"][0],
                       decoded_timestamps_checked=True, new_physics_steps=0)
+        if combined:
+            report["phase_transition"] = handoff
+            report["peak_recorded_door_deg"] = float(np.rad2deg(qpos[:, hinge]).max())
+            if handoff:
+                handoff["first_close_phase_door_deg"] = float(np.rad2deg(qpos[handoff["first_close_phase_row"], hinge]))
         (Path(directory) / manifest.name).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         os.link(candidate, video)
         os.link(Path(directory) / manifest.name, manifest)
