@@ -23,6 +23,22 @@ def frames(base,ep):
         s,b=base.feature(obs)
         yield i,s,b,float(t-exposures[ix])
 
+def common_parent(root,seed,block):
+    """Predetermine the common corrective source from the registered continuation decisions."""
+    import json
+    if block<=1:return root/f"D/r59/r59/seed{seed}/block0"
+    for candidate in reversed(range(1,block)):
+        base=root/f"D/main/M-BC/seed{seed}/block{candidate}"
+        if candidate==1:return base
+        decision=root/f"D/review/M-BC/block{candidate-1}/review.json"
+        if decision.is_file():
+            if seed in json.loads(decision.read_text())["next_seeds"]:return base
+            continue
+        closed=root/"D/review/M-BC/closed.json"
+        if closed.exists() and json.loads(closed.read_text())["block"]<candidate:continue
+        return base
+    raise ValueError((seed,block))
+
 def current_bc(a,base,identity,bank):
     """One common frozen BC pool. All arms replay identical label indices including real student states."""
     import fcntl
@@ -33,20 +49,9 @@ def current_bc(a,base,identity,bank):
         fcntl.flock(lock,fcntl.LOCK_EX)
         cache=folder/"rows.npz"
         if not cache.exists():
-            parent=dest(a,"r59","r59",0) if a.block<=1 else dest(a,"main","M-BC",a.block-1)
-            # If the common BC chain has closed, reuse its last completed block. An in-flight block
-            # can never become a timing-dependent data choice for competing treatment arms.
-            if a.block>1 and not (parent/"actual.json").exists():
-                fallback=None
-                for block in reversed(range(1,a.block-1)):
-                    candidate=dest(a,"main","M-BC",block)
-                    receipt=candidate/"actual.json"
-                    if receipt.is_file() and read(receipt)["state"]=="completed":
-                        fallback=candidate
-                        break
-                if fallback is None: raise FileNotFoundError("No completed common BC block")
-                parent=fallback
-            if a.block>1 and read(parent/"actual.json")["state"]!="completed":raise FileNotFoundError("Common BC block is still open")
+            parent=common_parent(a.root,a.seed,a.block)
+            if a.block>1 and (not (parent/"actual.json").is_file() or read(parent/"actual.json")["state"]!="completed"):
+                raise FileNotFoundError(f"Awaiting registered common BC block: {parent}")
             rows=sorted((parent/"episodes").glob("ep*/episode/metadata.json"))
             if not rows: raise FileNotFoundError("No current student correction episodes")
             rows=rows[:12]

@@ -1,7 +1,6 @@
 """MM04 E admission uses held-out native development paths and fresh checkpoint reloads."""
 import argparse
 import collections
-import hashlib
 from pathlib import Path
 from statistics import median
 import json
@@ -44,6 +43,10 @@ def e_jobs(root,make):
     yield make("E-admit","mm04_e_jobs",["admit"],root/"E/admission.json",[screening,*confirmations,*dirs])
     for block in range(1,9):
         active=root/f"E/active/block{block}.json"
+        if block>1:
+            reviews=[root/f"D/review/{m}/block{block-1}/review.json" for m in ("M-BC","M-RL","M-RL-WM")]
+            yield make(f"E-release-block-{block}","mm04_e_jobs",["eligibility","--block",block],
+                       root/f"E/eligibility/block{block}.json",[root/f"E/relative/block{block-1}.json",*reviews])
         for s in SEEDS:
             evidence=root/f"D/main/M-BC/seed{s}/block{block}/actual.json"
             anchor=root/f"E/anchors/shared/seed{s}/block{block}/actual.json"
@@ -95,7 +98,7 @@ def screen(root):
         from scripts.multimodal.mm04_budget import reserve_confirmation
         if not reserve_confirmation(root,"E-probe-comparison",48*len(seeds)):seeds=[]
 
-    freeze_file(root/"E/screening.json",dict(selected=selected,qualified_seeds=seeds,screening=analyses,
+    freeze_file(root/"E/screening.json",dict(selected=selected,qualified_seeds=seeds,screening={m:{str(k):v for k,v in t.items()} for m,t in analyses.items()},
         predeclared_next_event="settle",confirmation="three independent cold process launches per arm and qualifying seed",
         direction_budgets="one selected objective only; all three seeds x up to 16 states, three native alternatives"))
 
@@ -125,7 +128,7 @@ def admit(root):
         def loads(m):return [read(confirmation(root,m,s,k)/"cases.json") for k in range(3)]
         result[s]=comparison(loads(selected),loads("no-WM"))
     passed=sum(r["qualified"] for r in result.values())>=2
-    record=dict(admitted=passed,selected=selected,repeated=result,confirmations_paid=48*len(result),
+    record=dict(admitted=passed,selected=selected,repeated={str(s):v for s,v in result.items()},confirmations_paid=48*len(result),
                 direction=[str(root/f"E/direction/{selected}/seed{s}/block0/actual.json") for s in SEEDS])
     freeze_file(root/"E/admission.json",record)
     if passed:
@@ -141,10 +144,24 @@ def relative(root,block):
     previous=read(root/f"E/active/block{block}.json")["streak_without_gain"]
     gained=sum(v["qualified"] for v in comparisons.values())>=2
     streak=0 if gained else previous+1
-    record=dict(block=block,paired=comparisons,streak_without_gain=streak,closed=streak>=2)
+    record=dict(block=block,first_unpaired_block=block+1 if streak>=2 else None,paired={str(s):v for s,v in comparisons.items()},streak_without_gain=streak,closed=streak>=2)
     freeze_file(root/f"E/relative/block{block}.json",record)
-    if block<8 and streak<2:freeze_file(root/f"E/active/block{block+1}.json",dict(block=block+1,previous=block,streak_without_gain=streak))
+
     if streak>=2:freeze_file(root/"E/closed-main-model.json",record)
+
+
+def eligibility(root,block):
+    from scripts.multimodal.mm03_b import freeze_file
+    prev=read(root/f"E/relative/block{block-1}.json")
+    methods=("M-BC","M-RL","M-RL-WM")
+    eligible={m:read(root/f"D/review/{m}/block{block-1}/review.json")["next_seeds"] for m in methods}
+    released=not prev["closed"] and all(set(v)==set(SEEDS) for v in eligible.values())
+    status=dict(block=block,previous=block-1,streak_without_gain=prev["streak_without_gain"],eligible=eligible,released=released)
+    freeze_file(root/f"E/eligibility/block{block}.json",status)
+    if released:freeze_file(root/f"E/active/block{block}.json",status)
+    elif not (root/"E/closed-main-model.json").exists():
+        freeze_file(root/"E/closed-main-model.json",dict(block=block-1,first_unpaired_block=block,closed=True,
+            reason="at least one paired recipe did not register all three seeds for the next block",eligible=eligible))
 
 def inventory(root,s):
     from scripts.multimodal.mm04_evidence import LEGACY
@@ -165,15 +182,17 @@ def inventory(root,s):
         entries=[json.loads(line) for line in path.read_text().splitlines()]
         for k in entries[0]:
             if any(t in k.lower() for t in ("grad","norm","clip","cos","delta")):
-                v=[x.get(k) for x in entries if type(x.get(k)) in (float,int)]
-                if v:gradients[k]=dict(n=len(v),mean=float(np.mean(v)),p95=float(np.quantile(v,.95)))
+                v=[x[k] for x in entries if k in x and type(x[k]) in (float,int,list)]
+                if v:
+                    vals=np.asarray(v,dtype=float)
+                    gradients[k]=dict(n=len(v),mean=np.mean(vals,axis=0).tolist(),p95=np.quantile(vals,.95,axis=0).tolist())
     freeze_file(root/f"E/historical/seed{s}.json",dict(state="completed",classification="archived MM03 training observations",
         members=rows,recorded_wheel_loads=(ep/"wheel_load.npy").exists(),gradient_log=str(path),
         gradient_log_present=path.exists(),gradient_summary=gradients,
         new_updates=0,new_physics_substeps=0))
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("action",choices=("screen","confirm","admit","relative","inventory"))
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("screen","confirm","admit","relative","inventory","eligibility"))
     p.add_argument("--root",required=True,type=Path);p.add_argument("--seed",type=int)
     p.add_argument("--variant",choices=(*METHODS,"no-WM"));p.add_argument("--rep",type=int);p.add_argument("--block",type=int)
     args=p.parse_args()
@@ -181,4 +200,5 @@ if __name__=="__main__":
     elif args.action=="admit":admit(args.root)
     elif args.action=="confirm":confirmed(args.root,args.seed,args.variant,args.rep)
     elif args.action=="relative":relative(args.root,args.block)
+    elif args.action=="eligibility":eligibility(args.root,args.block)
     else:inventory(args.root,args.seed)

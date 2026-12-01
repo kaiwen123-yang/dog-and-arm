@@ -222,6 +222,14 @@ def train(a):
         learner.load(state["learning"])
         counts,start=state["progress"],state["start"]
         warm_paid=state.get("warm_paid",2048 if r59 else 0)
+        # A live coordinator may have resumed the episode before the incident debit was
+        # published. Attach that verified debit once and reduce future update allowances.
+        rollback=folder/"optimizer-rollback.json"
+        if r59 and counts["episodes"] and rollback.is_file() and "rolled_back_critic" not in counts:
+            paid=read(rollback)
+            counts["rolled_back_critic"]=paid["critic"]
+            counts["rolled_back_actor_td3"]=paid["actor_td3"]
+
         rng.bit_generator.state=state["rng"]
         torch.set_rng_state(state["torch_rng"])
         if state["cuda_rng"]: torch.cuda.set_rng_state_all(state["cuda_rng"])

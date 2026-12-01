@@ -30,6 +30,8 @@ def execute(lease):
         write(lease,entry)
         env=dict(os.environ,MM04_JOB_NAME=entry["name"])
         rc=subprocess.call(entry["argv"],env=env)
+        if rc==75:
+            (lease.parents[1]/"yield"/entry["name"]).unlink(missing_ok=True)
         entry.update(state="yielded" if rc==75 else "settled" if rc==0 and product.exists() else "failed",
                      returncode=rc,ended=now(),receipt=str(product) if product.exists() else None)
         if product.suffix==".json" and product.exists():
@@ -71,6 +73,9 @@ def run(root):
         state={p.stem:read(p) for p in leases.glob("*.json")}
         live={k:v for k,v in state.items() if v["state"] in ("running","reserved")
               and (alive(v) or k in children)}
+        for flag in (root/"F/yield").glob("*"):
+            if flag.name not in live and flag.is_file():
+                flag.unlink(missing_ok=True)
         native=sum(x["native"] for x in live.values())
         gpu=sum(x["gpu"] for x in live.values())
         hw=limits()
@@ -98,7 +103,7 @@ def run(root):
         # There are no signals or time-based termination requests.
         if gpu>=2 and any(j.gpu and j.name[0] not in {k[0] for k in live} for j in ready):
             for k in live:
-                if k.startswith(("D-r59-","D-main-")):
+                if k.startswith(("D-r59-","D-main-","B-block-")):
                     flag=root/"F/yield"/k
                     flag.parent.mkdir(exist_ok=True)
                     if not any(flag.parent.iterdir()): flag.touch()

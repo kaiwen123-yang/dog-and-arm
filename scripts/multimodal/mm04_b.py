@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -191,6 +192,22 @@ def ppo_update(model,opt,records,draw):
             with torch.no_grad(): model.log_std.clamp_(-4.,-.8)
 
 
+def physics_account(folder):
+    # Completed native case receipts are the only source of paid integration.
+    result=dict(control_intervals=0,physics_steps=0,teacher_prefix_intervals=0,
+                student_intervals=0,valid_student_transitions=0,train_episodes=0)
+    for path in (folder/"episodes").glob("*/result.json"):
+        case=json.loads(path.read_text())
+        result["control_intervals"]+=case["active"]+case["prefix"]
+        result["physics_steps"]+=case["physics_steps"]
+        result["teacher_prefix_intervals"]+=case["prefix"]
+        result["student_intervals"]+=case["active"]
+        # A terminal partial 20ms interval is charged to physics but excluded from PPO.
+        result["valid_student_transitions"]+=case["active"]-int(bool(case["active"] and case["physics_steps"]%10))
+        result["train_episodes"]+=1
+    return result
+
+
 def fit(args):
     method,seed,block=args.method,args.seed,args.block
     if seed not in SEEDS or (method!="warm" and not 1<=block<=4): raise ValueError((method,seed,block))
@@ -246,10 +263,16 @@ def fit(args):
             write_json(folder/"progress.json",dict(method=method,seed=seed,block=block,bc_updates=total,
                        ppo_updates=ppo,control_intervals=spent,iteration=it))
             if n<ROLLOUT: break
+            job=os.environ.get("MM04_JOB_NAME")
+            if job and (args.root/"F/yield"/job).is_file():
+                raise SystemExit(75)
         for i in range(40):
             native_job(args,net,folder/"evaluation"/f"{i:02d}",i,"dev",seed,False)
+    physics=physics_account(folder)
+    if physics["control_intervals"]!=spent: raise ValueError("Native receipts differ from settled control budget")
     write_json(folder/"result.json",dict(method=method,seed=seed,block=block,bc_updates=total,
-               ppo_updates=ppo,control_intervals=spent,full=str(full)))
+               ppo_updates=ppo,ppo_transitions=(ppo//32)*ROLLOUT,
+               actual=dict(BC=total,PPO=ppo,**physics),control_intervals=spent,full=str(full)))
 
 
 if __name__=="__main__":

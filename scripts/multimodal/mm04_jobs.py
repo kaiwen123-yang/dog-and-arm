@@ -93,12 +93,15 @@ def jobs(root):
                 prior=folder/"result.json"
         for variant in ("M-BC","M-RL","M-RL-WM"):
             gates=[root/"E/admitted.json"] if variant=="M-RL-WM" else []
-            parents=[belief[seed].with_name("result.json"),low[seed].with_name("result.json")]
+            parents=[belief[seed].with_name("development.json"),low[seed].with_name("result.json")]
             prev=[]
             for block in range(1,9):
                 folder=root/f"D/main/{variant}/seed{seed}/block{block}"
                 extension=[] if block==1 else [root/f"F/extensions/D/{variant}/seed{seed}/block{block}.json"]
                 current=[root/f"D/r59/r59/seed{seed}/block0/episodes/ep000011/result.json"]
+                if block>1:
+                    from scripts.multimodal.mm04_de_common import common_parent
+                    current.append(common_parent(root,seed,block)/"actual.json")
                 if variant=="M-RL-WM":
                     current.extend([root/f"E/active/block{block}.json",root/f"E/model/shared/seed{seed}/block{block}/actual.json"])
                 yield make(f"D-main-{variant}-{seed}-{block}","mm04_de",

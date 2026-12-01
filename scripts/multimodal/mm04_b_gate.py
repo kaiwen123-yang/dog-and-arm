@@ -131,9 +131,29 @@ def decide(args):
                 if marker.exists() and load(marker)["progress_id"]!=progress_id:
                     raise ValueError("Continuation already assigned")
                 write_json(marker,dict(progress_id=progress_id,source_block=args.block,granted_block=args.block+1))
+    extend=bool(progress_id and 2<=args.block<4)
     write_json(out/"decision.json",dict(method=args.method,block=args.block,confirmed=confirmed,
                progress_id=progress_id,confirmation_budget_exhausted=screen["confirmation_budget_exhausted"],
-               approved_next_block=bool(progress_id and 2<=args.block<4)))
+               approved_next_block=extend))
+    if args.block>=2 and not extend:
+        ledger=[load(out.parent/f"block{b}/decision.json") for b in range(1,args.block+1)]
+        for_seed={}
+        for seed in SEEDS:
+            folder=args.root/"B"/args.method/f"seed{seed}"
+            candidates=[load(out.parent/f"block{b}/screen.json")["comparisons"][str(seed)]["current"]
+                        for b in range(1,args.block+1)]
+            def rank(x):
+                return (x["passed"],-x["tracking"],-x["support"],-float(x["drift"] if x["drift"] is not None else 1e10))
+            best=max(range(len(candidates)),key=lambda i:rank(candidates[i]))
+            retained=[(i,r["confirmed"][str(seed)]) for i,r in enumerate(ledger,1) if str(seed) in r["confirmed"]]
+            confirmed_block=max(retained,key=lambda item:rank(item[1]))[0] if retained else None
+            for_seed[str(seed)]=dict(latest=str(folder/f"block{args.block}/full.pt"),
+                best_measured=str(folder/f"block{best+1}/full.pt"),best_measured_passed=candidates[best]["passed"],
+                best_confirmed=str(folder/f"block{confirmed_block}/full.pt") if confirmed_block is not None else None,
+                baseline=str(args.root/f"B/legacy/seed{seed}"))
+        write_json(out.parent/"closed.json",dict(closed=True,method=args.method,final_block=args.block,
+            reason="registered_block_limit" if args.block==4 else "no_confirmed_progress_for_next_block",
+            by_seed=for_seed,decision=str(out/"decision.json")))
 
 
 def reload_all(args):

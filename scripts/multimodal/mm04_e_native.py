@@ -10,10 +10,10 @@ from scripts.b0.eval_contact_segments import continuous_initial
 from scripts.multimodal.collect_feasibility import teacher_config
 from scripts.multimodal.mm03_b_physics import scene_for
 
-def priv(b,forces,loads,done=False):
+def priv(b,forces,loads,action,done=False):
     d=b.data
     return np.r_[d.qvel[:3],loads,forces,b.sensors.object_state(d.qpos,d.qvel),float(done),
-                 float(np.max(abs(d.actuator_force)/np.maximum(b.judge.effort,1.e-4))>=1)].astype(np.float32)
+                 float((np.abs(action)>=.999).any())].astype(np.float32)
 
 def recovery(path):
     with open(path,"rb") as f: anchor=pickle.load(f)
@@ -41,9 +41,21 @@ def recovery(path):
             loads=np.maximum(loads,c.normal); forces=np.maximum(forces,c.finger_normal)
             steps+=1
             if b.judge.passed or b.judge.failure: break
-        targets.append(priv(b,forces,loads,bool(b.judge.failure)))
+        targets.append(priv(b,forces,loads,raw,bool(b.judge.failure)))
         if b.judge.passed or b.judge.failure: break
     return np.stack(targets),steps
+
+class PeakContact:
+    def __init__(self,source):
+        self.source=source
+        self.reset()
+    def reset(self):
+        self.forces=np.zeros(2);self.loads=np.zeros(4)
+    def measure(self,*args,**kwargs):
+        sample=self.source.measure(*args,**kwargs)
+        self.forces=np.maximum(self.forces,sample.finger_normal)
+        self.loads=np.maximum(self.loads,sample.normal)
+        return sample
 
 def serve():
     if mj.__version__!="3.3.0": raise RuntimeError("MuJoCo version mismatch")
@@ -57,16 +69,17 @@ def serve():
         if op=="recovery": reply=recovery(items)
         elif op=="reset":
             lanes={k:StudentBranch(p) for k,p in enumerate(items)}
+            for b in lanes.values():b.judge.meter=PeakContact(b.judge.meter)
             reply=len(lanes)
         elif op=="step":
             reply={}
             for k,action in items.items():
                 b=lanes[k]
                 if b.judge.passed or b.judge.failure: continue
+                b.judge.meter.reset()
                 r=b.advance(action)
-                # Solved end-of-interval forces at the successor.
-                c=b.judge.meter.measure(b.data,wheel_slip=False)
-                r["extras"]=priv(b,c.finger_normal,c.normal,bool(b.judge.failure))
+                c=b.judge.meter
+                r["extras"]=priv(b,c.forces,c.loads,action,bool(b.judge.failure))
                 reply[k]=r
         else: raise ValueError(op)
         send(dst,reply)
