@@ -28,8 +28,9 @@ def execute(lease):
             return
         entry.update(state="running",pid=os.getpid(),pid_stamp=pid_stamp(os.getpid()),started=now())
         write(lease,entry)
-        rc=subprocess.call(entry["argv"])
-        entry.update(state="settled" if rc==0 and product.exists() else "failed",
+        env=dict(os.environ,MM04_JOB_NAME=entry["name"])
+        rc=subprocess.call(entry["argv"],env=env)
+        entry.update(state="yielded" if rc==75 else "settled" if rc==0 and product.exists() else "failed",
                      returncode=rc,ended=now(),receipt=str(product) if product.exists() else None)
         if product.suffix==".json" and product.exists():
             obj=read(product)
@@ -38,7 +39,7 @@ def execute(lease):
                      ("physics_steps","paid","actual","updates","accounting","budget","BC","ppo_updates",
                       "prefix","active","teacher_substeps","actual_new_integration_steps","recovery_substeps",
                       "actual_control_intervals","paid_updates","student_transitions","completed_updates")}
-                if "state" in obj and obj["state"] in ("failed","blocked","incomplete"):
+                if rc==0 and product.name=="actual.json" and obj.get("state")!="completed":
                     entry["state"]="failed"
         write(lease,entry)
 
@@ -81,17 +82,27 @@ def run(root):
                 peaks[family]=max(peaks.get(family,0),hw["total_mib"]-hw["free_mib"])
         ready=[]
         for j in jobs:
-            if j.name in state:
+            if j.name in state and state[j.name]["state"]!="yielded":
                 continue
-            missing=[str(f) for f in j.needs if not f.exists()]
+            missing=[str(f) for f in j.needs if not f.exists() or
+                     (f.name=="actual.json" and read(f).get("state")!="completed")]
             if missing:
                 waiting[j.name]=missing[0]
                 continue
             ready.append(j)
         # Round-robin ready lanes. Offline training, closed-loop collection and re-rendering coexist.
         lanes="BCDEAF"
-        ready.sort(key=lambda j: (sum(x["name"][0]==j.name[0] for x in live.values()),
+        ready.sort(key=lambda j: (j.name in state, sum(x["name"][0]==j.name[0] for x in live.values()),
                                   (lanes.find(j.name[0])-turn)%len(lanes)))
+        # Ask one cooperative trainer to return its slot at an already-paid checkpoint.
+        # There are no signals or time-based termination requests.
+        if gpu>=2 and any(j.gpu and j.name[0] not in {k[0] for k in live} for j in ready):
+            for k in live:
+                if k.startswith(("D-r59-","D-main-")):
+                    flag=root/"F/yield"/k
+                    flag.parent.mkdir(exist_ok=True)
+                    if not any(flag.parent.iterdir()): flag.touch()
+                    break
         admitted=Counter()
         for j in ready:
             if native+j.native>18 or len(live)+j.native>=25 or hw["ram_remaining_gib"]<15+2*(1+sum(admitted.values())):
@@ -107,6 +118,9 @@ def run(root):
                 continue
             entry=dict(name=j.name,state="reserved",time=now(),reserve=j.reserve,argv=j.argv,
                        product=str(j.product),native=j.native,gpu=j.gpu)
+            if j.name in state:
+                entry["previous_yield"]=state[j.name]["ended"]
+                (root/"F/yield"/j.name).unlink(missing_ok=True)
             lease=leases/(j.name+".json")
             write(lease,entry)
             with (logs/(j.name+".log")).open("ab") as log:

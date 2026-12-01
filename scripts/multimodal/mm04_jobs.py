@@ -49,7 +49,7 @@ def jobs(root):
     for seed in SEEDS:
         low[seed]=root/f"B/warm/seed{seed}/full.pt"
         belief[seed]=root/f"C/belief/seed{seed}/full.pt"
-        yield make(f"B-warm-{seed}","mm04_b",["--seed",seed,"--method","warm"],low[seed],train_refs,gpu=1,BC=8000)
+        yield make(f"B-warm-{seed}","mm04_b",["--seed",seed,"--method","warm"],low[seed].with_name("result.json"),train_refs,gpu=1,BC=8000)
         for variant in ("belief","window","oracle"):
             dest=f"C/{variant}/seed{seed}"
             yield make(f"C-{variant}-{seed}","mm04_c",["--seed",seed,"--variant",variant,"--index",members,"--encoder",encoder],
@@ -59,11 +59,54 @@ def jobs(root):
             group="D" if stage=="r59" else "E"
             more=[root/f"E/anchors/shared/seed{seed}/block0/actual.json"] if stage=="model" else []
             source=root/"inputs"/("de-"+stage+".ready")
-            yield make(f"{group}-{stage}-{seed}","mm04_de",["--legacy",LEGACY,"--seed",seed,"--block",0,"--variant",variant,"--stage",stage],
+            extra=[]
+            if stage=="anchors":
+                source=root/f"D/r59/r59/seed{seed}/block0/episodes/ep000011/result.json"
+            if stage=="model":
+                source=REPO/"scripts/multimodal/mm04_e.py"
+                more.extend([belief[seed].with_name("result.json"),low[seed].with_name("result.json")])
+                extra=["--belief",belief[seed],"--low",low[seed]]
+            yield make(f"{group}-{stage}-{seed}","mm04_de",["--legacy",LEGACY,"--seed",seed,"--block",0,"--variant",variant,"--stage",stage,*extra],
                        f"{group}/{stage}/{variant}/seed{seed}/block0/actual.json",[plant,encoder,source,*more],
                        1, int(stage!="anchors"), **({"control_intervals":262144,"critic_warm":2048,"BC":512,"critic":8192,"actor":4096}
                           if stage=="r59" else {"anchors":384} if stage=="anchors" else {"WM":4000,"bridge":600}))
     for i in range(18):
         yield make(f"A-diagnostic-{i:02d}","mm04_evidence",["diagnostic","--index",i],f"A/diagnostics/diag-{i:02d}.json",
                    [plant,root/"A/widths.json",*deps_for(DIAGNOSTICS[i//6])],1,1,evaluation_episodes=1)
+    for seed in SEEDS:
+        for i in range(40):
+            folder=root/f"B/legacy/seed{seed}/{i:02d}"
+            legacy=LEGACY/f"A/low/seed{seed}/block0/deploy.pt"
+            yield make(f"B-legacy-{seed}-{i:02d}","mm04_b_native",
+                       ["--index",i,"--split","dev","--legacy-policy",legacy,"--output",folder],
+                       folder/"result.json",[plant,legacy],1,evaluation_episodes=1)
+        for method in ("L-BC","L-PPO"):
+            prior=low[seed].with_name("result.json")
+            for block in range(1,5):
+                folder=root/f"B/{method}/seed{seed}/block{block}"
+                extra=[] if block<=2 else [root/f"F/extensions/B/{method}/seed{seed}/block{block}.json"]
+                yield make(f"B-block-{method}-{seed}-{block}","mm04_b",["--seed",seed,"--method",method,"--block",block],
+                           folder/"result.json",[prior,*extra],1,1,control_intervals=1048576,BC=1024,
+                           PPO=4096 if method=="L-PPO" else 0,evaluation_episodes=40)
+                prior=folder/"result.json"
+        for variant in ("M-BC","M-RL","M-RL-WM"):
+            gates=[root/"E/admitted.json"] if variant=="M-RL-WM" else []
+            parents=[belief[seed].with_name("result.json"),low[seed].with_name("result.json")]
+            prev=[]
+            for block in range(1,9):
+                folder=root/f"D/main/{variant}/seed{seed}/block{block}"
+                extension=[] if block<=4 else [root/f"F/extensions/D/{variant}/seed{seed}/block{block}.json"]
+                yield make(f"D-main-{variant}-{seed}-{block}","mm04_de",
+                           ["--stage","main","--legacy",LEGACY,"--seed",seed,"--block",block,"--variant",variant,
+                            "--belief",belief[seed],"--low",low[seed]],folder/"actual.json",
+                           [*parents,*prev,*gates,*extension,REPO/"scripts/multimodal/mm04_de_common.py"],1,1,
+                           control_intervals=524288,BC=2048,actor=8192 if variant!="M-BC" else 0,
+                           critic=16384 if variant!="M-BC" else 0,evaluation_episodes=8+20*(block%2==0))
+                prev=[folder/"actual.json"]
+        for variant in ("no-WM","H8-current","CF32-current"):
+            yield make(f"E-probe-{variant}-{seed}","mm04_de",
+                       ["--stage","probe","--legacy",LEGACY,"--seed",seed,"--variant",variant,
+                        "--belief",belief[seed],"--low",low[seed]],f"E/probe/{variant}/seed{seed}/block0/actual.json",
+                       [root/f"E/model/shared/seed{seed}/block0/actual.json",REPO/"scripts/multimodal/mm04_e.py"],1,1,
+                       BC=512,evaluation_episodes=8,extra_physics_substeps=1310720 if variant=="CF32-current" else 0)
 

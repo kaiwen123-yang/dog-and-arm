@@ -51,15 +51,19 @@ def simulate(job, src, dst):
                 object=writer.arrays["object_state"][-1],velocity=d.qvel[:3].copy(),
                 force=writer.arrays["contact"][-1] if n else np.zeros(2),
                 xy=d.qpos[:2].copy(),station=judge.station.copy(),parking=judge.parking.copy(),last=judge.last,success=judge.passed,failure=judge.failure)
-            label = teacher.before(d) if teacher is not None and not done and not truncated else None
-            if label:
-                obs["expert"] = np.r_[teacher.request,label.target[16:]]
-                obs["expert_valid"] = bool(label.valid)
             if not done and not truncated and job.get("save_anchors") and not prefix and n%64==0:
+                if job.get("recover_snapshot_charge") and not (path/"previous_attempt.json").is_file():
+                    emit(path/"previous_attempt.json",dict(control_intervals=n,physics_substeps=judge.steps,
+                        teacher_intervals=n-students,student_intervals=students,
+                        source="first pre-action snapshot boundary reproduced with identical physical prefix and switching criterion"))
                 anchor = dict(physics=capture_physics(model,d),judge=deepcopy({k:getattr(judge,k) for k in JUDGE_DYNAMIC}),
                               teacher=teacher.snapshot(),tick=n,key=f"{path.name}-{n}",parent=job,
                               image_t=writer.arrays["image_t"][-1],previous=prev.copy(),wheel=peak_wheel)
                 with (path/f"anchor-{n:05d}.pkl").open("wb") as f: pickle.dump(anchor,f,protocol=5)
+            label = teacher.before(d) if teacher is not None and not done and not truncated else None
+            if label:
+                obs["expert"] = np.r_[teacher.request,label.target[16:]]
+                obs["expert_valid"] = bool(label.valid)
             send(dst,obs)
             if done or truncated: break
             raw = receive(src)
@@ -91,7 +95,7 @@ def simulate(job, src, dst):
             students += int(not prefix)
         result = dict(**judge.result(),control_intervals=n,student_intervals=students,teacher_intervals=n-students,
                       budget_truncate=truncated,origin="teacher_prefix" if job["switch_at"] else "frame0",
-                      scene=job["scene"],side=job["side"],goal=job["goal"],evaluation=job["evaluation"],teacher_steps=n-students,ordered_event_count=len(judge.events))
+                      scene=job["scene"],side=job["side"],goal=job["goal"],evaluation=job["evaluation"],teacher_steps=n-students,ordered_event_count=len(judge.events),mode="prefix" if job["switch_at"] else "pure",source_policy=job["method"])
         if job.get("save_anchors") or (not job["switch_at"] and judge.passed):
             writer.save(path/"episode",judge.passed,judge.failure["reason"] if judge.failure else None,
                 extra=dict(physical_config=cfg,case_result=result))
@@ -100,6 +104,10 @@ def simulate(job, src, dst):
             from scripts.multimodal.mm03_videos import render
             render(path/"result.json",path/"episode",path/"same-episode-1080p25.mp4",job["method"],False)
         send(dst,result)
+    except BaseException as exc:
+        emit(path/"interrupted.json",dict(control_intervals=n,physics_substeps=judge.steps,
+            completed_student_intervals=students,error=repr(exc)))
+        raise
     finally: writer.sensors.close()
 
 

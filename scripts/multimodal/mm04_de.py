@@ -242,6 +242,7 @@ def train(a):
     history=deque(maxlen=64)
     for i in range(max(0,counts["episodes"]-64),counts["episodes"]):
         f=folder/"episodes"/f"ep{i:06d}"/"replay.npz"
+        if i==0 and (folder/"interrupted-first-reservation.json").is_file(): f=folder/"episodes/ep000000-attempt02/replay.npz"
         with np.load(f) as t: history.append({k:t[k] for k in t})
     bc_bank=bank
     if not r59:
@@ -258,7 +259,25 @@ def train(a):
             side,goal=TASKS[(i+i//4)%4]
             prefix=(10 if (i//4)%2==0 else 2) if i%4==0 else 0
             rollout=job(a,where,(scene,side,goal),limit-counts["control_intervals"],prefix,keep=i<12 or i%64==0)
+            previous_cost=folder/"interrupted-first-reservation.json"
+            if i==0 and previous_cost.is_file():
+                # The preceding process stopped at its first snapshot after the deterministic
+                # teacher handoff. A full 256-s native reserve bounds both physical attempts.
+                if rollout["switch_at"]!=10 or read(previous_cost)["id"]!="prequery-snapshot-r59":raise ValueError("unrecognized reservation")
+                where=folder/"episodes"/"ep000000-attempt02"
+                rollout.update(path=str(where),recover_snapshot_charge=True,remaining=rollout["remaining"]-12800)
             res,online=checked_case(lane,rollout,noise=rl)
+            if i==0 and previous_cost.is_file():
+                debit=read(where/"previous_attempt.json")
+                if not (0<debit["control_intervals"]<=12800 and debit["physics_substeps"]==10*debit["control_intervals"]):
+                    raise ValueError("reconstruction exceeds reservation")
+                counts["control_intervals"]+=debit["control_intervals"]
+                counts["physics_substeps"]+=debit["physics_substeps"]
+                counts["teacher_intervals"]+=debit["teacher_intervals"]
+                counts["interrupted_intervals"]=debit["control_intervals"]
+                counts["interrupted_substeps"]=debit["physics_substeps"]
+                counts["unretained_student_intervals"]=debit["student_intervals"]
+                emit(folder/"reconciled-first-attempt.json",debit)
             if not rl and res["success"] and res["origin"]=="frame0":
                 import shutil
                 success_ck=where/"executing.pt"
@@ -294,6 +313,8 @@ def train(a):
                 learner.bc_step(batch["state"],batch["base"],label,model_term)
             checkpoint()
             actual(folder,counts,learner,"running",episode_result=str(where/"result.json"))
+            name=os.environ.get("MM04_JOB_NAME",f"D-r59-{a.seed}" if r59 else f"D-{a.variant}-{a.seed}-b{a.block}")
+            if (a.root/"F/yield"/name).is_file(): raise SystemExit(75)
 
         cases=evalset(a,lane,folder,ck,DEV)
         if not r59 and a.block%2==0: evalset(a,lane,folder,ck,REGRESSION,"regression")

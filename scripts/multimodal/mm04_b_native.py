@@ -2,6 +2,7 @@
 import argparse
 from collections import deque
 import json
+import os
 from pathlib import Path
 
 import mujoco as mj
@@ -174,17 +175,57 @@ def run(job, policy=None, rng=None):
     return arrays,stats,home[:12]
 
 
+def inference(path,sample):
+    with np.load(path) as package:
+        net=dict(package)
+    def layer(x,key):
+        return net[key+".weight"] @ x + net[key+".bias"]
+    def step(x,cmd,rng):
+        obs=np.clip((x-net["mean"])/net["std"],-8.,8.)
+        est=layer(np.tanh(layer(obs,"est.0")),"est.2")
+        inputs=np.r_[obs,cmd/net["velocity_units"],est[:2],1./(1.+np.exp(-np.clip(est[2:],-30,30)))].astype("f")
+        mu=layer(np.tanh(layer(np.tanh(layer(inputs,"ctrl.0")),"ctrl.2")),"ctrl.4")
+        z=mu+np.exp(net["log_std"])*rng.standard_normal(16).astype("f") if sample else mu
+        actual=np.tanh(z)*net["bound"]
+        actual[:12]+=net["home"]
+        return actual.clip(-1.,1.),z
+    return step
+
+
+def legacy_inference(path):
+    import torch
+    from learning.multimodal.mm03_low import LowPolicy
+    torch.set_num_threads(1)
+    low=LowPolicy.load(path).eval()
+    @torch.inference_mode()
+    def step(x,cmd,rng):
+        a,_=low.from_features(torch.tensor(x)[None],torch.tensor(cmd,dtype=torch.float32)[None])
+        actual=a[0].numpy()
+        return actual,actual
+    return step
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--root",required=True,type=Path)
     parser.add_argument("--index",required=True,type=int)
     parser.add_argument("--split",choices=["train","dev"],required=True)
+    parser.add_argument("--policy",type=Path)
+    parser.add_argument("--legacy-policy",type=Path)
+    parser.add_argument("--output",type=Path)
+    parser.add_argument("--sample",action="store_true")
+    parser.add_argument("--draw-seed",type=int,default=0)
     args=parser.parse_args()
     job=case(args.index,args.split)
-    out=args.root/"B"/"reference"/args.split/f"{args.index:02d}"
+    out=args.output or args.root/"B"/"reference"/args.split/f"{args.index:02d}"
     out.mkdir(parents=True,exist_ok=True)
     if not (out/"result.json").is_file():
-        data,result,home=run(job)
-        np.savez(out/"transitions.npz",home=home,**data)
+        if args.legacy_policy and args.policy: raise ValueError("Supply one policy")
+        policy=legacy_inference(args.legacy_policy) if args.legacy_policy else inference(args.policy,args.sample) if args.policy else None
+        data,result,home=run(job,policy,np.random.default_rng(args.draw_seed))
+        result["policy"]=str(args.policy or args.legacy_policy or "engineering-reference")
+        with (out/"transitions.part").open("wb") as target:
+            np.savez(target,home=home,**data)
+        os.replace(out/"transitions.part",out/"transitions.npz")
         emit(out/"result.json",result)
 
