@@ -1,8 +1,8 @@
 # MM03 多模态腿臂仿真实验
 
-2026-12-01T04:21:46+08:00（北京时间），r100 工作块。
+2026-12-01T12:28:54+08:00（北京时间），r104 工作块、第104轮暂停检查。
 
-A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,328,576、7,680、300,000、540,600 次。
+A 已有 44/44 个干预或教师参考案。B 的新完整教师通过 96/96（计划 96），已回执的正式纯学生案 0/324。L16、B 高层、C 分支、WM、bridge 累计实付分别为 60,000、2,420,736、7,680、312,000、562,200 次。
 
 原生 MuJoCo 3.3.0，2 ms 伺服、20 ms 学习控制、100 ms 腕部 RGB-D。按原 12 事件判分。真实硬件运动命令 0。
 
@@ -66,7 +66,7 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 ## 真实教师前缀后的学生续演
 
-已结束 10841 案，10841 案实际切换到学生，996 案继续完成全部事件。
+已结束 11232 案，11232 案实际切换到学生，1048 案继续完成全部事件。
 
 ## 正式纯学生评测
 
@@ -76,21 +76,23 @@ A 的每个 2 ms 子步日志保存在 AutoDL 对应 case_dir/physics_2ms。旧 
 
 | 方法 | 微调种子 | 轮次 | 全程成功 | 驶近 | 停稳 | 首败最多的原因 |
 |---|---:|---:|---:|---:|---:|---|
-| D23 | 1701 | 100 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (5)、timeout:settle (3) |
-| D23 | 1702 | 100 | 0/8 | 2/8 | 0/8 | wheel_support_or_tilt (5)、timeout:settle (1) |
-| D23 | 1703 | 100 | 0/8 | 4/8 | 0/8 | wheel_support_or_tilt (7)、timeout:settle (1) |
-| H9 | 1701 | 100 | 0/8 | 3/8 | 0/8 | timeout:settle (3)、unexpected_contact:robot_self (2) |
-| H9 | 1702 | 100 | 0/8 | 0/8 | 0/8 | timeout:approach_base (6)、door_contact_outside_manipulation (1) |
-| H9 | 1703 | 100 | 0/8 | 4/8 | 0/8 | timeout:settle (3)、unexpected_contact:robot_self (3) |
-| H9-WM | 1701 | 100 | 0/8 | 1/8 | 0/8 | timeout:approach_base (5)、unexpected_contact:robot_self (2) |
-| H9-WM | 1702 | 100 | 0/8 | 1/8 | 0/8 | timeout:approach_base (5)、unexpected_contact:robot_self (2) |
-| H9-WM | 1703 | 100 | 0/8 | 3/8 | 2/8 | timeout:approach_base (3)、unexpected_contact:robot_self (1) |
+| D23 | 1701 | 104 | 0/8 | 4/8 | 0/8 | timeout:settle (4)、wheel_support_or_tilt (4) |
+| D23 | 1702 | 104 | 0/8 | 4/8 | 1/8 | wheel_support_or_tilt (5)、grip_base_handle_or_load_limit (1) |
+| D23 | 1703 | 104 | 0/8 | 3/8 | 0/8 | wheel_support_or_tilt (6)、timeout:settle (1) |
+| H9 | 1701 | 104 | 0/8 | 0/8 | 0/8 | timeout:approach_base (4)、door_contact_outside_manipulation (2) |
+| H9 | 1702 | 104 | 0/8 | 2/8 | 0/8 | timeout:approach_base (4)、unexpected_contact:robot_panel (2) |
+| H9 | 1703 | 104 | 0/8 | 3/8 | 2/8 | timeout:approach_base (2)、persistent_saturation:piper_gripper_joint1 (1) |
+| H9-WM | 1701 | 104 | 0/8 | 0/8 | 0/8 | timeout:approach_base (6)、unexpected_contact:robot_self (2) |
+| H9-WM | 1702 | 104 | 0/8 | 2/8 | 0/8 | timeout:approach_base (5)、timeout:settle (2) |
+| H9-WM | 1703 | 104 | 0/8 | 3/8 | 0/8 | timeout:approach_base (4)、unexpected_contact:robot_self (3) |
 
 ## 训练吞吐
 
 三个种子的 D23 和 H9 共六条训练链完成相同更新预算，第 2 轮耗时 766.1 秒，第 4 轮耗时 376.9 秒，训练阶段吞吐为原来的 2.03 倍。整卡 GPU 利用率在优化前的短窗口平均为 27.2%，双优化器重叠时为 84.8%，另一个包含物理采集的窗口为 39.9%。 H9-WM 实付配对在等长 120 秒窗口内从 47 次增至 98 次，原生物理吞吐从 4,011 升至 8,363 子步/秒。
 
 [等预算阶段、实际GPU采样和数值对照](../results/multimodal/mm03_20261126/performance/summary.json)
+
+第 104 轮已按用户要求暂停。开发评测完整成功 0/72，公开回归完整成功 0/180。 [本轮成果、逐案结果与权重索引](../results/multimodal/mm03_20261126/review/r104/MM03-r104-review.md)
 
 在同一轮 H9-WM 真物理配对中，两路每分钟实付 51.3 次更新，三路实付 72.0 次，已采用三路。两种配置分别测量 180 和 180 秒。 [逐分钟数据与完成时间估算](../results/multimodal/mm03_20261126/performance/cf32_concurrency/README.md)
 
