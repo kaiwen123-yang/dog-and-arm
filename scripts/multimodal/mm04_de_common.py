@@ -34,6 +34,19 @@ def current_bc(a,base,identity,bank):
         cache=folder/"rows.npz"
         if not cache.exists():
             parent=dest(a,"r59","r59",0) if a.block<=1 else dest(a,"main","M-BC",a.block-1)
+            # If the common BC chain has closed, reuse its last completed block. An in-flight block
+            # can never become a timing-dependent data choice for competing treatment arms.
+            if a.block>1 and not (parent/"actual.json").exists():
+                fallback=None
+                for block in reversed(range(1,a.block-1)):
+                    candidate=dest(a,"main","M-BC",block)
+                    receipt=candidate/"actual.json"
+                    if receipt.is_file() and read(receipt)["state"]=="completed":
+                        fallback=candidate
+                        break
+                if fallback is None: raise FileNotFoundError("No completed common BC block")
+                parent=fallback
+            if a.block>1 and read(parent/"actual.json")["state"]!="completed":raise FileNotFoundError("Common BC block is still open")
             rows=sorted((parent/"episodes").glob("ep*/episode/metadata.json"))
             if not rows: raise FileNotFoundError("No current student correction episodes")
             rows=rows[:12]

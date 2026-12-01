@@ -164,6 +164,7 @@ def model(a,base):
             emit(out/"actual.json",dict(state="completed" if step+1==nw+nb else "running",wm_updates=min(nw,step+1),
                 bridge_updates=max(0,step+1-nw),heldout_loss=held,train_rows=len(train),heldout_rows=len(val),
                 extra_recovery_substeps=d["recovery_steps"],checkpoint=str(ck)))
+            if step+1<nw+nb and (a.root/"F/yield"/os.environ.get("MM04_JOB_NAME",f"E-model-{a.seed}")).is_file(): raise SystemExit(75)
 
 class Objective:
     def __init__(self,a,base,kind):
@@ -182,7 +183,7 @@ class Objective:
     def close(self):
         if self.native:self.native.close()
 
-    def rollout(self,actor,idx,delta=0.,fixed=None):
+    def rollout(self,actor,idx,delta=0.,fixed=None,force_native=False):
         from scripts.multimodal.mm04_c import encode_input
         rng=np.random.default_rng([self.a.seed,self.a.block,idx,930])
         anchors=fixed or [self.train[i] for i in rng.integers(len(self.train),size=8)]
@@ -193,12 +194,13 @@ class Objective:
         age=field("age")[:,None]
         alive=torch.ones(len(anchors),device=self.a.device,dtype=torch.bool)
         objective=0.;denom=0
-        horizon=32 if self.native else 8
-        if self.native:self.native.call("reset",[x["path"] for x in anchors])
+        horizon=32 if self.kind=="CF32-current" else 8
+        use_native=self.native is not None and (self.kind=="CF32-current" or force_native)
+        if use_native:self.native.call("reset",[x["path"] for x in anchors])
         for t in range(horizon):
             valid=alive & torch.tensor([t<len(r["targets"]) for r in anchors],device=h.device)
             if not bool(valid.any()):break
-            high=actor.compose(h,b,delta)*scale
+            high=actor.compose(h,b,delta if t==0 else 0.)*scale
             low=self.base.low(hist,acts,high[:,:2])
             raw=torch.cat((low,high[:,2:]),1).clamp(-1,1)
             p=(hist[:,-1]-enc.proprio_mean)/enc.proprio_std
@@ -206,7 +208,7 @@ class Objective:
             should_expose=age+.02>=.1-1.e-6
             nextv=torch.where(should_expose,vn,v)
             nextp=pn*enc.proprio_std+enc.proprio_mean
-            if self.native:
+            if use_native:
                 ids=torch.where(valid)[0].tolist()
                 responses=self.native.call("step",{i:raw[i].detach().cpu().numpy() for i in ids})
                 # True native forward, differentiable model Jacobian backward.
@@ -270,9 +272,52 @@ def probe(a,base):
         model_queries=objective.queries if objective else 0,development=str(out/"development.json"),checkpoint=str(ck),
         max_ordered_events=max(len(x["events"]) for x in cases)))
 
+def direction(a,base):
+    """One selected objective, three true-physics branches per state and a shared 48-state cap."""
+    identity=spec(a)
+    if a.variant not in ("H8-current","CF32-current"): raise ValueError(a.variant)
+    folder=dest(a)
+    freeze_file(a.root/"E"/f"direction-choice-{a.seed}.json",dict(method=a.variant,block=a.block))
+    learner=Learner(96,a.device)
+    pack=torch.load(dest(a,"probe",a.variant)/"latest.pt",map_location=a.device,weights_only=False)
+    if pack["identity"]!=identity: raise ValueError("selection identity mismatch")
+    learner.load(pack["learning"])
+    objective=Objective(a,base,a.variant)
+    if objective.native is None: objective.native=Native()
+    rows=[]
+    try:
+        for mode in ("no_contact","first_contact","bilateral_loaded","support_loss"):
+            candidates=[x for x in objective.anchors if x["mode"]==mode and x["heldout"]][:4]
+            for j,record in enumerate(candidates):
+                where=folder/mode/f"{j}.json"
+                if where.exists():rows.append(read(where));continue
+                reserve=where.with_suffix(".reserve")
+                if reserve.exists(): raise RuntimeError(f"Unsettled native direction run {reserve}")
+                emit(reserve,dict(branches=3,substeps_max=960,path=record["path"]))
+                start=objective.substeps
+                scale=(.025,.10)[j%2]
+                perturb=torch.zeros((1,9),device=a.device,requires_grad=True)
+                expected=objective.rollout(learner.actor,0,perturb,[record])
+                grad,=torch.autograd.grad(expected,perturb)
+                if a.variant=="CF32-current": physical0=float(expected.detach())
+                else:
+                    with torch.no_grad():physical0=float(objective.rollout(learner.actor,0,0.,[record],True))
+                vector=(grad/(grad.norm()+1.e-9)).detach()
+                with torch.no_grad():
+                    plus=float(objective.rollout(learner.actor,0,scale*vector,[record],True))
+                    minus=float(objective.rollout(learner.actor,0,-scale*vector,[record],True))
+                row=dict(path=record["path"],mode=mode,scale=scale,gradient_norm=float(grad.norm()),
+                    predicted=float(expected.detach()),actual=[physical0,plus,minus],agrees=minus<plus,
+                    substeps=objective.substeps-start)
+                emit(where,row);rows.append(row)
+    finally:objective.close()
+    emit(folder/"actual.json",dict(state="completed",cases=rows,native_substeps=sum(r["substeps"] for r in rows),
+                                   missing=[m for m in ("no_contact","first_contact","bilateral_loaded","support_loss") if not any(r["mode"]==m for r in rows)]))
+
 def run(a):
     if a.stage=="anchors":return pool(a)
     identity=spec(a)
     base=Frozen(identity["parent"],identity["low"],a.device)
     if a.stage=="model":model(a,base)
     elif a.stage=="probe":probe(a,base)
+    elif a.stage=="direction":direction(a,base)

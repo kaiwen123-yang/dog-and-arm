@@ -1,5 +1,6 @@
 """Home-anchored L16, frozen paired estimator and genuine native on-policy PPO."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
@@ -55,8 +56,14 @@ class HomeLow(nn.Module):
         return model.eval()
 
 
-def training_data(root,device):
-    jobs=[root/"B"/"reference"/"train"/f"{i:02d}" for i in range(40)]
+def training_data(root,device,method):
+    if method=="warm":
+        jobs=[root/"B"/"reference"/"train"/f"{i:02d}" for i in range(40)]
+    else:
+        contract=json.loads((root/"inputs/b-common-ready.json").read_text())
+        if contract["version"]!="v2.1" or len(set(contract["indices"]))!=16:
+            raise ValueError("Expected the frozen v2.1 reference membership")
+        jobs=[root/"B"/"reference-v2.1"/f"{i:02d}" for i in contract["indices"]]
     data=[]
     identity=[]
     for j in jobs:
@@ -95,12 +102,14 @@ def save_checkpoint(path,model,opt,draw,step,seed,method,block,identity,**extra)
                    reference_membership=identity,**extra))
 
 
-def native_job(args,net,folder,index,split,random_seed,stochastic):
+def native_job(args,net,folder,index,split,random_seed,stochastic,policy=None):
     if (folder/"result.json").exists(): return
     folder.mkdir(parents=True,exist_ok=True)
-    np.savez(folder/"policy.npz",**{k:v.detach().cpu().numpy() for k,v in net.state_dict().items()})
+    if policy is None:
+        policy=folder/"policy.npz"
+        np.savez(policy,**{k:v.detach().cpu().numpy() for k,v in net.state_dict().items()})
     subprocess.run([str(args.native),"-m","scripts.multimodal.mm04_b_native","--root",str(args.root),
-                    "--index",str(index),"--split",split,"--policy",str(folder/"policy.npz"),
+                    "--index",str(index),"--split",split,"--policy",str(policy),
                     "--output",str(folder),"--draw-seed",str(random_seed)]+(["--sample"] if stochastic else []),
                    cwd=ROOT,check=True)
 
@@ -109,28 +118,38 @@ def native_rolls(args,model,folder,it,spent):
     records=[]
     rows=0
     episode=0
-    while rows<ROLLOUT:
-        # Complete trajectories are reserved before dispatch, including any
-        # physical teacher prefix. Both members draw matched training cases.
-        seed=args.seed+it*2003+episode*373+args.block*100003
-        index=int(np.random.default_rng(seed).integers(40))
-        reserve=6000 if index//8 in (3,4) else 1500
-        if spent+reserve>BUDGET: break
-        out=folder/"episodes"/f"it{it:03d}_{episode:05d}"
-        native_job(args,model,out,index,"train",seed,args.method=="L-PPO")
-        receipt=json.loads((out/"result.json").read_text())
-        spent+=receipt["active"]+receipt["prefix"]
-        episode+=1
-        if receipt["active"]==0: continue
-        with np.load(out/"transitions.npz") as f:
-            cutoff=np.flatnonzero(f["substeps"]<10)
-            n=int(cutoff[0]) if len(cutoff) else len(f["reward"])
-            if not n: continue
-            valid={k:f[k][:n] for k in ("features","command","latent","reward")}
-            # Local termination is either the 30-s task horizon or a recorded
-            # physical failure. Partial final intervals carry no RL label.
-            records.append(valid)
-            rows+=n
+    policy=folder/f"collector-{it:03d}.npz"
+    np.savez(policy,**{k:v.detach().cpu().numpy() for k,v in model.state_dict().items()})
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        while rows<ROLLOUT:
+            # Complete trajectories are reserved before dispatch, including any
+            # physical teacher prefix. Both members draw matched training cases.
+            reserved=0
+            batch=[]
+            width=min(args.workers,max(1,(ROLLOUT-rows+1499)//1500))
+            for _ in range(width):
+                seed=args.seed+it*2003+episode*373+args.block*100003
+                index=int(np.random.default_rng(seed).integers(40))
+                reserve=6000 if index//8 in (3,4) else 1500
+                if spent+reserved+reserve>BUDGET: break
+                out=folder/"episodes"/f"it{it:03d}_{episode:05d}"
+                task=pool.submit(native_job,args,model,out,index,"train",seed,args.method=="L-PPO",policy)
+                batch.append((out,task))
+                reserved+=reserve
+                episode+=1
+            if not batch: break
+            for out,task in batch:
+                task.result()
+                receipt=json.loads((out/"result.json").read_text())
+                spent+=receipt["active"]+receipt["prefix"]
+                if receipt["active"]==0: continue
+                with np.load(out/"transitions.npz") as f:
+                    cutoff=np.flatnonzero(f["substeps"]<10)
+                    n=int(cutoff[0]) if len(cutoff) else len(f["reward"])
+                    if not n: continue
+                    valid={k:f[k][:n] for k in ("features","command","latent","reward")}
+                    records.append(valid)
+                    rows+=n
     return records,spent
 
 
@@ -179,7 +198,7 @@ def fit(args):
             args.root/"B"/method/f"seed{seed}"/f"block{block}")
     folder.mkdir(parents=True,exist_ok=True)
     if (folder/"result.json").exists(): return
-    data,home,identity=training_data(args.root,"cuda")
+    data,home,identity=training_data(args.root,"cuda",method)
     torch.manual_seed(seed)
     draw=torch.Generator(device="cuda").manual_seed(seed+block*10000)
     net=HomeLow().cuda()
@@ -192,7 +211,12 @@ def fit(args):
     steps=it=spent=ppo=0
     if restore:
         ck=torch.load(restore,map_location="cuda",weights_only=False)
-        if ck["reference_membership"]!=identity: raise ValueError("Changed BC membership")
+        inherited_warm=(method!="warm" and block==1 and restore==parent)
+        if inherited_warm:
+            if ck["method"]!="warm" or ck["bc_updates"]!=8000 or len(ck["reference_membership"])!=40:
+                raise ValueError("Incomplete or unrecognized common v2.0 BC parent")
+        elif ck["reference_membership"]!=identity:
+            raise ValueError("Changed BC membership on resume")
         net.load_state_dict(ck["model"]);opt.load_state_dict(ck["optimizer"])
         if restore==full:
             draw.set_state(ck["draw"].cpu())
@@ -235,5 +259,6 @@ if __name__=="__main__":
     parser.add_argument("--method",choices=("warm","L-BC","L-PPO"),required=True)
     parser.add_argument("--block",type=int,default=0)
     parser.add_argument("--native",type=Path,default=ROOT/".venv/bin/python")
+    parser.add_argument("--workers",type=int,choices=(1,2,3,4),default=1)
     fit(parser.parse_args())
 

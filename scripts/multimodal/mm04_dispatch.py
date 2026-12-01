@@ -141,6 +141,9 @@ def run(root):
               interrupted=[k for k,v in state.items() if v["state"] in ("running","reserved") and k not in live]))
         if (root/"F/closed.json").is_file() and not live:
             return
+        if (root/"F/formal.json").is_file() and not live and not ready:
+            write(root/"F/closed.json",dict(completed=now(),formal=str(root/"F/formal.json")))
+            return
         time.sleep(5)
 
 if __name__=="__main__":

@@ -181,6 +181,9 @@ def actual(folder,counts,learner,state,**extra):
 def train(a):
     r59=a.stage=="r59"
     identity=spec(a)
+    if a.stage=="main" and a.variant=="M-RL-WM":
+        admission=read(a.root/"E/admission.json")
+        if not admission["admitted"] or admission["selected"] not in ("H8-current","CF32-current"): raise ValueError("Missing paired WM admission")
     folder=dest(a)
     folder.mkdir(parents=True,exist_ok=True)
     ck=folder/"latest.pt"
@@ -207,9 +210,10 @@ def train(a):
     bank=offline(a,base,identity)
     counts=dict(control_intervals=0,physics_substeps=0,teacher_intervals=0,student_transitions=0,episodes=0)
     start={k:0 for k in learner.counts}
+    warm_paid=0
     def checkpoint():
         save(ck,dict(schema="MM04-D-residual-v1",identity=identity,learning=learner.pack(),
-            progress=counts,start=start,rng=rng.bit_generator.state,torch_rng=torch.get_rng_state(),
+            progress=counts,start=start,warm_paid=warm_paid,rng=rng.bit_generator.state,torch_rng=torch.get_rng_state(),
             cuda_rng=torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],replay=str(folder/"episodes"),
             historical_replay=identity["parent_sha256"],episode_boundary=True))
     if ck.exists():
@@ -217,6 +221,7 @@ def train(a):
         if state["identity"]!=identity: raise ValueError("Parent identity changed")
         learner.load(state["learning"])
         counts,start=state["progress"],state["start"]
+        warm_paid=state.get("warm_paid",2048 if r59 else 0)
         rng.bit_generator.state=state["rng"]
         torch.set_rng_state(state["torch_rng"])
         if state["cuda_rng"]: torch.cuda.set_rng_state_all(state["cuda_rng"])
@@ -237,6 +242,10 @@ def train(a):
                 else:
                     for _ in range(2048): learner.critic_step(samples(bank,rng.integers(len(bank["act"]),size=256),a.device),warm=True)
                     save(warm,learner.pack())
+                    warm_paid=2048
+        if not r59:
+            rng=np.random.default_rng([a.seed,a.block,433])
+            torch.manual_seed(a.seed+100*a.block)
         start=learner.counts.copy()
         checkpoint()
     history=deque(maxlen=64)
@@ -277,6 +286,18 @@ def train(a):
                 counts["interrupted_intervals"]=debit["control_intervals"]
                 counts["interrupted_substeps"]=debit["physics_substeps"]
                 counts["unretained_student_intervals"]=debit["student_intervals"]
+                rollback=folder/"optimizer-rollback.json"
+                if rollback.exists():
+                    paid=read(rollback)
+                    if paid["replay_rows"]!=len(online["state"]):raise ValueError("rollback membership changed")
+                    counts["rolled_back_critic"]=paid["critic"]
+                    counts["rolled_back_actor_td3"]=paid["actor_td3"]
+                    # The saved first trajectory consumed exploration draws, including teacher prefix decisions.
+                    rng.normal(0,.04,(res["control_intervals"],9))
+                    for _ in range(paid["critic"]):
+                        rng.integers(len(bank["act"]),size=128);rng.integers(len(online["state"]),size=128)
+                        torch.randn((256,9),device=a.device)
+
                 emit(folder/"reconciled-first-attempt.json",debit)
             if not rl and res["success"] and res["origin"]=="frame0":
                 import shutil
@@ -291,7 +312,7 @@ def train(a):
             counts["student_transitions"]+=len(online["state"])
             if history and rl:
                 buf=stack(history)
-                goal_q=(counts["student_transitions"]//256)*8
+                goal_q=max(0,(counts["student_transitions"]//256)*8-counts.get("rolled_back_critic",0))
                 while learner.counts["critic"]-start["critic"]<goal_q:
                     off=samples(bank,rng.integers(len(bank["act"]),size=128),a.device)
                     on=samples(buf,rng.integers(len(buf["act"]),size=128),a.device)
@@ -304,21 +325,28 @@ def train(a):
                 row_rng=np.random.default_rng([a.seed,a.block,ix,710])
                 ids=row_rng.choice(valid,256)
                 batch=samples(bc_bank,ids,a.device)
-                label=batch["label"].clamp(-1,1)
+                label=batch["label"].clone()
+                label[:,:1].clamp_(-1,1);label[:,1:2].clamp_(-learner.actor.yaw_limit,learner.actor.yaw_limit);label[:,2:].clamp_(-1,1)
                 if r59: label[:128]=batch["base"][:128].clamp(-1,1)
                 model_term=None
                 if a.variant=="M-RL-WM" and ix>=bc_limit-256:
                     from scripts.multimodal.mm04_e import main_term
                     model_term=main_term(a,base,learner,ix-(bc_limit-256))
                 learner.bc_step(batch["state"],batch["base"],label,model_term)
+                if model_term is not None:
+                    from scripts.multimodal.mm04_e import _ACTIVE
+                    current=_ACTIVE[id(a)]
+                    counts["cf_main_substeps"]=counts.get("cf_main_substeps",0)+current.substeps
+                    counts["model_queries"]=counts.get("model_queries",0)+current.queries
+                    current.substeps=current.queries=0
             checkpoint()
-            actual(folder,counts,learner,"running",episode_result=str(where/"result.json"))
+            actual(folder,counts,learner,"running",paid_updates={k:(warm_paid if k=="critic_warm" else v-start[k]+counts.get("rolled_back_"+k,0)) for k,v in learner.counts.items()},episode_result=str(where/"result.json"))
             name=os.environ.get("MM04_JOB_NAME",f"D-r59-{a.seed}" if r59 else f"D-{a.variant}-{a.seed}-b{a.block}")
             if (a.root/"F/yield"/name).is_file(): raise SystemExit(75)
 
         cases=evalset(a,lane,folder,ck,DEV)
         if not r59 and a.block%2==0: evalset(a,lane,folder,ck,REGRESSION,"regression")
-        actual(folder,counts,learner,"completed",development=str(folder/"development.json"),checkpoint=str(ck),
+        actual(folder,counts,learner,"completed",paid_updates={k:(warm_paid if k=="critic_warm" else v-start[k]+counts.get("rolled_back_"+k,0)) for k,v in learner.counts.items()},development=str(folder/"development.json"),checkpoint=str(ck),
                max_ordered_events=max(len(c["events"]) for c in cases))
     finally: lane.close()
 
@@ -327,7 +355,7 @@ def main():
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--legacy",type=Path,required=True)
     p.add_argument("--seed",type=int,choices=(1701,1702,1703),required=True)
-    p.add_argument("--stage",choices=("r59","main","anchors","model","probe","evaluate"),required=True)
+    p.add_argument("--stage",choices=("r59","main","anchors","model","probe","direction","evaluate"),required=True)
     p.add_argument("--variant",default=None)
     p.add_argument("--block",type=int,default=0)
     p.add_argument("--belief",type=Path)

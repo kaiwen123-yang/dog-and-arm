@@ -17,6 +17,7 @@ class Residual(nn.Module):
     def __init__(self,dim):
         super().__init__()
         self.body=net(dim,9)
+        self.yaw_limit=1.25 if dim==96 else 1.
         nn.init.zeros_(self.body[-1].weight)
         nn.init.zeros_(self.body[-1].bias)
 
@@ -24,7 +25,9 @@ class Residual(nn.Module):
         return .25*torch.tanh(self.body(state))
 
     def compose(self,state,base,noise=0.):
-        return (base+(self(state)+noise).clamp(-.25,.25)).clamp(-1,1)
+        command=base+(self(state)+noise).clamp(-.25,.25)
+        return torch.cat((command[:,:1].clamp(-1,1),command[:,1:2].clamp(-self.yaw_limit,self.yaw_limit),
+                          command[:,2:].clamp(-1,1)),1)
 
 class Learner:
     def __init__(self,dim,device):

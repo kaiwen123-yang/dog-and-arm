@@ -18,6 +18,8 @@ from scripts.multimodal.correction_teacher import P6CorrectionTeacher
 from scripts.multimodal.mm02_physics import scenes, emit
 
 GROUPS = ("static_arm", "approach_stop", "turn_recenter", "arm_excursion", "contact_hold")
+# Frozen before v2.1 collection: both directions, short/long turns, active arm and grasp.
+REPAIR_INDICES = (0,1,6,8,9,14,15,16,17,22,23,24,25,30,32,33)
 
 
 def case(index, split):
@@ -71,6 +73,7 @@ def run(job, policy=None, rng=None):
     last_load = np.zeros(4)
     stop_xy = start_yaw = stop_yaw = None
     last_drift = last_heading = 0.
+    filtered_trim = 0.
     active_start = group not in ("contact_hold","arm_excursion")
     for tick in range(6000):
         if active >= 1500 or failure:
@@ -97,6 +100,16 @@ def run(job, policy=None, rng=None):
         yaw_feedback = np.clip(cmd[1] + .8*(cmd[1]-state["yaw_rate"]), -cfg["travel_turn_limit_rad_s"],cfg["travel_turn_limit_rad_s"])
         # A bounded trim proportional to requested turn rate recentres at rest.
         trim = .12*np.tanh(yaw_feedback/max(cfg["yaw_rate_rad_s"], .01))
+        if job.get("reference_version")=="v2.1":
+            # A jump of opposite sign in the entire leg stance destabilized
+            # the v2.0 reference at zero command. Angular-rate feedback now
+            # drives only the differential wheel servo, with a stop deadband.
+            yaw_feedback = np.clip(cmd[1]+.18*(cmd[1]-state["yaw_rate"]),-.12,.12)
+            if cmd[1] == 0 and abs(state["yaw_rate"]) < .04:
+                yaw_feedback=0.
+            target_trim=.045*np.tanh(cmd[1]/max(cfg["yaw_rate_rad_s"],.01))
+            filtered_trim += (1.-np.exp(-.02/.45))*(target_trim-filtered_trim)
+            trim=filtered_trim
         leg = drive.leg_rest + trim*drive.leg_yaw_gain
         axes, offsets = wheel_geometry(d, drive.body,drive.wheel_joints)
         rates = wheel_rates(axes, offsets, drive.radius, cmd[0],yaw_feedback)
@@ -212,12 +225,18 @@ if __name__ == "__main__":
     parser.add_argument("--split",choices=["train","dev"],required=True)
     parser.add_argument("--policy",type=Path)
     parser.add_argument("--legacy-policy",type=Path)
+    parser.add_argument("--repair",action="store_true")
     parser.add_argument("--output",type=Path)
     parser.add_argument("--sample",action="store_true")
     parser.add_argument("--draw-seed",type=int,default=0)
     args=parser.parse_args()
     job=case(args.index,args.split)
     out=args.output or args.root/"B"/"reference"/args.split/f"{args.index:02d}"
+    if args.repair:
+        if args.split!="train" or args.index not in REPAIR_INDICES or args.policy or args.legacy_policy or args.output:
+            raise ValueError("v2.1 reference collection uses the 16 predeclared train cases")
+        job["reference_version"]="v2.1"
+        out=args.root/"B"/"reference-v2.1"/f"{args.index:02d}"
     out.mkdir(parents=True,exist_ok=True)
     if not (out/"result.json").is_file():
         if args.legacy_policy and args.policy: raise ValueError("Supply one policy")

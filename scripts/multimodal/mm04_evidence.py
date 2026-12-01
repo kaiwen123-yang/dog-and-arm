@@ -209,9 +209,33 @@ def widths(root):
     write(root/"A/widths.json",dict(observations=30,results=records))
 
 
+def compare_paths(root):
+    groups=[]
+    for i,case in enumerate(DIAGNOSTICS):
+        episodes=[root/f"A/B/diagnostics/diag-{i*6+j:02d}" for j in range(6)]
+        table=[]
+        for a,b in ((0,1),(0,2),(3,4),(3,5),(0,3),(1,4),(2,5)):
+            left,right=episodes[a],episodes[b]
+            def array(d,k):
+                return np.load(d/"episode"/(k+".npy"),mmap_mode="r")
+            u,v=array(left,"action_raw"),array(right,"action_raw")
+            n=min(len(u),len(v))
+            err=np.abs(u[:n]-v[:n]).max(1)
+            hits=np.flatnonzero(err)
+            first=int(hits[0]) if len(hits) else None
+            table.append(dict(pair=[left.name,right.name],widths=[1 if a<3 else 8,1 if b<3 else 8],
+                common_decisions=n,first_nonidentical_decision=first,peak_action_difference=float(err.max()),
+                first_difference=float(err[first]) if first is not None else None,
+                unequal_duration=len(u)!=len(v),
+                event_counts=[read(d/"result.json")["ordered_event_count"] for d in (left,right)]))
+        groups.append(dict(source=directory(case).name,pairs=table))
+    write(root/"A/repeatability.json",dict(fixed_selection_path="width one end-to-end eager, episode-local caches",
+          repetitions_per_width=3,cases=groups))
+
+
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("stage",choices=("lock","video","widths","diagnostic"))
+    p.add_argument("stage",choices=("lock","video","widths","diagnostic","compare"))
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--index",type=int,default=0)
     args=p.parse_args()
@@ -221,6 +245,8 @@ def main():
     elif args.stage=="video":
         case=directory(CASES[args.index])
         video(case,root/"A/videos"/(case.name+".mp4"))
+    elif args.stage=="compare":
+        compare_paths(root)
     elif args.stage=="widths":
         widths(root)
     else:

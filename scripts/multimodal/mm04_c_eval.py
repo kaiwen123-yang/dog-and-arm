@@ -4,6 +4,8 @@ from collections import deque
 import itertools
 import json
 from pathlib import Path
+from types import SimpleNamespace
+import hashlib
 
 import mujoco as mj
 import numpy as np
@@ -35,14 +37,14 @@ def oracle_geometry(m,d,cfg,judge,side,goal):
 
 
 @torch.inference_mode()
-def evaluate(args):
+def evaluate(args, condition=None, destination=None):
     if mj.__version__!="3.3.0": raise RuntimeError("The registered native plant requires MuJoCo 3.3.0")
     torch.set_num_threads(1)
-    side,goal,scene=list(itertools.product(("pull","push"),(15,25),("tr_nominal","va_pose")))[args.index]
+    side,goal,scene=condition or list(itertools.product(("pull","push"),(15,25),("tr_nominal","va_pose")))[args.index]
     folder=args.root/"C"/args.variant/f"seed{args.seed}"
-    out=folder/"development"/f"{args.index:02d}"
+    out=destination or folder/"development"/f"{args.index:02d}"
     out.mkdir(parents=True,exist_ok=True)
-    if (out/"result.json").exists(): return
+    if (out/"result.json").exists(): return json.loads((out/"result.json").read_text())
     actor=OnlineBelief.load(folder/"full.pt","cpu")
     low=HomeLow.load(args.low,"cpu")
     actor.reset(instruction(side,goal))
@@ -100,7 +102,29 @@ def evaluate(args):
             emit(temp,result)
             render(temp,episode,out/"same-episode-1080p25.mp4",f"C-{args.variant}",False)
         emit(out/"result.json",result)
+        if judge.passed and scratch is None and destination is None:
+            checkpoint=folder/"full.pt"
+            candidate=dict(implementation="belief",checkpoint=str(checkpoint),low=str(args.low),
+                method="C-"+args.variant,seed=args.seed,variant=args.variant,
+                low_sha256=hashlib.sha256(args.low.read_bytes()).hexdigest(),
+                sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())
+            emit(args.root/"success"/f"C-{args.variant}-{args.seed}-{args.index:02d}.json",
+                 dict(case=str(out/"result.json"),episode=str(out/"episode"),candidate=candidate,
+                      executor="pure_frame0",checkpoint=str(checkpoint)))
+        return result
     finally: writer.sensors.close()
+
+
+def confirm_candidate(root,candidate,destination,scene,side,goal):
+    high=Path(candidate["checkpoint"])
+    low=Path(candidate["low"])
+    expected=root/"C"/candidate["variant"]/f"seed{candidate['seed']}"/"full.pt"
+    if (high!=expected or candidate["variant"]=="oracle" or
+            hashlib.sha256(high.read_bytes()).hexdigest()!=candidate["sha256"] or
+            hashlib.sha256(low.read_bytes()).hexdigest()!=candidate["low_sha256"]):
+        raise ValueError("Changed or nondeployable C candidate")
+    args=SimpleNamespace(root=root,variant=candidate["variant"],seed=candidate["seed"],low=low,index=0)
+    return evaluate(args,(side,goal,scene),destination)
 
 
 if __name__=="__main__":
