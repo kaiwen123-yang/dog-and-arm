@@ -146,7 +146,7 @@ def verify_handoffs(root):
     return result
 
 
-def episode(task):
+def episode(task, *, policy_factory=None):
     root, job = task
     root = Path(root)
     case = root / "B" / job["partition"] / job["id"]
@@ -177,7 +177,8 @@ def episode(task):
     original = None
     if mode not in ("teacher", "p6_reference"):
         from scripts.multimodal.mm03_inference import PolicyClient
-        student = PolicyClient(job["checkpoint"], kind="task")
+        factory = PolicyClient if policy_factory is None else policy_factory
+        student = factory(job["checkpoint"], kind="task")
         student.reset(instruction(job["side"], job["goal"]))
     if not evaluate_only or mode == "teacher":
         command = CommandTeacher(model, d, cfg)

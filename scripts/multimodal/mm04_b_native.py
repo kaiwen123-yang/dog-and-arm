@@ -1,0 +1,190 @@
+"""MM04-local-v2. Native 3.3.0 reference collector and policy rollout worker."""
+import argparse
+from collections import deque
+import json
+from pathlib import Path
+
+import mujoco as mj
+import numpy as np
+
+from learning.b0.physics import build
+from learning.multimodal.judge import DoorTaskJudge
+from learning.multimodal.sensors import RobotSensors
+from p6_base import BaseDrive, wheel_geometry, wheel_rates, signed_angle
+from scripts.b0.eval_contact_segments import continuous_initial
+from scripts.multimodal.collect_feasibility import teacher_config
+from scripts.multimodal.correction_teacher import P6CorrectionTeacher
+from scripts.multimodal.mm02_physics import scenes, emit
+
+GROUPS = ("static_arm", "approach_stop", "turn_recenter", "arm_excursion", "contact_hold")
+
+
+def case(index, split):
+    group, variant = divmod(index, 8)
+    if not 0 <= group < len(GROUPS):
+        raise ValueError(index)
+    # Training and evaluation use disjoint named physical conditions.
+    scene = ("tr_nominal", "tr_load", "tr_offset")[variant % 3] if split == "train" else "va_pose"
+    return dict(group=GROUPS[group], variant=variant, side=("pull","push")[variant % 2],
+                goal=(15,25)[variant//2 % 2], scene=scene, split=split)
+
+
+def request(job, seconds, start_yaw, yaw, cfg):
+    variant, group = job["variant"], job["group"]
+    sign = (-1 if variant % 2 else 1)
+    if group == "approach_stop" and 2 <= seconds < 12:
+        return np.array([sign * (.45 + .1 * (variant//2)) * cfg["straight_speed_m_s"], 0.])
+    if group == "turn_recenter" and 2 <= seconds < 22:
+        magnitude = (5., 10., 16., 24.)[variant//2]
+        target = start_yaw + (sign * np.deg2rad(magnitude) if seconds < 12 else 0.)
+        return np.array([0., np.clip(1.5*signed_angle(target-yaw), -cfg["yaw_rate_rad_s"], cfg["yaw_rate_rad_s"])])
+    return np.zeros(2)
+
+
+def run(job, policy=None, rng=None):
+    if mj.__version__ != "3.3.0":
+        raise RuntimeError(f"native MuJoCo 3.3.0 required, found {mj.__version__}")
+    cfg = teacher_config(job["side"], job["goal"], scenes()[job["scene"]])
+    model = build(cfg)
+    if not np.isclose(model.opt.timestep, .002):
+        raise ValueError(model.opt.timestep)
+    d, _, _ = continuous_initial(model, cfg, None)
+    drive = BaseDrive(model, d, cfg)
+    sensors = RobotSensors(model, cfg["handle_site"])
+    m = sensors.mapping
+    judge = DoorTaskJudge(model, cfg, job["side"], job["goal"])
+    group = job["group"]
+    teacher = P6CorrectionTeacher(model, d, cfg) if group in ("contact_hold","arm_excursion") else None
+    legs = [np.flatnonzero(drive.legs == i).item() for i in m.actuator_ids[:12]]
+    wheels = [np.flatnonzero(drive.wheels == i).item() for i in m.actuator_ids[12:16]]
+    initial = np.r_[d.qpos[m.q[:12]], np.zeros(4), d.qpos[m.q[16:]]]
+    initial[-1] /= m.finger_factor[-1]
+    home = np.clip((initial - m.offset) / m.scale, -1., 1.)
+    prev = np.zeros(23, dtype=np.float32)
+    arm = home[16:].copy()
+    hist, past = deque(maxlen=10), deque(maxlen=10)
+    rows = []
+    prefix = active = substeps = unloaded = 0
+    force_age = np.zeros(model.nu, dtype=int)
+    failure = None
+    last_load = np.zeros(4)
+    stop_xy = start_yaw = stop_yaw = None
+    last_drift = last_heading = 0.
+    active_start = group not in ("contact_hold","arm_excursion")
+    for tick in range(6000):
+        if active >= 1500 or failure:
+            break
+        if not active_start and prefix >= 4500:
+            failure = "prefix_timeout"
+            break
+        # The actual engineering controller continuously reaches the appropriate
+        # arm configuration. Only the arm/gripper target is held after contact.
+        label = teacher.before(d) if teacher is not None else None
+        if not active_start and ((group == "contact_hold" and judge.phase == "hold")
+                                 or (group == "arm_excursion" and judge.phase == "reach_handle")):
+            active_start = True
+            arm = prev[16:].copy()
+        state = drive.state(d)
+        if active_start and active == 0:
+            start_yaw = state["yaw"]
+        p = sensors.proprio(d.qpos, d.qvel)
+        for _ in range(10 if not hist else 1):
+            hist.append(p.copy())
+            past.append(prev.copy())
+        x = np.r_[hist[-1], np.mean(hist,0), past[-1], np.mean(past,0)].astype("f")
+        cmd = request(job, active*.02, start_yaw or 0., state["yaw"], cfg) if active_start else np.zeros(2)
+        yaw_feedback = np.clip(cmd[1] + .8*(cmd[1]-state["yaw_rate"]), -cfg["travel_turn_limit_rad_s"],cfg["travel_turn_limit_rad_s"])
+        # A bounded trim proportional to requested turn rate recentres at rest.
+        trim = .12*np.tanh(yaw_feedback/max(cfg["yaw_rate_rad_s"], .01))
+        leg = drive.leg_rest + trim*drive.leg_yaw_gain
+        axes, offsets = wheel_geometry(d, drive.body,drive.wheel_joints)
+        rates = wheel_rates(axes, offsets, drive.radius, cmd[0],yaw_feedback)
+        ref = np.clip((np.r_[leg[legs], rates[wheels]] - m.offset[:16]) / m.scale[:16], -1, 1)
+        v = np.array([np.dot(d.xmat[drive.body].reshape(3,3)[:,0],d.qvel[:3]),state["yaw_rate"]])
+        if not active_start:
+            actual = label.target.copy()
+            prefix += 1
+        else:
+            if group == "arm_excursion" and label is not None and judge.phase == "reach_handle":
+                arm = label.target[16:].copy()
+            elif group == "static_arm":
+                arm = home[16:].copy()
+                arm[1] = np.clip(arm[1] + .04*(job["variant"]//2), -1., 1.)
+            first_stop = 22 if group == "turn_recenter" else 12 if group == "approach_stop" else 0
+            if stop_xy is None and active*.02 >= first_stop:
+                stop_xy, stop_yaw = state["xy"].copy(), state["yaw"]
+            low, latent = (ref,ref) if policy is None else policy(x,cmd,rng)
+            actual = np.r_[low, arm].clip(-1.,1.)
+            active += 1
+        servo = (m.offset + m.scale*actual)*m.finger_factor
+        count = 0
+        for sub in range(10):
+            if teacher is not None and sub:
+                teacher.before(d)
+            q, vel = d.qpos.copy(), d.qvel.copy()
+            d.ctrl[m.actuator_ids] = servo + d.qfrc_bias[m.dof]*m.bias_gain
+            mj.mj_step(model,d)
+            count += 1
+            substeps += 1
+            c = judge.meter.measure(d, wheel_slip=teacher is not None)
+            if not active_start:
+                judge.observe(d,q,vel,contact=c)
+                failure = (judge.failure or {}).get("reason")
+            if teacher is not None:
+                teacher.after(d,c)
+            unloaded = 0 if c.supported.all() else unloaded+1
+            force_age = np.where(abs(d.actuator_force)>=judge.effort, force_age+1,0)
+            current = drive.state(d)
+            if c.unexpected or unloaded*.002 >= cfg["unloaded_limit_s"]:
+                failure = "unexpected_contact" if c.unexpected else "wheel_support"
+            elif max(abs(current[k]) for k in ("pitch","roll")) >= np.deg2rad(cfg["tilt_limit_deg"]):
+                failure = "tilt"
+            elif max(force_age)*.002 >= cfg["sat_limit_s"]:
+                failure = "saturation"
+            elif np.any((d.qpos[judge.arm_q]<judge.ranges[:,0]) | (d.qpos[judge.arm_q]>judge.ranges[:,1])):
+                failure = "arm_joint_limit"
+            if not np.isfinite(d.qpos).all() or any(d.warning.number):
+                failure = "nonfinite_or_solver_warning"
+            if failure:
+                break
+        if active_start:
+            next_state = drive.state(d)
+            drift = float(np.linalg.norm(next_state["xy"]-stop_xy)) if stop_xy is not None else 0.
+            heading = abs(signed_angle(next_state["yaw"]-stop_yaw)) if stop_xy is not None else 0.
+            error = ((np.array([np.dot(d.xmat[drive.body].reshape(3,3)[:,0],d.qvel[:3]),next_state["yaw_rate"]])-cmd)/[.07,.10])**2
+            reward = (1.-.35*min(error.sum(),10.)-.4*(1.-c.supported.mean())
+                      -.20*min(drift/.04+heading/.1,5.)-.10*(abs(next_state["roll"])+abs(next_state["pitch"]))/.15
+                      -.05*np.mean(force_age>0)-.05*np.mean(np.abs(actual[:16]-prev[:16]))-2.*bool(failure))
+            rows.append((x,cmd.copy(),ref,v,last_load.copy(),actual[:16].copy(),latent,float(reward),
+                         count,float(drift),float(heading),float(error.sum()),float(np.mean(c.supported))))
+            last_drift,last_heading=drift,heading
+        last_load = c.supported.astype("f")
+        prev = actual
+    sensors.close()
+    fields = ("features","command","teacher","velocity","load","actual","latent","reward","substeps","drift","heading","trackerr","support")
+    arrays = {name:np.asarray(values,dtype="f") for name,values in zip(fields,zip(*rows))}
+    if rows:
+        arrays["load_mask"]=np.ones(len(rows),dtype=bool)
+        if not prefix: arrays["load_mask"][0]=False
+    stats = dict(**job,prefix=prefix,active=active,physics_steps=substeps,failure=failure,
+                 stop_drift_m=last_drift,stop_heading_rad=last_heading,
+                 mean_tracking_mse=float(arrays["trackerr"].mean()) if rows else None,
+                 passed=bool(active==1500 and not failure and last_drift<cfg["position_tol_m"] and
+                             last_heading<np.deg2rad(cfg["heading_tol_deg"]) and np.mean(arrays["trackerr"])<.25))
+    return arrays,stats,home[:12]
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root",required=True,type=Path)
+    parser.add_argument("--index",required=True,type=int)
+    parser.add_argument("--split",choices=["train","dev"],required=True)
+    args=parser.parse_args()
+    job=case(args.index,args.split)
+    out=args.root/"B"/"reference"/args.split/f"{args.index:02d}"
+    out.mkdir(parents=True,exist_ok=True)
+    if not (out/"result.json").is_file():
+        data,result,home=run(job)
+        np.savez(out/"transitions.npz",home=home,**data)
+        emit(out/"result.json",result)
+
