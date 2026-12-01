@@ -1,5 +1,9 @@
 # 项目状态：完整多模态腿臂算法主线
 
+## 2026-12-02 · 第二开发平台完成重新抓持关门仿真
+
+固定 Piper H 从前拉成功回合的收臂末态（门开 60.03764°、已脱手）重新抓持，关至约 0°、保持、释放、撤臂并停稳。第二平台 MuJoCo 3.3.0，冻结 u1，4,025 拍、40,250 物理步，九项通过。仿真与最终渲染主机均为 dev2。实机保持不动。[完整 80.50 秒视频](results/piper_desktop/close_20261202/dev2_servo_02/simulated_close.mp4) · [数据、尝试与复现](reports/PIPER_DESKTOP_SIM_CLOSE_20261202.md)
+
 ## 2026-12-02 · 固定 Piper H 在被动虚拟门上完成前拉开门
 
 第二平台仿真中，冻结 u1 加固定臂垂向伺服补偿，第 5 个开发回合连续完成九项动作，62.18 s 后门角 60.038°。前四个开发回合因净力或位置偏差超限未通过。现场与 NX 没有执行运动。[原速双视角视频](results/piper_desktop/open_20261202/attempt_05/simulated_open.mp4) · [实测与复现](reports/PIPER_DESKTOP_SIM_OPEN_20261202.md)

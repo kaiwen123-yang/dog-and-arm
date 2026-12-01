@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 PHASE_ZH = {
     "pregrasp": "预抓取", "approach_arm": "接近把手", "approach": "接近把手",
-    "grasp": "抓持把手", "open": "开门", "hold": "保持", "release": "释放",
+    "grasp": "抓持把手", "regrasp": "重新抓持", "open": "开门", "close": "关门", "hold": "保持", "release": "释放",
     "retreat_arm": "撤臂", "retract": "撤臂", "post_release_hold": "释放后保持",
     "stow": "收臂", "final": "停稳", "settle": "停稳", "final_hold": "停稳",
 }
@@ -58,6 +58,10 @@ def render(scene, run, output, preview=False):
     simulation = json.loads((run / "simulation.json").read_bytes())
     judge_path = run / "judge.json"
     judge = json.loads(judge_path.read_bytes())
+    closing = judge.get("operation") == "close"
+    if closing != (simulation["direction"] == "close"):
+        raise ValueError("Judge and simulation describe different operations")
+    operation = "close" if closing else "open"
     if simulation["scene_sha256"] != digest(scene) or judge["trace_sha256"] != digest(run / "physics.npz"):
         raise ValueError("Scene or judge does not match this physical rollout")
     with np.load(trajectory, allow_pickle=False) as saved:
@@ -102,7 +106,8 @@ def render(scene, run, output, preview=False):
     canvas = Image.new("RGB", (1280, 720), "#f3f4f1")
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((0, 0, 1280, 64), fill="#17242a")
-    draw.text((22, 12), "Piper H   固定臂开门仿真", font=title, fill="white")
+    draw.text((22, 12), "Piper H   固定臂关门仿真" if closing else "Piper H   固定臂开门仿真",
+              font=title, fill="white")
     draw.text((22, 669), "全景", font=label, fill="#334952")
     verdict = "回合判定通过" if judge["success"] else "回合判定未通过"
     if judge.get("failure"):
@@ -114,8 +119,8 @@ def render(scene, run, output, preview=False):
     draw.text((872, 609), "仿真门角", font=label, fill="#53655d")
     draw.text((1086, 609), "夹口全宽", font=label, fill="#53655d")
     output.mkdir(parents=True, exist_ok=True)
-    video = output / "simulated_open.mp4"
-    manifest = output / "open_video.json"
+    video = output / f"simulated_{operation}.mp4"
+    manifest = output / f"{operation}_video.json"
     if not preview and (video.exists() or manifest.exists()):
         raise FileExistsError("Choose a fresh output directory, or use its existing recording")
     # The final recorded state gets its own true PTS even after a partial control interval.
@@ -152,7 +157,8 @@ def render(scene, run, output, preview=False):
                     hud = ImageDraw.Draw(frame)
                     hud.text((1256, 31), f"{ms / 1000:6.2f} s  |  1.0x", font=clock, anchor="rm", fill="white")
                     phase = names[phase_ids[k]]
-                    hud.text((872, 551), PHASE_ZH.get(phase, phase), font=phase_font, fill="#1d3236")
+                    label_zh = "重新抓持" if closing and phase == "grasp" else PHASE_ZH.get(phase, phase)
+                    hud.text((872, 551), label_zh, font=phase_font, fill="#1d3236")
                     hud.text((872, 644), f"{angle:5.2f}°", font=value, fill="#1d3236")
                     jaw_mm = 1000 * (data.qpos[fingers[0]] - data.qpos[fingers[1]])
                     hud.text((1086, 644), f"{jaw_mm:4.1f} mm", font=value, fill="#1d3236")
@@ -171,7 +177,7 @@ def render(scene, run, output, preview=False):
         pts = [float(f["best_effort_timestamp_time"]) for f in decoded["frames"]]
         if len(pts) != len(indices) or not np.allclose(pts, timestamps_ms / 1000, atol=1e-6, rtol=0):
             raise ValueError("Decoded presentation timestamps differ from the original simulation")
-        report = dict(trajectory=str(trajectory.resolve()), trajectory_sha256=digest(trajectory),
+        report = dict(operation=operation, trajectory=str(trajectory.resolve()), trajectory_sha256=digest(trajectory),
                       fixture=str(scene.resolve()), fixture_sha256=digest(scene), render_mujoco=mj.__version__,
                       simulation_mujoco=simulation["mujoco"], controller=simulation["controller"],
                       servo_calibration_sha256=simulation.get("servo_calibration_sha256"),

@@ -49,7 +49,8 @@ def calibrate(scene, reference, baseline, output):
     delta = np.clip(gain[:,:,2]*z[:,None],-.015,.015)
     output.mkdir(parents=True, exist_ok=False)
     np.savez(output/"servo.npz", delta_rad=delta, reference_sha256=file_sha256(reference))
-    report = dict(version="PiperH-Desk-Hybrid-v1/servo-z1", baseline_trajectory_sha256=file_sha256(source_log),
+    version = "PiperH-Desk-Hybrid-v1/close-servo-z1" if meta.get("direction") == "close" else "PiperH-Desk-Hybrid-v1/servo-z1"
+    report = dict(version=version, baseline_trajectory_sha256=file_sha256(source_log),
                   source=meta, calibration_physics_episodes=1, actor_updates=0,
                   method="11-frame mean vertical TCP tracking error, 4 mm cap, 1 s smooth edge windows, reference damped Jacobian, 0.015 rad per-axis cap",
                   max_vertical_compensation_m=float(np.max(np.abs(z))),

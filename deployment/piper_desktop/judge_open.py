@@ -98,9 +98,19 @@ class DeskTrace:
 
 
 def score(trace, *, target_deg=None, phase_rate=1.):
-    cfg = json.loads(RULES.read_text())
+    return _score(trace, RULES, target_deg=target_deg, phase_rate=phase_rate)
+
+
+def _score(trace, rules_path, *, target_deg, phase_rate):
+    cfg = json.loads(rules_path.read_text())
+    closing = cfg.get("operation") == "close"
+    moving_phase = "close" if closing else "open"
     goal = cfg["target_deg"] if target_deg is None else float(target_deg)
-    if not 2 * cfg["angle_tol_deg"] < goal <= 110 or not 0 < phase_rate <= 1:
+    if not 0 < phase_rate <= 1:
+        raise ValueError("Require 0 < reference rate <= 1")
+    if closing and goal != cfg["closed_deg"]:
+        raise ValueError("The registered closing target is the closed door angle")
+    if not closing and not 2 * cfg["angle_tol_deg"] < goal <= 110:
         raise ValueError("Require a distinct positive opening goal and 0 < reference rate <= 1")
     t = np.asarray(trace["time_s"])
     n = len(t)
@@ -131,7 +141,8 @@ def score(trace, *, target_deg=None, phase_rate=1.):
     finite = np.all(np.isfinite(np.column_stack((angle,speed,jaw,distance,q,v,forces,normals,net,total,wrong,margin,warn))),axis=1) & finite_post
     reached = np.abs(angle-goal) <= cfg["angle_tol_deg"]
     quiet = np.abs(speed) < cfg["door_quiet_rad_s"]
-    closed = np.abs(angle-cfg["closed_deg"]) <= cfg["angle_tol_deg"]
+    start_deg = cfg["initial_angle_deg"] if closing else cfg["closed_deg"]
+    at_start = np.abs(angle-start_deg) <= cfg["angle_tol_deg"]
     both = (normals > cfg["contact_n"]).all(axis=1)
     detached = total <= cfg["contact_n"]
     near = distance <= cfg["tcp_tol_m"]
@@ -141,7 +152,7 @@ def score(trace, *, target_deg=None, phase_rate=1.):
     stopped = np.max(abs(v),axis=1) < cfg["stow_speed_rad_s"]
     final = detached & clear & reached & quiet & stowed & stopped
     saturated = (forces >= limits[:,1]*cfg["sat_fraction"]) | (forces <= limits[:,0]*cfg["sat_fraction"])
-    conditions = {"reach_handle": near, "grasp": grip & closed, "open": reached & both,
+    conditions = {"reach_handle": near, "grasp": grip & at_start, moving_phase: reached & both,
                   "hold": reached & grip & quiet, "release": detached & (jaw >= cfg["release_min_m"]),
                   "retreat_arm": detached & clear, "post_release_hold": detached & reached & quiet & clear,
                   "stow": detached & stowed, "final": final}
@@ -166,7 +177,7 @@ def score(trace, *, target_deg=None, phase_rate=1.):
         tail = phase_i == len(phases)
         phase = "completed_tail" if tail else phases[phase_i]
         sat_steps = (sat_steps+1)*saturated[i]
-        gripping = phase in ("open","hold")
+        gripping = phase in (moving_phase,"hold")
         lost = lost + 1 if gripping and not both[i] else 0
         reason = None
         if not finite[i] or warn[i]:
@@ -176,8 +187,13 @@ def score(trace, *, target_deg=None, phase_rate=1.):
         elif wrong[i] > cfg["contact_n"]:
             ids = wrong_pairs[i]
             reason = "unexpected_contact:" + ",".join(str(trace["geom_names"][j]) for j in ids)
-        elif i == 0 and (not closed[i] or not detached[i] or near[i]):
+        elif closing and i == 0 and (abs(angle[i]-start_deg) > cfg["initial_angle_tol_deg"]
+                or not (detached[i] and clear[i] and quiet[i] and stowed[i] and stopped[i])):
+            reason = "initial_state_not_open_detached_clear_stowed_and_quiet"
+        elif not closing and i == 0 and (not at_start[i] or not detached[i] or near[i]):
             reason = "initial_state_not_closed_detached_outside_grasp"
+        elif closing and phase in ("reach_handle", "grasp") and not at_start[i]:
+            reason = "door_left_registered_opening_before_confirmed_regrasp"
         elif sat_steps.max()*dt >= cfg["sat_s"]:
             reason = f"persistent_saturation:actuator_{int(np.argmax(sat_steps))}"
         elif lost*dt >= cfg["loss_s"]:
@@ -207,23 +223,27 @@ def score(trace, *, target_deg=None, phase_rate=1.):
             break
     if failure is None and phase_i < len(phases):
         failure = failure_at("trace_ended_before_phase_completed",n-1,phases[phase_i])
-    return {"criterion":cfg["id"],"criteria_sha256":hashlib.sha256(RULES.read_bytes()).hexdigest(),
+    result = {"criterion":cfg["id"],"criteria_sha256":hashlib.sha256(rules_path.read_bytes()).hexdigest(),
             "domain":"fixed-arm simulation","target_deg":goal,"phase_rate":phase_rate,"success":failure is None,
             "failure":failure,"events":events,"registered_physics_steps":n,"scored_through_step":i,
             "bilateral_steps_entire_trace":int(both.sum()),"unexpected_steps_entire_trace":int((wrong>cfg["contact_n"]).sum()),
             "max_angle_deg":float(np.max(angle)) if np.isfinite(angle).all() else None,
             "final_angle_deg":float(angle[-1]) if np.isfinite(angle[-1]) else None,"real_door_force_n":None}
+    if closing:
+        result.update(operation="close", registered_initial_angle_deg=start_deg, initial_angle_deg=measurement(angle[0]),
+                      min_angle_deg=measurement(np.min(angle)), final_closed_error_deg=measurement(abs(angle[-1]-goal)))
+    return result
 
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
+def main(scoring=score, description=__doc__):
+    p=argparse.ArgumentParser(description=description)
     p.add_argument("trace", type=Path)
     p.add_argument("--target-deg", type=float)
     p.add_argument("--phase-rate", type=float, default=1.)
     p.add_argument("--output", type=Path)
     a=p.parse_args()
     with np.load(a.trace,allow_pickle=False) as trace:
-        result=score(trace,target_deg=a.target_deg,phase_rate=a.phase_rate)
+        result=scoring(trace,target_deg=a.target_deg,phase_rate=a.phase_rate)
     result["trace_sha256"]=hashlib.sha256(a.trace.read_bytes()).hexdigest()
     report=json.dumps(result,indent=2,allow_nan=False)+"\n"
     if a.output:
