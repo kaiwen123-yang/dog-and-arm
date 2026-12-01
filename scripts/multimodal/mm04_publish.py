@@ -87,6 +87,11 @@ def publish(root,force=False):
         return
     PUB.mkdir(exist_ok=True,parents=True)
     write(PUB/"status.json",x)
+    for relative in ("A/legacy-lock.json","A/widths.json","A/repeatability.json","B/reference-motion.json",
+                     "E/admission.json","F/final-selection.json","F/first-success.json"):
+        artifact=root/relative
+        if artifact.exists():
+            write(PUB/relative,read(artifact))
     roster=PUB/"cases.csv"
     if cases:
         with roster.open("w",newline="",encoding="utf8") as target:
@@ -102,8 +107,15 @@ def publish(root,force=False):
     verdict=(f'从已有 C/D 开发逐案记录读到 {sum(c["passed"] is True for c in evals)}/{len(evals)} 个完整成功，'
              f'单案最多 {max([c["events"] for c in evals],default=0)}/12 个有序事件。' if evals else '尚待从初始状态开始的纯学生开发评测回执。')
     ref=x["local_reference"]
+    motion=read(root/"B/reference-motion.json")
+    compare=read(root/"A/repeatability.json")
+    details=""
+    if motion:
+        details+="\n局部工程参考实测（检查实际位移与转角）："+"、".join(f"{k} {v['passed']}/{v['total']}" for k,v in motion.items())+"。\n"
+    if compare:
+        details+="\n在 D54 的 r59 原条件，固定宽度 1 和 8 的三次独立执行分别得到 "+str([p["event_counts"] for p in compare["cases"][0]["pairs"] if p["widths"]==[1,8]])+"。完整轨迹的视频来自 MM03 保存状态。 [首处分歧逐案表](../results/multimodal/mm04_20261201/A/repeatability.json)\n"
     text=("# MM04 · D54 运行报告\n\n"+line+"\n\n"+verdict+
-          f' B 工程参考累计 {ref["passed"]}/{ref["cases"]} 案通过，训练与开发及修订版本的逐案身份见 cases.csv。\n\n'
+          details+'\n'
           'MM03 保持 r104 暂停。历史 r59 H9/1702 在一次 pull25 达到 10/12，首败为撤底盘。硬件运动命令为 0。\n\n'
           '## 结果和恢复\n\n'
           '- [详细计数和最近调度状态](../results/multimodal/mm04_20261201/status.json)\n'

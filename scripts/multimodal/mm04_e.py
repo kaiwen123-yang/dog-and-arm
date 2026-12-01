@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import os
+import json
 import pickle
 import subprocess
 import numpy as np
@@ -256,11 +257,16 @@ def probe(a,base):
     try:
         for step in range(step0,512):
             ids=np.random.default_rng([a.seed,step,710]).choice(valid,256)
+            reservation=out/f"updates/{step+1:04d}.json"
+            if reservation.is_file():raise RuntimeError(f"Existing optimization intent without its checkpoint: {reservation}")
+            emit(reservation,dict(step=step+1,bc=1,cf_substeps_reserved=8*32*10 if a.variant=="CF32-current" else 0))
             aux=objective.rollout(learner.actor,step) if objective else None
-            learner.bc_step(*(tensor(bc[k][ids],a).clamp(-1,1) if k=="label" else tensor(bc[k][ids],a) for k in ("state","base","label")),aux)
-            if (step+1)%16==0:
-                save(ck,dict(schema="MM04-E-residual-v1",identity=identity,learning=learner.pack(),step=step+1,
+            metrics=learner.bc_step(*(tensor(bc[k][ids],a).clamp(-1,1) if k=="label" else tensor(bc[k][ids],a) for k in ("state","base","label")),aux)
+            if metrics:
+                with (out/"applied.jsonl").open("a") as f:f.write(json.dumps(dict(step=step+1,**metrics))+"\n")
+            save(ck,dict(schema="MM04-E-residual-v1",identity=identity,learning=learner.pack(),step=step+1,
                      native_substeps=objective.substeps if objective else 0,model_queries=objective.queries if objective else 0))
+            if (step+1)%16==0:
                 emit(out/"actual.json",dict(state="running",bc_updates=step+1,cf_native_substeps=objective.substeps if objective else 0,
                                            model_queries=objective.queries if objective else 0))
     finally:

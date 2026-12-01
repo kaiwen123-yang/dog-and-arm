@@ -80,14 +80,26 @@ class Learner:
     def bc_step(self,s,b,label,model_term=None):
         pred=self.actor.compose(s,b)
         loss=F.smooth_l1_loss(pred,label,beta=.05)
+        metrics={}
+        params=list(self.actor.parameters())
         if model_term is not None:
+            supervised=torch.cat([g.flatten() for g in torch.autograd.grad(loss,params,retain_graph=True)])
+            modeled=torch.cat([g.flatten() for g in torch.autograd.grad(model_term,params,retain_graph=True)])
+            before=torch.cat([p.detach().flatten() for p in params]).clone()
+            metrics.update(bc=float(loss.detach()),model_term=float(model_term.detach()),
+                grad_bc=float(supervised.norm()),grad_model=float(modeled.norm()),
+                gradient_cosine=float(F.cosine_similarity(supervised,modeled,dim=0)))
             loss=loss+model_term
             self.counts["model_joint"]+=1
         self.a_opt.zero_grad(set_to_none=True)
         loss.backward()
-        nn.utils.clip_grad_norm_(self.actor.parameters(),10.)
+        norm=nn.utils.clip_grad_norm_(params,10.)
         self.a_opt.step()
+        if model_term is not None:
+            delta=torch.cat([p.detach().flatten() for p in params])-before
+            metrics.update(preclip=float(norm),postclip=min(10.,float(norm)),actual_adam_delta_l2=float(delta.norm()))
         self.counts["bc"]+=1
+        return metrics
 
 def potential(phase,xy,station,parking,velocity,obj,goal):
     if phase in (0,1,8,9,10,11):

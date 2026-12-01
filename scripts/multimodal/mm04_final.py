@@ -122,10 +122,11 @@ class Policy:
                     if marker.exists():
                         raise RuntimeError(f"Reconcile interrupted physical reservation: {case}")
                     emit(marker, request)
-                result = episode((str(run), request), policy_factory=lambda path, **kw: FixedPolicy(path, 1, True))
+                result = episode((str(run), request), policy_factory=lambda path, **kw: FixedPolicy(path, c.get("fixed_width",1), True))
             ensure_pure(result)
-            if result["success"] and partition == "formal":
-                emit(self.root/"success"/(case_id+"-formal.json"), dict(case=str(case/"result.json"),
+            if result["success"] and run != self.root/"F/confirmation-run":
+                event_id = hash_file(case/"identity.json")[:16]
+                emit(self.root/"success"/(case_id+"-"+event_id+".json"), dict(case=str(case/"result.json"),
                     checkpoint=c["checkpoint"], checkpoint_sha256=c["sha256"], episode=str(case/"episode"),
                     candidate=c, executor="pure_frame0"))
         return dict(method=c["method"], seed=c["seed"], scene=scene, side=side, goal=goal,
@@ -190,6 +191,9 @@ def find_success(root):
         elif not reservation:
             candidate = dict(implementation="legacy", checkpoint=event["checkpoint"], method=result["method"],
                 seed=result["seed"], round=result["round"], sha256=hash_file(event["checkpoint"]))
+            diagnostic=root/"A/diagnostics"/(case.name+".json")
+            if diagnostic.is_file():
+                candidate["fixed_width"]=load(diagnostic)["fixed_width"]
         else:
             import torch
             ck = event["checkpoint"]

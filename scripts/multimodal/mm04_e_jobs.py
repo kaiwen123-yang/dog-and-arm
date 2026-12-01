@@ -19,7 +19,10 @@ def de_args(root,s,stage,block,variant):
             "--belief",belief,"--low",low]
 
 def e_jobs(root,make):
+    from scripts.multimodal.mm04_evidence import LEGACY
     for s in SEEDS:
+        grad=LEGACY/f"B/rounds/r104/H9-WM/seed{s}/paired/applied.jsonl"
+        yield make(f"E-r104-gradients-{s}","mm04_e_jobs",["gradients","--seed",s],f"E/historical/gradients-{s}.json",[grad])
         yield make(f"E-historical-support-{s}","mm04_e_jobs",["inventory","--seed",s],f"E/historical/seed{s}.json",
             [root/"inputs/legacy.ready"])
     probes=[probe(root,m,s)/"actual.json" for m in (*METHODS,"no-WM") for s in SEEDS]
@@ -163,6 +166,19 @@ def eligibility(root,block):
         freeze_file(root/"E/closed-main-model.json",dict(block=block-1,first_unpaired_block=block,closed=True,
             reason="at least one paired recipe did not register all three seeds for the next block",eligible=eligible))
 
+def gradients(root,s):
+    import numpy as np
+    from scripts.multimodal.mm04_evidence import LEGACY
+    from scripts.multimodal.mm03_b import freeze_file
+    source=LEGACY/f"B/rounds/r104/H9-WM/seed{s}/paired/applied.jsonl"
+    entries=[json.loads(line) for line in source.read_text().splitlines()]
+    stats={}
+    for k in ("grad_bc","grad_trajectory","gradient_cosine","coefficient","preclip_by_group","postclip_by_group","actual_adam_delta_l2"):
+        vals=np.array([e[k] for e in entries],dtype=float)
+        stats[k]=dict(mean=vals.mean(axis=0).tolist(),p05=np.quantile(vals,.05,axis=0).tolist(),p95=np.quantile(vals,.95,axis=0).tolist())
+    freeze_file(root/f"E/historical/gradients-{s}.json",dict(state="completed",source=str(source),applied=len(entries),
+        statistics=stats,new_updates=0,new_native_substeps=0))
+
 def inventory(root,s):
     from scripts.multimodal.mm04_evidence import LEGACY
     from scripts.multimodal.mm03_b import freeze_file
@@ -192,7 +208,7 @@ def inventory(root,s):
         new_updates=0,new_physics_substeps=0))
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("action",choices=("screen","confirm","admit","relative","inventory","eligibility"))
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("screen","confirm","admit","relative","inventory","eligibility","gradients"))
     p.add_argument("--root",required=True,type=Path);p.add_argument("--seed",type=int)
     p.add_argument("--variant",choices=(*METHODS,"no-WM"));p.add_argument("--rep",type=int);p.add_argument("--block",type=int)
     args=p.parse_args()
@@ -201,4 +217,5 @@ if __name__=="__main__":
     elif args.action=="confirm":confirmed(args.root,args.seed,args.variant,args.rep)
     elif args.action=="relative":relative(args.root,args.block)
     elif args.action=="eligibility":eligibility(args.root,args.block)
+    elif args.action=="gradients":gradients(args.root,args.seed)
     else:inventory(args.root,args.seed)

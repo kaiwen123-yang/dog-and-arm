@@ -77,6 +77,11 @@ def run(root):
             if flag.name not in live and flag.is_file():
                 flag.unlink(missing_ok=True)
         native=sum(x["native"] for x in live.values())
+        # L-BC exports its fixed policy to the native CPU workers after its
+        # 1,024 BC updates. Its dormant CUDA tensors still count in NVML free memory.
+        for key,record in live.items():
+            if key.startswith("B-block-L-BC-") and read(Path(record["product"]).with_name("progress.json")).get("bc_updates")==1024:
+                record["gpu"]=0
         gpu=sum(x["gpu"] for x in live.values())
         hw=limits()
         waiting={}
@@ -97,13 +102,20 @@ def run(root):
             ready.append(j)
         # Round-robin ready lanes. Offline training, closed-loop collection and re-rendering coexist.
         lanes="BCDEAF"
-        ready.sort(key=lambda j: (j.name in state, sum(x["name"][0]==j.name[0] for x in live.values()),
+        def lane_family(name):
+            if name.startswith("B-block-"):
+                return name.rsplit("-",2)[0]
+            return name.split("-")[0]+"-"+name.split("-")[1]
+        ready.sort(key=lambda j: (j.name!="F-first-success",sum(lane_family(k)==lane_family(j.name) for k in live),
+                                  j.name in state, sum(x["name"][0]==j.name[0] for x in live.values()),
                                   (lanes.find(j.name[0])-turn)%len(lanes)))
         # Ask one cooperative trainer to return its slot at an already-paid checkpoint.
         # There are no signals or time-based termination requests.
-        if gpu>=2 and any(j.gpu and j.name[0] not in {k[0] for k in live} for j in ready):
+        cold_waiter=next((j for j in ready if j.gpu and j.name.rsplit("-",1)[0] not in peaks
+                          and lane_family(j.name) not in {lane_family(k) for k,v in live.items() if v["gpu"]}),None)
+        if gpu>=2 and cold_waiter is not None:
             for k in live:
-                if k.startswith(("D-r59-","D-main-","B-block-")):
+                if live[k]["gpu"] and k.startswith(("D-r59-","D-main-","B-block-")):
                     flag=root/"F/yield"/k
                     flag.parent.mkdir(exist_ok=True)
                     if not any(flag.parent.iterdir()): flag.touch()
@@ -113,6 +125,8 @@ def run(root):
             if native+j.native>18 or len(live)+j.native>=25 or hw["ram_remaining_gib"]<15+2*(1+sum(admitted.values())):
                 continue
             if j.gpu:
+                if gpu>=2 and cold_waiter is not None and cold_waiter.name not in live:
+                    continue
                 family=j.name.rsplit("-",1)[0]
                 if gpu>=3 or hw["free_mib"]-24576*(1+admitted["gpu"])<12288:
                     continue

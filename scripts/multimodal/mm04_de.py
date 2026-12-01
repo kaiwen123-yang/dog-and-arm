@@ -154,7 +154,7 @@ def job(a,path,case,remaining,prefix=0,evaluation=False,keep=False):
 
 def qualify(a,where,case,ck,training_noise=False):
     if not case["success"] or case["origin"]!="frame0" or training_noise: return
-    ident=f"{a.stage}-{a.variant}-{a.seed}-{a.block}-{where.parent.name}-{where.name}"
+    ident=f"{a.stage}-{a.variant}-{a.seed}-{a.block}-{where.name}-{hashlib.sha256(str(where).encode()).hexdigest()[:10]}"
     command=[sys.executable,"-m","scripts.multimodal.mm04_de","--stage","evaluate","--root",str(a.root),
              "--legacy",str(a.legacy),"--seed",str(a.seed),"--block",str(a.block),"--variant",a.variant,
              "--checkpoint",str(ck),"--evaluation-set","four"]
@@ -340,7 +340,9 @@ def train(a):
                 if a.variant=="M-RL-WM" and ix>=bc_limit-256:
                     from scripts.multimodal.mm04_e import main_term
                     model_term=main_term(a,base,learner,ix-(bc_limit-256))
-                learner.bc_step(batch["state"],batch["base"],label,model_term)
+                metrics=learner.bc_step(batch["state"],batch["base"],label,model_term)
+                if metrics:
+                    with (folder/"applied.jsonl").open("a") as f:f.write(json.dumps(dict(bc_step=ix+1,**metrics))+"\n")
                 if model_term is not None:
                     from scripts.multimodal.mm04_e import _ACTIVE
                     current=_ACTIVE[id(a)]

@@ -108,7 +108,9 @@ def confirm(root,method,block,seed):
 
 def agreement(deltas):
     directions={s:set(v["improved_tasks"]) for s,v in deltas.items() if v["stage"]}
-    return any(len(delta & directions[other])>=2 for s,delta in directions.items() for other in directions if s!=other)
+    stages = any(len(a & b)>=2 for a,b in itertools.combinations(directions.values(),2))
+    completions = [{c.split("/",1)[1] for c in v["new_full"]} for v in deltas.values()]
+    return stages or any(a & b for a,b in itertools.combinations(completions,2))
 
 
 def progress_token(method, block, eligible, reason, evidence):
@@ -136,7 +138,8 @@ def review(root,method,block):
         if old_score is None: change["stage"]=False
         if not conf["confirmed"]:
             changes[key]=dict(new_full=[],improved_tasks=[],stage=False)
-            if old is None:
+            if old is None or (not old["confirmed"] and (len(score["full"]),score["sum_events"])>
+                               (len(old["score"]["full"]),old["score"]["sum_events"])):
                 best[key]=dict(candidate=row["candidate"],score=score,confirmed=False,block=block)
             continue
         newly_seen=sorted(set(change["new_full"]) - set(history.get(key,[])))
@@ -149,7 +152,7 @@ def review(root,method,block):
     queue=list(prev["unspent"]); consumed=list(prev["consumed"])
     eligible=list(prev["next_seeds"])
     if agreement(changes):
-        queue.append(progress_token(method,block,eligible,"two seeds improved the same two tasks with retention",changes))
+        queue.append(progress_token(method,block,eligible,"two seeds retained prior successes and confirmed matched progress",changes))
     elif first_new:
         queue.append(progress_token(method,block,first_new,"first independently confirmed complete task",changes))
     stale=0 if refreshed or block==1 else prev["no_progress_blocks"]+1
@@ -173,12 +176,12 @@ def review(root,method,block):
         ever_confirmed_full=history,no_progress_blocks=stale,next_seeds=next_seeds,
         unspent=[t for t in queue if t["progress_id"] not in consumed],consumed=consumed,consumed_this_block=use,
         reason=reason)
-    freeze_file(folder/"review.json",state)
     if next_seeds:
         for s in next_seeds:
             freeze_file(root/f"F/extensions/D/{method}/seed{s}/block{block+1}.json",
                 dict(seed=s,method=method,block=block+1,source=str(folder/"review.json"),progress_id=use,reason=reason))
     else:close_recipe(root,method,block,state,reason)
+    freeze_file(folder/"review.json",state)
 
 
 def close_wm(root):
