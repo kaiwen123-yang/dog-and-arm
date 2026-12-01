@@ -1,23 +1,22 @@
 {
-  "as_of": "2026-12-02T01:05:26+08:00",
+  "as_of": "2026-12-02T01:07:37+08:00",
   "status": {
-    "timestamp": "2026-12-02T01:05:25+08:00",
+    "timestamp": "2026-12-02T01:07:35+08:00",
     "coordinator": 25905,
     "jobs": 712,
     "states": {
       "settled": 553,
-      "running": 6,
-      "yielded": 2
+      "running": 8
     },
     "running": [
       "B-block-L-BC-1703-2",
+      "D-main-M-RL-1702-1",
+      "D-main-M-BC-1703-1",
       "D-main-M-RL-1703-1",
       "B-block-L-PPO-1702-2",
       "B-block-L-BC-1702-2",
       "B-block-L-PPO-1703-2",
-      "B-block-L-PPO-1701-2",
-      "D-main-M-RL-1702-1",
-      "D-main-M-BC-1703-1"
+      "B-block-L-PPO-1701-2"
     ],
     "native_reserved": 18,
     "heavy_gpu_reserved": 0,
@@ -25,9 +24,9 @@
     "resident_gpu_lanes": 8,
     "hardware": {
       "total_mib": 97887,
-      "free_mib": 91301,
-      "gpu_pct": 1,
-      "ram_remaining_gib": 76.2
+      "free_mib": 87098,
+      "gpu_pct": 8,
+      "ram_remaining_gib": 69.4
     },
     "observed_combined_gpu_highwater_mib": {
       "E-probe-CF32-current": 16359,
@@ -253,8 +252,8 @@
         "block": 2,
         "bc_updates": 1024,
         "ppo_updates": 0,
-        "control_intervals": 1032871,
-        "iteration": 92
+        "control_intervals": 1045663,
+        "iteration": 94
       },
       "B/L-BC/seed1703/block1": {
         "method": "L-BC",
@@ -288,9 +287,9 @@
         "seed": 1701,
         "block": 2,
         "bc_updates": 1024,
-        "ppo_updates": 1344,
-        "control_intervals": 493673,
-        "iteration": 42
+        "ppo_updates": 1536,
+        "control_intervals": 568614,
+        "iteration": 48
       },
       "B/L-PPO/seed1702/block1": {
         "method": "L-PPO",
@@ -324,9 +323,9 @@
         "seed": 1703,
         "block": 2,
         "bc_updates": 1024,
-        "ppo_updates": 2208,
-        "control_intervals": 795968,
-        "iteration": 69
+        "ppo_updates": 2400,
+        "control_intervals": 872329,
+        "iteration": 75
       }
     },
     "D": {
@@ -404,23 +403,23 @@
       },
       "D/main/M-BC/seed1703/block1": {
         "state": "running",
-        "control_intervals": 519492,
-        "physics_substeps": 5191994,
-        "teacher_intervals": 226291,
-        "student_transitions": 292489,
-        "episodes": 748,
+        "control_intervals": 524288,
+        "physics_substeps": 5239912,
+        "teacher_intervals": 229052,
+        "student_transitions": 294515,
+        "episodes": 758,
         "updates": {
           "critic_warm": 0,
           "critic": 0,
           "actor_td3": 0,
-          "bc": 2029,
+          "bc": 2048,
           "model_joint": 0
         },
         "optimizer_graph": {
           "process_counts": {
             "bc": {
               "eager": 1,
-              "graph": 190
+              "graph": 18
             }
           },
           "eager_fallback": {}
@@ -431,10 +430,10 @@
           "critic_warm": 0,
           "critic": 0,
           "actor_td3": 0,
-          "bc": 2029,
+          "bc": 2048,
           "model_joint": 0
         },
-        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-BC/seed1703/block1/episodes/ep000747/result.json"
+        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-BC/seed1703/block1/episodes/ep000757/result.json"
       },
       "D/main/M-RL/seed1701/block1": {
         "state": "completed",
@@ -482,31 +481,31 @@
       },
       "D/main/M-RL/seed1702/block1": {
         "state": "running",
-        "control_intervals": 506275,
-        "physics_substeps": 5057939,
-        "teacher_intervals": 373381,
-        "student_transitions": 131745,
-        "episodes": 1233,
+        "control_intervals": 524288,
+        "physics_substeps": 5237892,
+        "teacher_intervals": 385816,
+        "student_transitions": 137283,
+        "episodes": 1280,
         "updates": {
           "critic_warm": 2048,
-          "critic": 4112,
-          "actor_td3": 2056,
-          "bc": 1977,
+          "critic": 4288,
+          "actor_td3": 2144,
+          "bc": 2048,
           "model_joint": 0
         },
         "optimizer_graph": {
           "process_counts": {
-            "bc": {
-              "eager": 1,
-              "graph": 102
-            },
             "critic": {
               "eager": 1,
-              "graph": 215
+              "graph": 175
             },
             "actor": {
               "eager": 1,
-              "graph": 107
+              "graph": 87
+            },
+            "bc": {
+              "eager": 1,
+              "graph": 70
             }
           },
           "eager_fallback": {}
@@ -515,40 +514,40 @@
         "extra_recovery_substeps": 0,
         "paid_updates": {
           "critic_warm": 2048,
-          "critic": 4112,
-          "actor_td3": 2056,
-          "bc": 1977,
+          "critic": 4288,
+          "actor_td3": 2144,
+          "bc": 2048,
           "model_joint": 0
         },
-        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1702/block1/episodes/ep001232/result.json"
+        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1702/block1/episodes/ep001279/result.json"
       },
       "D/main/M-RL/seed1703/block1": {
         "state": "running",
-        "control_intervals": 480164,
-        "physics_substeps": 4796479,
-        "teacher_intervals": 393053,
-        "student_transitions": 85938,
-        "episodes": 1304,
+        "control_intervals": 499098,
+        "physics_substeps": 4985597,
+        "teacher_intervals": 409902,
+        "student_transitions": 87972,
+        "episodes": 1357,
         "updates": {
           "critic_warm": 2048,
-          "critic": 2680,
-          "actor_td3": 1340,
-          "bc": 1875,
+          "critic": 2744,
+          "actor_td3": 1372,
+          "bc": 1949,
           "model_joint": 0
         },
         "optimizer_graph": {
           "process_counts": {
             "critic": {
               "eager": 1,
-              "graph": 1679
+              "graph": 63
             },
             "actor": {
               "eager": 1,
-              "graph": 839
+              "graph": 31
             },
             "bc": {
               "eager": 1,
-              "graph": 1259
+              "graph": 65
             }
           },
           "eager_fallback": {}
@@ -557,12 +556,12 @@
         "extra_recovery_substeps": 0,
         "paid_updates": {
           "critic_warm": 2048,
-          "critic": 2680,
-          "actor_td3": 1340,
-          "bc": 1875,
+          "critic": 2744,
+          "actor_td3": 1372,
+          "bc": 1949,
           "model_joint": 0
         },
-        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1703/block1/episodes/ep001303/result.json"
+        "episode_result": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1703/block1/episodes/ep001356/result.json"
       },
       "D/r59/r59/seed1701/block0": {
         "state": "completed",
@@ -1207,11 +1206,11 @@
     "A_diagnostics": 177084,
     "B_reference": 865711,
     "B_legacy": 2227462,
-    "B_training": 117353095,
-    "B_evaluation": 4551756,
+    "B_training": 118990086,
+    "B_evaluation": 4987896,
     "C_development": 249232,
-    "D_training": 38561614,
-    "D_evaluation": 472312,
+    "D_training": 38978603,
+    "D_evaluation": 506381,
     "E_evaluation": 228460,
     "F_formal": 0
   },
@@ -1219,11 +1218,11 @@
     "A_diagnostics": 18,
     "B_reference": 96,
     "B_legacy": 120,
-    "B_training": 11620,
-    "B_evaluation": 327,
+    "B_training": 11738,
+    "B_evaluation": 352,
     "C_development": 72,
-    "D_training": 7039,
-    "D_evaluation": 48,
+    "D_training": 7149,
+    "D_evaluation": 54,
     "E_evaluation": 72,
     "F_formal": 0
   },
