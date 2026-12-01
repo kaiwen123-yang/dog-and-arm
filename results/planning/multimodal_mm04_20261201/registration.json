@@ -1,0 +1,506 @@
+{
+  "schema": "mm04_execution_registration_v1",
+  "registered_beijing_date": "2026-12-01",
+  "status": "planned_not_started",
+  "source_commit": "53eff0aeec07abb06ab7cd840a352d3e277f8e07",
+  "review": "reports/MULTIMODAL_MM03_REVIEW_20261201.md",
+  "plan": "docs/MULTIMODAL_MM04_EXECUTION_20261201.md",
+  "research": "docs/MM04_RESEARCH_BASIS_20261201.md",
+  "prompt": "prompts/MM04_START.txt",
+  "resume_mm03_r105": false,
+  "mm03_status": "paused_for_review",
+  "actual_new_training_updates": 0,
+  "actual_new_physics_substeps": 0,
+  "hardware_motion_commands": 0,
+  "long_term_goal": "Language + wrist RGB-D + proprioceptive history, complete M1/Piper loco-manipulation; reproducible world-model benefit; later generalization and real hardware.",
+  "runtime": {
+    "suggested_code_root": "/root/autodl-tmp/dog-and-arm-mm04",
+    "suggested_run_root": "/root/autodl-tmp/mm04-20261201",
+    "launcher_status": "to_be_implemented_and_recorded_before_start",
+    "wall_clock_deadline": null,
+    "wall_clock_kill": false,
+    "normal_budget_completion": true,
+    "post_push_local_archive": false,
+    "delete_old_unique_assets": false
+  },
+  "physics": {
+    "engine": "native MuJoCo 3.3.0",
+    "servo_dt_s": 0.002,
+    "control_dt_s": 0.02,
+    "camera_dt_s": 0.1,
+    "physical_action_channels": 23,
+    "judge": "learning/multimodal/judge.py",
+    "events": 12,
+    "change_original_formal_thresholds": false,
+    "retain_episode_simulation_timeouts": true
+  },
+  "actor": {
+    "allowed": [
+      "causal wrist RGB-D + validity + age",
+      "language",
+      "joint state + IMU history",
+      "past actually executed actions",
+      "causal learned state/belief"
+    ],
+    "training_only": [
+      "true base velocity/position",
+      "true wheel loads",
+      "true door/handle pose",
+      "true contact/force",
+      "teacher/judge phase"
+    ],
+    "pure_formal": "frame0, all 23 channels learned, no teacher takeover/reset/GT supervisor; fixed servo, static home, units and action limits disclosed",
+    "oracle_or_analytic_assistance_identity": "separate diagnostic/mixed, never pure formal"
+  },
+  "finetuning_seeds": [
+    1701,
+    1702,
+    1703
+  ],
+  "seed_scope": "Shared historical assets; finetuning seeds, not independent from-scratch replications.",
+  "workpackages": {
+    "A": {
+      "name": "Evidence, video, fixed evaluation",
+      "offline_observations_max": 32,
+      "inference_widths": [
+        1,
+        8,
+        16
+      ],
+      "cold_and_warm_caches": true,
+      "complete_episode_limit": 24,
+      "must_include_visual_and_text_encoding": true,
+      "block_other_training": false
+    },
+    "B": {
+      "name": "Home-anchored learned low control",
+      "new_local_contract": "MM04-local-v2",
+      "new_engineering_cases": 40,
+      "legacy_reference_cases": 120,
+      "variants": [
+        "L-BC",
+        "L-PPO"
+      ],
+      "common_bc_warm_updates_per_seed": 8000,
+      "common_bc_updates_per_variant_seed_block": 1024,
+      "control_intervals_per_variant_seed_block": 1048576,
+      "initial_blocks": 2,
+      "max_blocks": 4,
+      "ppo_new_student_transitions_per_iteration": 8192,
+      "ppo_epochs": 4,
+      "ppo_minibatches": 8,
+      "ppo_iterations_per_block_max": 128,
+      "ppo_actor_critic_joint_steps_per_seed_block_max": 4096,
+      "estimator_fixed_within_paired_block": true,
+      "evaluation_cases_per_block": 240,
+      "local_active_sim_duration_s": 30,
+      "real_prefix_preparation_sim_duration_s_max": 90,
+      "local_complete_case_reserved_sim_duration_s_max": 120,
+      "original_task_earlier_failure_still_applies": true
+    },
+    "C": {
+      "name": "Causal belief and relative geometry",
+      "variants": [
+        "C-window",
+        "C-belief",
+        "C-oracle"
+      ],
+      "supervised_sequence_updates_per_variant_seed": 8000,
+      "development_cases_total": 72,
+      "selected_deployable_variant": "C-belief",
+      "future_or_true_phase_actor_input": false,
+      "freeze_common_encoder_for_D_and_E": true
+    },
+    "D": {
+      "name": "Residual TD3 and retention",
+      "r59_probe": {
+        "parent_method": "H9",
+        "parent_seed": 1702,
+        "parent_round": 59,
+        "new_training_intervals_per_seed": 262144,
+        "evaluation_episode_limit": 48,
+        "evaluation_trajectory_used_for_gradients": false,
+        "actor_updates_per_seed_max": 4096,
+        "critic_updates_per_seed_max": 8192,
+        "bc_retention_updates_per_seed": 512
+      },
+      "main_variants": [
+        "M-BC",
+        "M-RL",
+        "M-RL-WM"
+      ],
+      "initial_blocks": 4,
+      "max_blocks": 8,
+      "control_intervals_per_variant_seed_block": 524288,
+      "bc_updates_per_variant_seed_block": 2048,
+      "bc_last_updates_with_optional_model_term": 256,
+      "residual_normalized_bound": 0.25,
+      "critic_warmup_per_seed_main_shared": 2048,
+      "critic_warmup_per_seed_r59": 2048,
+      "td3_new_student_transitions_per_cycle": 256,
+      "critic_updates_per_cycle": 8,
+      "actor_updates_per_cycle": 4,
+      "replay_batch": 256,
+      "return_steps": 3,
+      "offline_replay_fraction": 0.5,
+      "actor_updates_per_rl_variant_seed_block_max": 8192,
+      "critic_updates_per_rl_variant_seed_block_max": 16384,
+      "episode_origin_slots": {
+        "frame0_min_fraction": 0.5,
+        "real_teacher_prefix_max_fraction": 0.25,
+        "restored_student_state_max_fraction": 0.25
+      },
+      "development_cases_per_block": 72,
+      "regression_cases_every_two_blocks": 180,
+      "missing_WM_branch": "not_executed_NA; do not consume or reallocate its budget",
+      "residual_physical_scales": [
+        0.07,
+        0.08,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "clip_command_before_low_policy": true
+    },
+    "E": {
+      "name": "Current-state support/contact world model",
+      "anchors_per_seed_pool_max": 384,
+      "latest_block_min_fraction": 0.5,
+      "report_six_phase_and_contact_modes": true,
+      "initial_wm_updates_per_seed": 4000,
+      "initial_bridge_updates_per_seed": 600,
+      "wm_updates_per_seed_main_block": 2000,
+      "bridge_updates_per_seed_main_block_max_if_encoder_changed": 600,
+      "bridge_for_no_model_branches": 0,
+      "probe_variants": [
+        "no-WM",
+        "H8-current",
+        "CF32-current"
+      ],
+      "probe_updates_per_variant_seed": 512,
+      "probe_bc_row_order_matched": true,
+      "cf_anchor_batch": 8,
+      "cf_horizon": 32,
+      "imagined_horizon": 8,
+      "main_joint_model_updates_per_seed_block_max": 256,
+      "main_model_updates_included_in_common_2048_BC": true,
+      "probe_development_cases_total": 72,
+      "direction_states_max": 48,
+      "direction_branches_per_state": 3,
+      "direction_horizon": 32,
+      "new_teacher_recovery_control_steps_per_anchor_max": 32,
+      "teacher_recovery_pools": "one initial plus one per main block",
+      "expand_on_predictive_mse_alone": false,
+      "repair_probe_budget": "Only unused portion of the existing 512 updates/case allocation; no second full paid probe.",
+      "imagined_anchor_batch": 8,
+      "common_anchor_row_order": true,
+      "trainable_parameters": "D residual head only; same frozen BC base, encoder, L16",
+      "frozen_modules_retain_input_gradients": true,
+      "causal_belief_hidden_from_real_prefix": true
+    },
+    "F": {
+      "name": "Integration, shared scheduler and publication",
+      "candidate_confirmation_episode_limit": 576,
+      "additional_new_reference_collection_episode_limit": 96,
+      "publish_on_meaningful_milestones": true,
+      "immediate_first_pure_success_video": true,
+      "video": "same episode, continuous, original speed, 1080p25",
+      "log": "DAILY_WORK_LOG.md",
+      "post_push_local_archive": false
+    }
+  },
+  "resources": {
+    "cpu_budget": 25,
+    "native_worker_max": 18,
+    "optimizer_loader_cpu_max": 3,
+    "inference_cpu": 2,
+    "coordination_cpu": 2,
+    "heavy_gpu_jobs_typical": 2,
+    "heavy_gpu_jobs_max": 3,
+    "gpu_admission_reference_gb": {
+      "heavy_slots": 72,
+      "inference": 8,
+      "shared": 4,
+      "reserve": 12
+    },
+    "memory_reserve_gb_min": 15,
+    "native_thread_environment": {
+      "OMP_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1,
+      "OPENBLAS_NUM_THREADS": 1
+    },
+    "shared_exposure_and_row_storage": true,
+    "adapt_resources_without_increasing_scientific_budget": true
+  },
+  "progress": {
+    "reference": "historical confirmed best, not round minus four",
+    "confirmation_reloads": 3,
+    "confirmed_frequency_min": "2/3",
+    "stage_progress_min_tasks": 2,
+    "stage_progress_min_median_event_increment": 1,
+    "require_strict_historical_event_sum_improvement": true,
+    "retain_confirmed_key_events": [
+      "approach_base",
+      "settle",
+      "grasp"
+    ],
+    "ordinary_progress_min_seeds": 2,
+    "first_full_success_exception": "one chain can consume one pre-registered extension if success retained in >=2/3 reloads; other seeds verified within their existing allowances",
+    "progress_id_single_use": true,
+    "no_progress_blocks_to_close_recipe": 2,
+    "throughput_or_mse_is_progress": false,
+    "over_registered_max": "finish and publish results/design; no unbounded automatic renewal",
+    "low_B_rule": {
+      "engineering_cases": 40,
+      "minimum_seeds": 2,
+      "minimum_additional_passed_cases": 4,
+      "no_previous_category_capability_loss": true,
+      "alternative": "no pass-count loss, >=20% reduction of P95 stop pose drift on same cases, no increased tracking/support failure",
+      "independent_reload_confirmation": true,
+      "shared_confirmation_budget": true
+    }
+  },
+  "formal": {
+    "public_cases_per_package": 20,
+    "unopened_cases_per_package": 16,
+    "source_scene_registration": "results/planning/multimodal_mm03_20261126/registration.json",
+    "legacy_packages_max": 9,
+    "new_packages_max": 9,
+    "cases_per_package": 36,
+    "total_case_limit": 648,
+    "when_WM_not_admitted_new_packages": 6,
+    "when_WM_not_admitted_total_cases": 540,
+    "all_candidates_frozen_before_unblinding": true,
+    "test_openings": 1,
+    "training_after_test": "new experiment and new held-out definition required",
+    "missing_branch": "NA, not 0/planned"
+  },
+  "legacy_candidates_to_lock": [
+    {
+      "method": "D23",
+      "seed": 1701,
+      "round": 60,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r60/D23/seed1701/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r60/D23/seed1701/paired/deploy.pt",
+      "full_sha256": "3d17829a108a14193e817a9248a425985cac51b60a6d0164efb4e4f6fb97db6e",
+      "deploy_sha256": "df43c3d98424cf9a9fa1f5f3187abe960c9ceaa7fcc360a21d8fc542f609fbe5",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1701/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        8,
+        -6,
+        -60
+      ]
+    },
+    {
+      "method": "D23",
+      "seed": 1702,
+      "round": 31,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r31/D23/seed1702/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r31/D23/seed1702/paired/deploy.pt",
+      "full_sha256": "2d75d4d29a326c39231bc3e696f98a2e7d0b2c48fe0046236ef7552b7e8a9110",
+      "deploy_sha256": "72189d61731d6638c60b215dce7983eeb7e177bd9615eb54a0e7a40ff7b5d458",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1702/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        7,
+        -4,
+        -31
+      ]
+    },
+    {
+      "method": "D23",
+      "seed": 1703,
+      "round": 62,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r62/D23/seed1703/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r62/D23/seed1703/paired/deploy.pt",
+      "full_sha256": "471a17d1b2e63c93d84e473e92650f33afbe274e76bd1b4b6020d6d7ab39f7f7",
+      "deploy_sha256": "fb4eddd077e196c9240e31f3c762d169979425ae4bf81f895e994d004ce0fa31",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1703/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        11,
+        -4,
+        -62
+      ]
+    },
+    {
+      "method": "H9",
+      "seed": 1701,
+      "round": 44,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r44/H9/seed1701/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r44/H9/seed1701/paired/deploy.pt",
+      "full_sha256": "92a2d680732c4d7b68a26eba226ef6ac69cdad1433aad6514f30f6f45c1a0245",
+      "deploy_sha256": "332493aabe66031eb48297e480197bb3b3e32222506fc0ded6480a48f9c719be",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1701/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        11,
+        -2,
+        -44
+      ]
+    },
+    {
+      "method": "H9",
+      "seed": 1702,
+      "round": 59,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r59/H9/seed1702/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r59/H9/seed1702/paired/deploy.pt",
+      "full_sha256": "eb47ca37eb2dee9c9c393d98f7683deea91f5fd877b29565a379990e6699a799",
+      "deploy_sha256": "25e632aa182bbd332842733483807e3167a0400cbfd3c55c7dfa7dbb967e1c93",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1702/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        15,
+        -1,
+        -59
+      ]
+    },
+    {
+      "method": "H9",
+      "seed": 1703,
+      "round": 28,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r28/H9/seed1703/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r28/H9/seed1703/paired/deploy.pt",
+      "full_sha256": "a7fc40d3131bfca61e4184334140d1c2ce752974705d3764a4010cf2db3c4b05",
+      "deploy_sha256": "b443b74bbebbb38317830936e41ec4c2f0f8c679b71a7185ecab7742d0dd68b3",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1703/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        9,
+        -1,
+        -28
+      ]
+    },
+    {
+      "method": "H9-WM",
+      "seed": 1701,
+      "round": 39,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r39/H9-WM/seed1701/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r39/H9-WM/seed1701/paired/deploy.pt",
+      "full_sha256": "98b0c77e467035be851306b76eff8dbb43b82687e1b7269387e65ad6872c54a5",
+      "deploy_sha256": "183c3564eb4cb1d965020b59a01ac969474de3c142a4362abdd9eb6ff4ca507f",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1701/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        9,
+        0,
+        -39
+      ]
+    },
+    {
+      "method": "H9-WM",
+      "seed": 1702,
+      "round": 27,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r27/H9-WM/seed1702/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r27/H9-WM/seed1702/paired/deploy.pt",
+      "full_sha256": "055b44b52e4b79e96226a8ef2560afbf9dba2fc68bb0d7319dee02b17733032c",
+      "deploy_sha256": "3bb2ebf1c468b055b453d8ae9eda6d892730751c875cf76cae177c53bf332649",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1702/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        5,
+        0,
+        -27
+      ]
+    },
+    {
+      "method": "H9-WM",
+      "seed": 1703,
+      "round": 66,
+      "full": "/root/autodl-tmp/mm03-20261126/B/rounds/r66/H9-WM/seed1703/paired/full.pt",
+      "deploy": "/root/autodl-tmp/mm03-20261126/B/rounds/r66/H9-WM/seed1703/paired/deploy.pt",
+      "full_sha256": "cc3305c3fd28aa719d37e1f956692b376f1901f6efb6ed16499a6fdd44390b32",
+      "deploy_sha256": "efc8dabe278c01e9f40791c59f7231ce3eedfcbc6131c173879725730b3e334e",
+      "low": "/root/autodl-tmp/mm03-20261126/A/low/seed1703/block0/deploy.pt",
+      "rank": [
+        0,
+        0,
+        11,
+        -3,
+        -66
+      ]
+    }
+  ],
+  "accounting": {
+    "training_control_budget_includes_executed_teacher_prefix": true,
+    "student_RL_updates_based_on_valid_student_transitions_only": true,
+    "never_top_up_teacher_prefix_cost_as_free_reset": true,
+    "partial_transitions_logged_separately": true,
+    "reserve_before_parallel_dispatch": true,
+    "count_actual_completed_and_interrupted_work": true,
+    "restored_historical_states_not_new_integration": true,
+    "separate_reference_and_evaluation_episode_budgets": true,
+    "episode_budget_completion": "Reserve maximum remaining legal episode duration; finish below budget if insufficient. Algorithmic training budget_truncate is separate, preserves bootstrap/state, and is not a physical failure or complete evaluation."
+  },
+  "budgets": {
+    "initial": {
+      "B_control_intervals": 12582912,
+      "D_main_control_intervals": 18874368,
+      "r59_control_intervals": 786432,
+      "training_control_intervals": 32243712,
+      "training_servo_substeps_max": 322437120,
+      "CF_initial_substeps_max": 3932160,
+      "CF_main_substeps_max": 7864320,
+      "direction_substeps_max": 46080,
+      "new_teacher_recovery_substeps_max": 1843200,
+      "training_model_recovery_substeps_max": 336122880,
+      "separate_episode_limits": {
+        "A": 24,
+        "B_reference": 40,
+        "B_legacy": 120,
+        "B_blocks": 480,
+        "C": 72,
+        "r59": 48,
+        "D_development": 288,
+        "D_regression": 360,
+        "E": 72,
+        "confirmations": 576,
+        "extra_reference_collection": 96,
+        "formal_max": 648
+      },
+      "separate_episode_count_max": 2824
+    },
+    "all_registered_extensions_max": {
+      "B_control_intervals": 25165824,
+      "D_main_control_intervals": 37748736,
+      "r59_control_intervals": 786432,
+      "training_control_intervals": 63700992,
+      "training_servo_substeps_max": 637009920,
+      "CF_initial_substeps_max": 3932160,
+      "CF_main_substeps_max": 15728640,
+      "direction_substeps_max": 46080,
+      "new_teacher_recovery_substeps_max": 3317760,
+      "training_model_recovery_substeps_max": 660034560,
+      "separate_episode_limits": {
+        "A": 24,
+        "B_reference": 40,
+        "B_legacy": 120,
+        "B_blocks": 960,
+        "C": 72,
+        "r59": 48,
+        "D_development": 576,
+        "D_regression": 720,
+        "E": 72,
+        "confirmations": 576,
+        "extra_reference_collection": 96,
+        "formal_max": 648
+      },
+      "separate_episode_count_max": 3952
+    },
+    "limits_are_not_minimum_spend": true,
+    "evaluation_physics": "Account actual original-judge substeps separately; no wall-clock cap or relaxed task timer."
+  }
+}

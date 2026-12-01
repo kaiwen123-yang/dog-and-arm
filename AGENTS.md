@@ -1,8 +1,20 @@
 # dog-and-arm 项目指令
 
-## MM03 实验运行入口
+<!-- mm04-plan-20261201-start -->
+## 2026-12-01 · MM03 r104已暂停审查，下一执行轮为MM04
 
-AutoDL 代码位于 `/root/autodl-tmp/dog-and-arm-mm03`，完整仿真与训练数据位于 `/root/autodl-tmp/mm03-20261126`。进入代码树执行 `bash scripts/multimodal/mm03_session.sh` 启动或恢复三路队列。运行事实见 [PROJECT_STATE.md](PROJECT_STATE.md)、[原判实测报告](reports/MULTIMODAL_MM03_RESULTS.md) 与[恢复清单](results/multimodal/mm03_20261126/manifest.json)。下方计划记录属于开工前的历史版本。
+**MM03正式评测尚未执行（原计划324案）；r104开发0/72、公开回归0/180。** 已全量复算35,613条记录：主段frame0纯学生0/23,400次执行（重复条件，不是独立盲测），H9/1702/r59曾完成10/12并卡在撤底盘；九份best最晚来自r66，随后38轮未刷新登记选包分数。A局部教师30/96与B完整任务教师96/96分开，B始终用各seed的block0低层；不能继续把MM03 r105当默认入口。
+
+下一轮为MM04六包：A视频/可重复评测；B固定home锚低层BC/PPO；C因果belief/任务相对几何；D残差TD3/技能保持；E当前支撑接触分布WM/H8/CF32；F集成和交付。首段/条件续段有明确工作量与历史最好保持依据，六包共享25CPU/96GB资源，同时2–3重任务。原物理/12事件裁判保持；后台无墙钟强杀，GitHub推送后不在用户电脑做额外归档，真实硬件由用户择时。
+
+[104轮详细审查](reports/MULTIMODAL_MM03_REVIEW_20261201.md) · [MM04执行计划](docs/MULTIMODAL_MM04_EXECUTION_20261201.md) · [论文依据](docs/MM04_RESEARCH_BASIS_20261201.md) · [机器登记](results/planning/multimodal_mm04_20261201/registration.json) · [启动词](prompts/MM04_START.txt)
+
+本次只完成分析、论文调研、计划/提示词与发布；新增训练、物理积分、硬件动作均0。MM04 launcher尚待执行轮实际实现并写回命令，未在本聊天启动AutoDL。下方旧“当前/下一轮”均按历史日期阅读，不能覆盖本节。
+<!-- mm04-plan-20261201-end -->
+
+## 历史MM03运行位置（已暂停）
+
+代码 `/root/autodl-tmp/dog-and-arm-mm03`，完整结果 `/root/autodl-tmp/mm03-20261126`。保留恢复清单用于读取best/latest与原始轨迹，不默认执行旧session/resume恢复r105。当前入口为本页顶部MM04登记。
 
 <!-- mm03-plan-20261126-start -->
 ## 2026-11-26 · MM02 已审查，下一执行轮为 MM03 三路并行
