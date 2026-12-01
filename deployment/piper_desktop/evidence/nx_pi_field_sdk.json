@@ -1,0 +1,30 @@
+{
+  "source_tree_dev2": {
+    "repo": "/home/kaiwen/research/dog-and-arm",
+    "head": "fe6cc857",
+    "status": "main behind local origin/main by 178 at audit; edits to PROJECT_STATE.md, docs/H0_RUNBOOK.md, scripts/h0_operator_motion.py, scripts/h0_ros_env.sh, untracked P5 run. No edits or checkout.",
+    "field_sdk": "/home/kaiwen/research/OSCBF-research/src/pyAgxArm",
+    "field_sdk_head": "d90e234ba8e408cfa964b38aa9120b3131fc9f85",
+    "field_driver": "/home/kaiwen/research/OSCBF-research/piper_oscbf/device.py",
+    "field_driver_sha256": "5af495e01c82b44456f04aa23d6463010f919816cffa3928fc9e27cece4b4eb3",
+    "current_uncommitted_h0_sha256": "7e9e22ea7f7acff31269067f9e0648ab12745c271a951ca8dfa85ffa227211a4"
+  },
+  "nx_device": {
+    "path": "/home/NVIDIA/projects/pi-piper/hardware/piper_oscbf/device.py",
+    "sha256": "f8b83448a4c2f0d06455709f378c5dbb520973f5fd2c19b8ae84d8087051eb66",
+    "diff_from_live_oscbf": "Two substitutions only: udev and SDK channel use serial-verified can_piper instead of can0. The rest of PiperDevice matches.",
+    "route": "ArmModel.PIPER_H + PiperFW.V189; installed pyAgxArm 1.0.0, inherited PiperV189 driver; the current controller firmware build string was not queried on CAN during this passive run.",
+    "installed_piper_h_v189_sha256": "c088214379d2a7451d5ca5126d4f9bc8b186fdf18d30ec1b9ee6ee10c178768d",
+    "installed_base_piper_driver_sha256": "0724cd21d5640be71b9f473c00530ccae46689a4a46d097e29cd5a4bdacc4829"
+  },
+  "motion_entry_comparison": {
+    "calibration_commit": "cf01b434011db7c443e2fc88b3b458dc280ef984",
+    "calibration_h0_sha256": "64192c65ea87005ac05bbed31f4f55ff2383514a7683819a165f02bdd9af1fce",
+    "nx_h0_sha256": "cc28dc232d27804d4764bb242bd72e9df650415faf7419f5c08ebc4fe4395128",
+    "verification": "Replacing only the cf01b434 H0 default --arm-project with Path(__file__).resolve().parent produced the NX H0 hash. The live dev2 working copy lacks the additional disabled-mode selection entry. Latest-main H0 is shorter. No overwrite or cherry-pick.",
+    "move_j": "PiperDevice disables auto mode for CPV; the field H0 position entry re-enables automatic mode. Installed move_j formats six radian targets then calls _maybe_set_motion_mode(\"j\") before _send_msgs(targets). New actuation must confirm response through fresh feedback, including normal stop and failures.",
+    "gripper": "move_gripper_m(value=full_width_m, force=...); no simulation half-factor or qfrc_bias/gain in physical SDK path.",
+    "new_u1_transmit_test": false,
+    "door_force": "NA"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "preflight": {
+    "directory": "/home/NVIDIA/projects/nx-piper-fixed-20261201/results/piper_desktop/camera-preflight-01",
+    "streams": [
+      [
+        "/wrist_camera/depth/image_raw",
+        "sensor_msgs/msg/Image",
+        31
+      ],
+      [
+        "/wrist_camera/depth/camera_info",
+        "sensor_msgs/msg/CameraInfo",
+        30
+      ],
+      [
+        "/wrist_camera/color/image_raw",
+        "sensor_msgs/msg/Image",
+        12
+      ],
+      [
+        "/wrist_camera/color/camera_info",
+        "sensor_msgs/msg/CameraInfo",
+        12
+      ]
+    ],
+    "queue_drops": 0,
+    "error": null,
+    "size": 27009024,
+    "bag_sha256": "b52b10b7327017193a25fb4654cdbc1e034c6096ae6b3769fd220556b2b96cbe"
+  },
+  "u1_shadow": {
+    "camera_directory": "/home/NVIDIA/projects/nx-piper-fixed-20261201/results/piper_desktop/dc1_01",
+    "shadow_decisions": "/home/NVIDIA/projects/nx-piper-fixed-20261201/results/piper_desktop/shadow_on_01/decisions.npz",
+    "shadow_monotonic_interval_inclusive_ns": [
+      9904861188960,
+      9909853210240
+    ],
+    "duration_s": 4.99202128,
+    "clock": "NX CLOCK_MONOTONIC; camera callback entry, first shadow decision start to final decision completion",
+    "overlap": {
+      "color": {
+        "count_between_first_wake_and_last_completion": 100,
+        "dimensions": [
+          640,
+          480
+        ],
+        "encoding": "rgb8",
+        "first_rx_monotonic_ns": 9904871030400,
+        "last_rx_monotonic_ns": 9909839705600,
+        "max_recv_gap_ms": 56.335,
+        "unique_ros_header_stamps": 100
+      },
+      "depth": {
+        "count_between_first_wake_and_last_completion": 150,
+        "dimensions": [
+          640,
+          400
+        ],
+        "encoding": "16UC1",
+        "first_rx_monotonic_ns": 9904879064064,
+        "last_rx_monotonic_ns": 9909845291840,
+        "max_recv_gap_ms": 39.173,
+        "unique_ros_header_stamps": 150
+      },
+      "color_info": {
+        "count_between_first_wake_and_last_completion": 100,
+        "dimensions": [
+          640,
+          480
+        ],
+        "encoding": "CameraInfo",
+        "first_rx_monotonic_ns": 9904871503456,
+        "last_rx_monotonic_ns": 9909840506976,
+        "max_recv_gap_ms": 57.254,
+        "unique_ros_header_stamps": 100
+      },
+      "depth_info": {
+        "count_between_first_wake_and_last_completion": 150,
+        "dimensions": [
+          640,
+          400
+        ],
+        "encoding": "CameraInfo",
+        "first_rx_monotonic_ns": 9904879515584,
+        "last_rx_monotonic_ns": 9909845927360,
+        "max_recv_gap_ms": 40.942,
+        "unique_ros_header_stamps": 150
+      }
+    },
+    "full_rosbag": {
+      "path": "/home/NVIDIA/projects/nx-piper-fixed-20261201/results/piper_desktop/dc1_01/raw/camera_bag/camera_bag_0.db3",
+      "bytes": 335093760,
+      "sha256": "0bbd15397bdca5f394b85a6bb6b2ef30893166554b163ecdf7e4f2c08908c56d",
+      "sqlite_quick_check": [
+        [
+          "ok"
+        ]
+      ],
+      "topic_message_counts": [
+        [
+          "/wrist_camera/depth/image_raw",
+          "sensor_msgs/msg/Image",
+          304
+        ],
+        [
+          "/wrist_camera/depth/camera_info",
+          "sensor_msgs/msg/CameraInfo",
+          303
+        ],
+        [
+          "/wrist_camera/color/image_raw",
+          "sensor_msgs/msg/Image",
+          194
+        ],
+        [
+          "/wrist_camera/color/camera_info",
+          "sensor_msgs/msg/CameraInfo",
+          194
+        ]
+      ]
+    },
+    "capture_full_interval": {
+      "queue_drops": 0,
+      "max_queue_size": 59,
+      "worker_error": null,
+      "ros_message_header": "driver callback ROS time, not hardware exposure time",
+      "raw_depth_unit_m": 0.001
+    },
+    "capture_session": {
+      "child_argv": [
+        "env-u1/bin/python",
+        "-m",
+        "deployment.piper_desktop.shadow",
+        "assets/u1",
+        "results/piper_desktop/fixture_v1/pregrasp.npz",
+        "results/piper_desktop/shadow_on_01",
+        "--ticks",
+        "250",
+        "--device",
+        "cuda",
+        "--camera-condition",
+        "recording"
+      ],
+      "started_monotonic_ns": 9897619850240,
+      "streams_ready_monotonic_ns": 9901478555776,
+      "child_exit": 0,
+      "workload_ended_monotonic_ns": 9910599310496,
+      "recorder_exit": 0,
+      "ended_monotonic_ns": 9911751463008
+    }
+  }
+}

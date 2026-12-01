@@ -1,0 +1,24 @@
+task: PiperH-Desk-Hybrid-v1
+platform: Jetson Orin NX
+mode: shadow
+simulation:
+  reference: pull_60_train
+  prefix_phase: pregrasp
+  # Nominal rigid level mounting at the parked source position. Measured in source simulation only.
+  table_half_extent_m: [0.16, 0.15, 0.025]
+  prefix_position_tolerance_m: 0.002
+  prefix_rotation_tolerance_rad: 0.02
+field:
+  rigid_fixation_verified: null
+  base_to_hinge_transform: null
+  base_to_handle_closed_transform: null
+  table_dimensions_m: null
+  latch_and_closer: null
+  hinge_resistance: null
+  measured_handle_diameter_m: null
+  target_direction_and_angle_deg: null
+  calibrated_angle_sensor_and_precision: null
+  calibrated_door_force_N: null
+  measured_wrist_payload_kg: null
+policy_period_s: 0.020
+shadow_phase_rate: 0.25
