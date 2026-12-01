@@ -31,7 +31,7 @@ def e_jobs(root,make):
     if not screening.exists():return
     screen=read(screening); selected=screen["selected"]; seeds=screen["qualified_seeds"]
     confirmations=[]
-    for s in SEEDS:
+    for s in (SEEDS if selected else ()):
         direction=root/f"E/direction/{selected}/seed{s}/block0/actual.json"
         yield make(f"E-direction-{s}","mm04_de",de_args(root,s,"direction",0,selected),direction,[screening],1,1,
                    extra_physics_substeps=15360)
@@ -42,7 +42,7 @@ def e_jobs(root,make):
                 confirmations.append(product)
                 yield make(f"E-confirm-{m}-{s}-{rep}","mm04_e_jobs",["confirm","--variant",m,"--seed",s,"--rep",rep],
                            product,[screening,probe(root,m,s)/"latest.pt"],1,1,confirmation_episodes=8)
-    dirs=[root/f"E/direction/{selected}/seed{s}/block0/actual.json" for s in SEEDS]
+    dirs=[root/f"E/direction/{selected}/seed{s}/block0/actual.json" for s in SEEDS] if selected else []
     yield make("E-admit","mm04_e_jobs",["admit"],root/"E/admission.json",[screening,*confirmations,*dirs])
     for block in range(1,9):
         active=root/f"E/active/block{block}.json"
@@ -90,10 +90,20 @@ def comparison(candidate,control):
 
 def screen(root):
     from scripts.multimodal.mm03_b import freeze_file
+    eligible=[]
+    missing={}
+    for method in METHODS:
+        missing[method]=[s for s in SEEDS if read(probe(root,method,s)/"actual.json").get("bc_updates")!=512 or
+                         not (probe(root,method,s)/"development.json").is_file()]
+        if not missing[method]:eligible.append(method)
+    if not eligible:
+        freeze_file(root/"E/screening.json",dict(selected=None,qualified_seeds=[],incomplete_seeds=missing,
+            reason="No complete registered three-seed model probe with development assessments"))
+        return
     analyses={m:{s:comparison([read(probe(root,m,s)/"development.json")],
-                               [read(probe(root,"no-WM",s)/"development.json")]) for s in SEEDS} for m in METHODS}
+                               [read(probe(root,"no-WM",s)/"development.json")]) for s in SEEDS} for m in eligible}
     # All decisions use only the registered development cases. Ties favor cheaper H8.
-    selected=max(METHODS,key=lambda m:(sum(x["qualified"] for x in analyses[m].values()),
+    selected=max(eligible,key=lambda m:(sum(x["qualified"] for x in analyses[m].values()),
         sum(x["tasks_higher"] for x in analyses[m].values()),sum(x["net_events"] for x in analyses[m].values())))
     qualified=[s for s in SEEDS if analyses[selected][s]["qualified"]]
     seeds=qualified[:2] if len(qualified)>=2 else []
@@ -101,7 +111,7 @@ def screen(root):
         from scripts.multimodal.mm04_budget import reserve_confirmation
         if not reserve_confirmation(root,"E-probe-comparison",48*len(seeds)):seeds=[]
 
-    freeze_file(root/"E/screening.json",dict(selected=selected,qualified_seeds=seeds,screening={m:{str(k):v for k,v in t.items()} for m,t in analyses.items()},
+    freeze_file(root/"E/screening.json",dict(selected=selected,qualified_seeds=seeds,incomplete_seeds=missing,screening={m:{str(k):v for k,v in t.items()} for m,t in analyses.items()},
         predeclared_next_event="settle",confirmation="three independent cold process launches per arm and qualifying seed",
         direction_budgets="one selected objective only; all three seeds x up to 16 states, three native alternatives"))
 
@@ -132,7 +142,7 @@ def admit(root):
         result[s]=comparison(loads(selected),loads("no-WM"))
     passed=sum(r["qualified"] for r in result.values())>=2
     record=dict(admitted=passed,selected=selected,repeated={str(s):v for s,v in result.items()},confirmations_paid=48*len(result),
-                direction=[str(root/f"E/direction/{selected}/seed{s}/block0/actual.json") for s in SEEDS])
+                direction=[str(root/f"E/direction/{selected}/seed{s}/block0/actual.json") for s in SEEDS] if selected else [])
     freeze_file(root/"E/admission.json",record)
     if passed:
         freeze_file(root/"E/admitted.json",record)

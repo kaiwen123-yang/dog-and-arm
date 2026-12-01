@@ -1,25 +1,28 @@
 """Native teacher target and true-physics CF32 trajectories from actual MM04 student snapshots."""
 from copy import deepcopy
 import sys
+import os
 import pickle
 import numpy as np
 import mujoco as mj
 from scripts.multimodal.mm03_c_native import send, receive, StudentBranch
 from scripts.multimodal.mm03_adapter import CommandTeacher
 from scripts.b0.eval_contact_segments import continuous_initial
-from scripts.multimodal.collect_feasibility import teacher_config
-from scripts.multimodal.mm03_b_physics import scene_for
 
-def priv(b,forces,loads,action,done=False):
+def priv(b,forces,loads,action,done=False,object_state=None):
     d=b.data
-    return np.r_[d.qvel[:3],loads,forces,b.sensors.object_state(d.qpos,d.qvel),float(done),
+    obj=b.sensors.object_state(d.qpos,d.qvel) if object_state is None else object_state
+    return np.r_[d.qvel[:3],loads,forces,obj,float(done),
                  float((np.abs(action)>=.999).any())].astype(np.float32)
 
 def recovery(path):
     with open(path,"rb") as f: anchor=pickle.load(f)
     b=StudentBranch(path)
-    job=anchor["parent"]
-    cfg=teacher_config(job["side"],job["goal"],scene_for(job))
+    from scripts.multimodal.mm03_wheel_contacts import WheelNormals,wrap
+    root=os.getenv("MM04_CONTACT_ROOT")
+    if root and not isinstance(b.judge.meter,WheelNormals):
+        b.judge.meter=wrap(b.judge.meter,root)
+    cfg=b.judge.cfg
     initial,_,_=continuous_initial(b.model,cfg,None)
     teacher=CommandTeacher(b.model,initial,cfg)
     teacher.restore(anchor["teacher"])
@@ -36,7 +39,7 @@ def recovery(path):
             q,v=d.qpos.copy(),d.qvel.copy()
             d.ctrl[m.actuator_ids]=servo+d.qfrc_bias[m.dof]*m.bias_gain
             mj.mj_step(b.model,d)
-            c=b.judge.observe(d,q,v)
+            c=b.judge.observe(d,q,v,return_wheel_slip=teacher.needs_wheel_slip)
             teacher.after(d,c)
             loads=np.maximum(loads,c.normal); forces=np.maximum(forces,c.finger_normal)
             steps+=1
@@ -79,7 +82,7 @@ def serve():
                 b.judge.meter.reset()
                 r=b.advance(action)
                 c=b.judge.meter
-                r["extras"]=priv(b,c.forces,c.loads,action,bool(b.judge.failure))
+                r["extras"]=priv(b,c.forces,c.loads,action,bool(b.judge.failure),r["o"])
                 reply[k]=r
         else: raise ValueError(op)
         send(dst,reply)

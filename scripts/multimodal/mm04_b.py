@@ -1,6 +1,9 @@
 """Home-anchored L16, frozen paired estimator and genuine native on-policy PPO."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextlib import contextmanager, nullcontext
+import threading
+import time
 import json
 import os
 from pathlib import Path
@@ -115,43 +118,135 @@ def native_job(args,net,folder,index,split,random_seed,stochastic,policy=None):
                    cwd=ROOT,check=True)
 
 
-def native_rolls(args,model,folder,it,spent):
-    records=[]
-    rows=0
-    episode=0
+class NativeWorkers:
+    """Each coordinator thread owns one stdin/stdout native interpreter until block yield."""
+    def __init__(self,args):
+        self.args=args
+        self.job=os.environ.get("MM04_JOB_NAME")
+        self.first_iteration=True
+        self.create_pool(args.workers)
+        self.acknowledge(None,"startup")
+
+    def create_pool(self,width):
+        self.width=width
+        self.local=threading.local()
+        self.processes=[]
+        self.pool=ThreadPoolExecutor(max_workers=width)
+
+    def acknowledge(self,iteration,state,request=None):
+        if not self.job: return
+        path=self.args.root/"F/worker-acks"/(self.job+".json")
+        path.parent.mkdir(parents=True,exist_ok=True)
+        wrapper=os.getppid()
+        write_json(path,dict(job=self.job,workers=self.width,iteration=iteration,state=state,
+            pid=os.getpid(),pid_stamp=Path("/proc/self/stat").read_text().split()[21],
+            wrapper_pid=wrapper,wrapper_pid_stamp=Path(f"/proc/{wrapper}/stat").read_text().split()[21],
+            request=request,wall_ns=time.time_ns()))
+
+    def boundary(self,folder,iteration):
+        if not self.job: return
+        path=self.args.root/"F/worker-targets"/(self.job+".json")
+        try:
+            request=json.loads(path.read_text()) if path.is_file() else None
+            desired=request["workers"] if request is not None else self.args.workers
+            if type(desired) is not int or not 1<=desired<=16:
+                raise ValueError("Expected integer native worker count in [1,16]")
+        except (KeyError,TypeError,ValueError) as error:
+            self.acknowledge(iteration,"invalid_target",dict(error=str(error)))
+            return
+        partial=self.first_iteration and any((folder/"episodes").glob(f"it{iteration:03d}_*/result.json"))
+        self.first_iteration=False
+        if partial and desired!=self.width:
+            self.acknowledge(iteration,"finish_restored_iteration",request)
+            return
+        if desired!=self.width:
+            # All futures from the previous policy have settled. Old native
+            # interpreters receive EOF and exit before the shrink is acknowledged.
+            self.close()
+            self.create_pool(desired)
+        self.acknowledge(iteration,"collection",request)
+
+    def collect(self,request):
+        if (Path(request["out"])/"result.json").is_file():
+            return
+        p=getattr(self.local,"child",None)
+        if p is None:
+            p=subprocess.Popen([str(self.args.native),"-u","-m","scripts.multimodal.mm04_b_native","--serve"],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1,cwd=ROOT)
+            self.local.child=p
+            self.processes.append(p)
+        p.stdin.write(json.dumps(request)+"\n")
+        p.stdin.flush()
+        line=p.stdout.readline()
+        if not line or json.loads(line)!={"ok":True,"episode":request["seed"]}:
+            raise RuntimeError(f"Native collector lost receipt for {request['out']}; exit={p.poll()}")
+
+    def close(self):
+        self.pool.shutdown(wait=True)
+        for p in self.processes:
+            p.stdin.close()
+        for p in self.processes:
+            status=p.wait()
+            p.stdout.close()
+            if status: raise RuntimeError(f"Native collector exited {status}")
+
+
+@contextmanager
+def native_workers(args):
+    workers=NativeWorkers(args)
+    try:
+        yield workers
+    finally:
+        workers.close()
+
+
+def native_rolls(args,model,folder,it,spent,workers):
+    records={}
+    rows=episode=reserved=0
+    pending={}
+    peak=0
+    sample=args.method=="L-PPO"
     policy=folder/f"collector-{it:03d}.npz"
+    # New and restored iterations load exactly the policy at their last paid checkpoint.
     np.savez(policy,**{k:v.detach().cpu().numpy() for k,v in model.state_dict().items()})
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        while rows<ROLLOUT:
-            # Complete trajectories are reserved before dispatch, including any
-            # physical teacher prefix. Both members draw matched training cases.
-            reserved=0
-            batch=[]
-            width=min(args.workers,max(1,(ROLLOUT-rows+1499)//1500))
-            for _ in range(width):
-                seed=args.seed+it*2003+episode*373+args.block*100003
-                index=int(np.random.default_rng(seed).integers(40))
-                reserve=6000 if index//8 in (3,4) else 1500
-                if spent+reserved+reserve>BUDGET: break
-                out=folder/"episodes"/f"it{it:03d}_{episode:05d}"
-                task=pool.submit(native_job,args,model,out,index,"train",seed,args.method=="L-PPO",policy)
-                batch.append((out,task))
-                reserved+=reserve
-                episode+=1
-            if not batch: break
-            for out,task in batch:
-                task.result()
-                receipt=json.loads((out/"result.json").read_text())
-                spent+=receipt["active"]+receipt["prefix"]
-                if receipt["active"]==0: continue
+    started=time.monotonic()
+    while True:
+        while len(pending)<workers.width and rows+1500*len(pending)<ROLLOUT:
+            seed=args.seed+it*2003+episode*373+args.block*100003
+            index=int(np.random.default_rng(seed).integers(40))
+            reserve=6000 if index//8 in (3,4) else 1500
+            if spent+reserved+reserve>BUDGET: break
+            out=folder/"episodes"/f"it{it:03d}_{episode:05d}"
+            req=dict(root=str(args.root),out=str(out),index=index,policy=str(policy),seed=seed,sample=sample)
+            pending[workers.pool.submit(workers.collect,req)]=(episode,out,reserve)
+            reserved+=reserve
+            episode+=1
+        if not pending: break
+        peak=max(peak,len(pending))
+        done,_=wait(pending,return_when=FIRST_COMPLETED)
+        for future in done:
+            number,out,reserve=pending.pop(future)
+            future.result()
+            reserved-=reserve
+            receipt=json.loads((out/"result.json").read_text())
+            paid=receipt["active"]+receipt["prefix"]
+            if paid>reserve: raise ValueError("B trajectory exceeded its reservation")
+            spent+=paid
+            if not receipt["active"]: continue
+            n=receipt.get("valid_student_transitions")
+            # Old checkpoints retain full buffers. Legacy L-BC needs only
+            # the substep denominator, and no training array gets loaded twice.
+            if n is None or (sample and n):
                 with np.load(out/"transitions.npz") as f:
-                    cutoff=np.flatnonzero(f["substeps"]<10)
-                    n=int(cutoff[0]) if len(cutoff) else len(f["reward"])
-                    if not n: continue
-                    valid={k:f[k][:n] for k in ("features","command","latent","reward")}
-                    records.append(valid)
-                    rows+=n
-    return records,spent
+                    if n is None: n=int(np.count_nonzero(f["substeps"]==10))
+                    if sample and n:
+                        records[number]={k:f[k][:n] for k in ("features","command","latent","reward")}
+            rows+=n
+    wall=time.monotonic()-started
+    write_json(folder/f"collection-{it:03d}.json",dict(episodes=episode,valid_student_transitions=rows,
+        cumulative_control_intervals=spent,wall_s=wall,approved_workers=workers.width,peak_concurrent_requests=peak,
+        rate_valid_per_s=rows/max(wall,1.e-9),sampler="ascending physical episode id; fixed policy"))
+    return [records[k] for k in sorted(records)],spent,rows
 
 
 def ppo_update(model,opt,records,draw):
@@ -245,27 +340,32 @@ def fit(args):
         net.bound.copy_((data["teacher"]-shift).abs().amax(0).mul(1.3).clamp(.08,1.))
     net.est.requires_grad_(method=="warm")
     total=8000 if method=="warm" else 1024
-    for step in range(steps+1,total+1):
-        loss=supervised(net,opt,data,draw,method=="warm")
-        if step%100==0 or step in (1,total):
-            save_checkpoint(full,net,opt,draw,step,seed,method,block,identity)
-            write_json(folder/"progress.json",dict(method=method,seed=seed,block=block,bc_updates=step,
-                       loss_control_velocity_support=loss,ppo_updates=0,control_intervals=0))
+    from scripts.multimodal.mm04_gpu_slots import heavy
+    with heavy(args.root) if steps<total else nullcontext():
+        for step in range(steps+1,total+1):
+            loss=supervised(net,opt,data,draw,method=="warm")
+            if step%100==0 or step in (1,total):
+                save_checkpoint(full,net,opt,draw,step,seed,method,block,identity)
+                write_json(folder/"progress.json",dict(method=method,seed=seed,block=block,bc_updates=step,
+                           loss_control_velocity_support=loss,ppo_updates=0,control_intervals=0))
     if method!="warm":
-        while it<128:
-            records,next_spent=native_rolls(args,net,folder,it,spent)
-            n=sum(len(r["reward"]) for r in records)
-            if method=="L-PPO" and n>=ROLLOUT:
-                ppo_update(net,opt,records,draw);ppo+=32
-            spent=next_spent;it+=1
-            save_checkpoint(full,net,opt,draw,total,seed,method,block,identity,
-                            iteration=it,spent=spent,ppo_updates=ppo)
-            write_json(folder/"progress.json",dict(method=method,seed=seed,block=block,bc_updates=total,
-                       ppo_updates=ppo,control_intervals=spent,iteration=it))
-            if n<ROLLOUT: break
-            job=os.environ.get("MM04_JOB_NAME")
-            if job and (args.root/"F/yield"/job).is_file():
-                raise SystemExit(75)
+        with native_workers(args) as workers:
+            while it<128:
+                workers.boundary(folder,it)
+                records,next_spent,n=native_rolls(args,net,folder,it,spent,workers)
+                if method=="L-PPO" and n>=ROLLOUT:
+                    with heavy(args.root):
+                        ppo_update(net,opt,records,draw)
+                    ppo+=32
+                spent=next_spent;it+=1
+                save_checkpoint(full,net,opt,draw,total,seed,method,block,identity,
+                                iteration=it,spent=spent,ppo_updates=ppo)
+                write_json(folder/"progress.json",dict(method=method,seed=seed,block=block,bc_updates=total,
+                           ppo_updates=ppo,control_intervals=spent,iteration=it))
+                if n<ROLLOUT: break
+                job=os.environ.get("MM04_JOB_NAME")
+                if job and (args.root/"F/yield"/job).is_file():
+                    raise SystemExit(75)
         for i in range(40):
             native_job(args,net,folder/"evaluation"/f"{i:02d}",i,"dev",seed,False)
     physics=physics_account(folder)
@@ -282,6 +382,6 @@ if __name__=="__main__":
     parser.add_argument("--method",choices=("warm","L-BC","L-PPO"),required=True)
     parser.add_argument("--block",type=int,default=0)
     parser.add_argument("--native",type=Path,default=ROOT/".venv/bin/python")
-    parser.add_argument("--workers",type=int,choices=(1,2,3,4),default=1)
+    parser.add_argument("--workers",type=int,choices=range(1,17),default=1)
     fit(parser.parse_args())
 

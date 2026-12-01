@@ -80,11 +80,11 @@ class WheelNormals:
         return self.base.measure(data,details,wheel_slip=wheel_slip)
 
 
-def wrap(original):
+def wrap(original, root=None):
     import mujoco as mj
     socket=os.environ.get("MM03_INFERENCE_SOCKET")
-    if not socket or mj.__version__!="3.3.0":return original
-    folder=Path(socket).parent.parent/"resources/native_contacts"
+    if (root is None and not socket) or mj.__version__!="3.3.0":return original
+    folder=(Path(root) if root is not None else Path(socket).parent.parent)/"resources/native_contacts"
     try:
         info=json.loads((folder/"index.json").read_text())
         name=info["library"]

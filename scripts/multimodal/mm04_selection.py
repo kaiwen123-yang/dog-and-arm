@@ -94,12 +94,14 @@ def confirm(root,method,block,seed):
     reps=[]
     for rep in range(3):
         results=[]
-        for scene,(side,goal) in itertools.product(SCENES,TASKS):
-            policy=Policy(root,row["candidate"])
-            try:
+        # One fresh checkpoint load for each repeat. Each condition resets all
+        # policy histories and simulator state; each one still has three independent reloads.
+        policy=Policy(root,row["candidate"])
+        try:
+            for scene,(side,goal) in itertools.product(SCENES,TASKS):
                 results.append(policy.evaluate(folder/f"confirm{seed}",f"reload{rep}",scene,side,goal))
-            finally:
-                policy.close()
+        finally:
+            policy.close()
         reps.append(results)
     score=summarize(reps)
     freeze_file(folder/f"confirm{seed}.json",dict(confirmed=True,episodes=24,score=score,rows=reps,
@@ -195,6 +197,7 @@ def seal_dependencies(root):
     e=root/"E/admission.json"
     methods=METHODS if e.exists() and load(e)["admitted"] else METHODS[:2]
     sources=[e,root/"A/legacy-lock.json",root/"A/repeatability.json"]
+    sources += [root/f"D/r59/r59/seed{s}/block0/actual.json" for s in SEEDS]
     sources += [root/f"B/review/{m}/closed.json" for m in ("L-BC","L-PPO")]
     sources += [root/f"C/{v}/seed{s}/development.json" for v,s in itertools.product(("belief","window","oracle"),SEEDS)]
     sources += [directory(root,m)/"closed.json" for m in methods]

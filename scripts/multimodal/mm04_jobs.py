@@ -87,8 +87,8 @@ def jobs(root):
             for block in range(1,5):
                 folder=root/f"B/{method}/seed{seed}/block{block}"
                 extra=[root/"inputs/b-common-ready.json"] if block<=2 else [root/f"F/extensions/B/{method}/seed{seed}/block{block}.json"]
-                yield make(f"B-block-{method}-{seed}-{block}","mm04_b",["--seed",seed,"--method",method,"--block",block,"--workers",4],
-                           folder/"result.json",[prior,*extra],4,1,control_intervals=1048576,BC=1024,
+                yield make(f"B-block-{method}-{seed}-{block}","mm04_b",["--seed",seed,"--method",method,"--block",block,"--workers",2],
+                           folder/"result.json",[prior,*extra],2,1,control_intervals=1048576,BC=1024,
                            PPO=4096 if method=="L-PPO" else 0,evaluation_episodes=40)
                 prior=folder/"result.json"
         for variant in ("M-BC","M-RL","M-RL-WM"):
@@ -103,11 +103,13 @@ def jobs(root):
                     from scripts.multimodal.mm04_de_common import common_parent
                     current.append(common_parent(root,seed,block)/"actual.json")
                 if variant=="M-RL-WM":
-                    current.extend([root/f"E/active/block{block}.json",root/f"E/model/shared/seed{seed}/block{block}/actual.json"])
+                    current.append(root/f"E/active/block{block}.json")
+                    if (folder/"wait_for_block_model.json").exists():
+                        current.append(root/f"E/model/shared/seed{seed}/block{block}/actual.json")
                 yield make(f"D-main-{variant}-{seed}-{block}","mm04_de",
                            ["--stage","main","--legacy",LEGACY,"--seed",seed,"--block",block,"--variant",variant,
                             "--belief",belief[seed],"--low",low[seed]],folder/"actual.json",
-                           [*parents,*prev,*gates,*extension,*current,REPO/"scripts/multimodal/mm04_de_common.py"],2 if variant=="M-RL-WM" else 1,1,
+                           [*parents,*prev,*gates,*extension,*current,REPO/"scripts/multimodal/mm04_de_common.py"],3 if variant=="M-RL-WM" else 1,1,
                            control_intervals=524288,BC=2048,actor=8192 if variant!="M-BC" else 0,
                            critic=16384 if variant!="M-BC" else 0,evaluation_episodes=8+20*(block%2==0))
                 prev=[folder/"actual.json"]
@@ -115,7 +117,7 @@ def jobs(root):
             yield make(f"E-probe-{variant}-{seed}","mm04_de",
                        ["--stage","probe","--legacy",LEGACY,"--seed",seed,"--variant",variant,
                         "--belief",belief[seed],"--low",low[seed]],f"E/probe/{variant}/seed{seed}/block0/actual.json",
-                       [root/f"E/model/shared/seed{seed}/block0/actual.json",REPO/"scripts/multimodal/mm04_e.py"],1,1,
+                       [root/f"E/model/shared/seed{seed}/block0/actual.json",REPO/"scripts/multimodal/mm04_e.py"],2 if variant=="CF32-current" else 1,1,
                        BC=512,evaluation_episodes=8,extra_physics_substeps=1310720 if variant=="CF32-current" else 0)
     from scripts.multimodal.mm04_bc_jobs import bc_jobs
     from scripts.multimodal.mm04_e_jobs import e_jobs
@@ -126,6 +128,6 @@ def jobs(root):
         yield from selection_jobs(root,make)
     if any((root/"success").glob("*.json")) or any((root/"A/B/success").glob("*.json")):
         yield make("F-first-success","mm04_final",["first-success"],"F/first-success.json",[],1,1,confirmation_episodes=5)
-    yield make("F-formal","mm04_final",["formal","--workers",2],"F/formal.json",
-               [root/"F/final-selection.json",root/"A/legacy-lock.json"],2,1,formal_episodes_max=648)
+    yield make("F-formal","mm04_final",["formal","--workers",16],"F/formal.json",
+               [root/"F/final-selection.json",root/"A/legacy-lock.json"],16,1,formal_episodes_max=648)
 

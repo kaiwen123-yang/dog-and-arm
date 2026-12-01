@@ -1,5 +1,9 @@
 """One MM04 native lane. The learner sends clipped 23-channel actions; the original judge owns all exits."""
 import sys
+import os
+import atexit
+from collections import OrderedDict
+from functools import lru_cache
 from copy import deepcopy
 from pathlib import Path
 import pickle
@@ -17,20 +21,60 @@ from scripts.multimodal.mm03_c_native import receive, send
 from scripts.multimodal.mm02_physics import JUDGE_DYNAMIC
 
 
+@lru_cache(maxsize=8)
+def compiled_model(path, panel_rgb):
+    # RobotSensors applies the scene colour to the model. Keep separate objects
+    # for different colours, even when collision geometry shares a binary.
+    return mj.MjModel.from_binary_path(str(path))
+
+
+# A native lane runs one episode at a time. The RGB-D software is unchanged;
+# retain the GL resources for the four distinct training geometries.
+_WRISTS=OrderedDict()
+
+def episode_sensors(model,cfg,color,cacheable):
+    from learning.multimodal.sensors import RobotSensors
+    if not cacheable:return RobotSensors(model,cfg["handle_site"],color),False
+    key=(model._address,cfg["handle_site"],color)
+    if key in _WRISTS:
+        _WRISTS.move_to_end(key)
+        return _WRISTS[key],True
+    if len(_WRISTS)>=4:
+        _,victim=_WRISTS.popitem(last=False)
+        victim.close()
+    sensor=RobotSensors(model,cfg["handle_site"],color)
+    _WRISTS[key]=sensor
+    return sensor,False
+
+@atexit.register
+def close_resident_wrists():
+    while _WRISTS:
+        _WRISTS.popitem()[1].close()
+
 def simulate(job, src, dst):
     assert mj.__version__ == "3.3.0"
     scene = scene_for(job)
     cfg = teacher_config(job["side"],job["goal"],scene)
     from scripts.multimodal.mm03_plant import verified_file
     compiled = verified_file(Path(job["legacy"]),scene,job["side"],job["goal"],cfg)
-    model = mj.MjModel.from_binary_path(str(compiled)) if compiled else build(cfg)
+    cache=os.environ.get("MM04_MODEL_CACHE")
+    if not compiled and cache:
+        compiled=verified_file(Path(cache),scene,job["side"],job["goal"],cfg)
+    color=tuple(scene["panel_rgb"]) if scene.get("panel_rgb") is not None else None
+    model=compiled_model(compiled,color) if compiled else build(cfg)
     assert abs(model.opt.timestep-.002) < 1e-12
     d, _, _ = continuous_initial(model,cfg,None)
     judge = DoorTaskJudge(model,cfg,job["side"],job["goal"])
+    contact_root=os.environ.get("MM04_CONTACT_ROOT")
+    if contact_root and not job["evaluation"]:
+        from scripts.multimodal.mm03_wheel_contacts import wrap
+        judge.meter=wrap(judge.meter,Path(contact_root))
     teacher = CommandTeacher(model,d,cfg) if not job["evaluation"] else None
     path = Path(job["path"])
     path.mkdir(exist_ok=True,parents=True)
-    writer = BWriter(model,cfg,scene,job["side"],job["goal"],path.name,"MM04")
+    cacheable=bool(compiled) and not job["evaluation"]
+    sensors,warm_wrist=episode_sensors(model,cfg,color,cacheable)
+    writer = BWriter(model,cfg,scene,job["side"],job["goal"],path.name,"MM04",sensors=sensors)
     writer.meta.update(source="prefix" if job["switch_at"] else "pure",source_policy=job["method"])
     m = writer.mapping
     prev = np.zeros(23,np.float32)
@@ -84,7 +128,8 @@ def simulate(job, src, dst):
                 q,v = d.qpos.copy(), d.qvel.copy()
                 d.ctrl[m.actuator_ids] = physical*m.finger_factor + d.qfrc_bias[m.dof]*m.bias_gain
                 mj.mj_step(model,d)
-                c = judge.observe(d,q,v)
+                need_slip=not contact_root or job["evaluation"] or (teacher is not None and teacher.needs_wheel_slip)
+                c = judge.observe(d,q,v,return_wheel_slip=need_slip)
                 if teacher: teacher.after(d,c)
                 peak_wheel = np.maximum(peak_wheel,c.normal)
                 writer.substep(d.ctrl[m.actuator_ids],c.finger_normal)
@@ -93,7 +138,7 @@ def simulate(job, src, dst):
             prev = actual
             n += 1
             students += int(not prefix)
-        result = dict(**judge.result(),control_intervals=n,student_intervals=students,teacher_intervals=n-students,
+        result = dict(**judge.result(),wrist_context_reused=warm_wrist,wrist_contexts=len(_WRISTS),image_wall_s=writer.image_wall_s,control_intervals=n,student_intervals=students,teacher_intervals=n-students,
                       budget_truncate=truncated,origin="teacher_prefix" if job["switch_at"] else "frame0",
                       scene=job["scene"],side=job["side"],goal=job["goal"],evaluation=job["evaluation"],teacher_steps=n-students,ordered_event_count=len(judge.events),mode="prefix" if job["switch_at"] else "pure",source_policy=job["method"])
         if job.get("save_anchors") or (not job["switch_at"] and judge.passed):
@@ -108,7 +153,8 @@ def simulate(job, src, dst):
         emit(path/"interrupted.json",dict(control_intervals=n,physics_substeps=judge.steps,
             completed_student_intervals=students,error=repr(exc)))
         raise
-    finally: writer.sensors.close()
+    finally:
+        if not cacheable:writer.sensors.close()
 
 
 def main():

@@ -16,7 +16,7 @@ REPORT=REPO/"reports/MULTIMODAL_MM04_RESULTS.md"
 def files(root,glob):
     return sorted(root.glob(glob))
 
-def snapshot(root):
+def snapshot(root, *, detail=True):
     stats=read(root/"F/status.json")
     cases=[]
     physical={}
@@ -32,7 +32,7 @@ def snapshot(root):
         "E_evaluation":["E/probe/*/seed*/block*/development/*/result.json"],
         "F_formal":["F/formal-run/B/formal/*/result.json"]}.items():
         total=0
-        for pattern in patterns:
+        for pattern in patterns if detail else ():
             for f in files(root,pattern):
                 x=read(f)
                 steps=x.get("physics_steps",0)
@@ -60,6 +60,8 @@ def snapshot(root):
     videos=[read(p) for p in files(root,"A/videos/*.json")]
     edu=[c for c in cases if c["section"]=="B_reference"]
     stage={s:sum(1 for c in cases if c["section"]==s) for s in physical}
+    if not detail:
+        stage["C_development"]=sum(1 for _ in root.glob("C/*/seed*/development/*/result.json"))
     return dict(as_of=now(),status=stats,paid_control_and_updates=dict(B_warm=warm,C_sequence=seq,B_closed_loop=b,D=de,E=e),
                 physical_steps_from_case_receipts=physical,cases_per_partition=stage,local_reference=dict(cases=len(edu),
                 passed=sum(c["passed"] is True for c in edu)),videos=videos,legacy_packages=len(read(root/"A/legacy-lock.json")),
@@ -80,15 +82,29 @@ def git(*args):
     return subprocess.check_output(["bash","scripts/multimodal/mm04_git.sh",*args],cwd=REPO,text=True).strip()
 
 def publish(root,force=False):
-    x,cases=snapshot(root)
-    mark=milestone(x)
+    preview,_=snapshot(root,detail=False)
+    mark=milestone(preview)
     previous=read(root/"F/published.json")
     if previous.get("milestone")==mark and not force:
         return
+    x,cases=snapshot(root)
+    mark=milestone(x)
+    # Update the target forecast when branch gates change. Keep forecasts out
+    # of the execution gates, including when the estimated finish moves later.
+    gates=[str(p.relative_to(root)) for pattern in ("B/L-*/seed*/block*/result.json",
+           "D/review/*/block*/review.json","E/admission.json","F/final-selection.json","F/formal.json")
+           for p in sorted(root.glob(pattern))]
+    version=root/"F/performance/forecast-gates.json"
+    if read(version).get("gates")!=gates and not (root/"F/formal.json").exists():
+        result=subprocess.run([os.sys.executable,"-m","scripts.multimodal.mm04_eta","--root",str(root)],
+                              cwd=REPO,stdout=subprocess.DEVNULL)
+        if result.returncode==0:write(version,dict(gates=gates))
     PUB.mkdir(exist_ok=True,parents=True)
     write(PUB/"status.json",x)
-    for relative in ("A/legacy-lock.json","A/widths.json","A/repeatability.json","B/reference-motion.json",
-                     "E/admission.json","F/final-selection.json","F/first-success.json"):
+    for relative in ("A/legacy-lock.json","A/widths.json","A/repeatability.json","B/reference-motion.json","B/collector-performance.json",
+                     "E/admission.json","F/final-selection.json","F/first-success.json",
+                     "F/performance/eta-live.json","F/performance/production-comparison.json",
+                     "F/performance/rollout-graph.json","F/performance/contact-reader.json","F/performance/d-model-cache.json"):
         artifact=root/relative
         if artifact.exists():
             write(PUB/relative,read(artifact))
@@ -110,6 +126,8 @@ def publish(root,force=False):
     motion=read(root/"B/reference-motion.json")
     compare=read(root/"A/repeatability.json")
     details=""
+    if (root/"F/performance/eta-live.json").exists():
+        details+="\n目标时间为北京时间 12 月 2 日 22:00。实际收束取决于登记的条件续段、独立确认、正式评测和发布。[按当前工作量估算](../results/multimodal/mm04_20261201/F/performance/eta-live.json) · [生产吞吐实测](../results/multimodal/mm04_20261201/F/performance/production-comparison.json)\n"
     if motion:
         details+="\n局部工程参考实测（检查实际位移与转角）："+"、".join(f"{k} {v['passed']}/{v['total']}" for k,v in motion.items())+"。\n"
     if compare:
@@ -125,6 +143,8 @@ def publish(root,force=False):
           '状态文件另列优化器、模型、恢复分叉与在途任务，预留量不计入实付。\n')
     REPORT.write_text(text,encoding="utf8")
     meta=read(PUB/"manifest.json")
+    meta.update(target_beijing="2026-12-02T22:00:00+08:00",forecast="F/performance/eta-live.json",
+                target_controls_stopping=False,formal_native_slots=16,observed_throughput="F/performance/production-comparison.json")
     meta.update(last_readback=x["as_of"],status="formal_complete" if x["formal"] else "running",
         paid_and_status="status.json",cases="cases.csv",checkpoint_locations={k:v.get("checkpoint",str(root/k/"latest.pt")) for k,v in a["D"].items()},
         videos=[v["video"] for v in x["videos"]],blind_opened=(root/"F/formal-run/B/candidate_freeze.json").exists())
@@ -166,6 +186,11 @@ if __name__=="__main__":
         except Exception as exc:
             print(now(),str(exc),flush=True)
             if not a.watch:raise
-        if not a.watch or (a.root/"F/closed.json").is_file():break
+        if not a.watch:break
+        if (a.root/"F/closed.json").is_file() and not (a.root/"F/publication-pending.json").exists():
+            delivered=read(a.root/"F/published.json")
+            if delivered.get("commit") and read(PUB/"manifest.json").get("status")=="formal_complete":
+                write(a.root/"F/delivery.json",dict(commit=delivered["commit"],verified=delivered["verified"]))
+                break
         time.sleep(60)
 

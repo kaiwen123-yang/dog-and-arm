@@ -1,6 +1,11 @@
 """MM04-local-v2. Native 3.3.0 reference collector and policy rollout worker."""
 import argparse
 from collections import deque
+from functools import lru_cache
+import hashlib
+import math
+import sys
+import time
 import json
 import os
 from pathlib import Path
@@ -44,11 +49,44 @@ def request(job, seconds, start_yaw, yaw, cfg):
     return np.zeros(2)
 
 
-def run(job, policy=None, rng=None):
+@lru_cache(maxsize=16)
+def plant_spec(side,goal,scene,root):
+    context=scenes()[scene]
+    cfg=teacher_config(side,goal,context)
+    if root is not None:
+        from scripts.multimodal.mm03_plant import verified_file
+        return cfg,verified_file(Path(root)/"B/collector-cache",context,side,goal,cfg)
+    return cfg,None
+
+
+@lru_cache(maxsize=2)
+def load_model(compiled,source):
+    # Geometry is read-only in this collector; every episode creates fresh MjData,
+    # controllers, sensors, judge, counters, histories and an independent RNG.
+    if compiled is not None:
+        return mj.MjModel.from_binary_path(str(compiled))
+    cfg,_=plant_spec(*source)
+    return build(cfg)
+
+
+def plant(side,goal,scene,root=None):
+    key=(side,goal,scene,root)
+    cfg,compiled=plant_spec(*key)
+    return cfg,load_model(compiled,None if compiled is not None else key)
+
+
+@lru_cache(maxsize=1)
+def wheel_reader(root):
+    from scripts.multimodal.mm03_wheel_contacts import prepare,load_kernel
+    source=Path(__file__).parent/"native/mm03_wheel_normals.c"
+    library=prepare(Path(root)/"B/collector-cache",source)
+    return load_kernel(library,library.stat().st_mtime_ns,mj.mj_version())
+
+
+def run(job, policy=None, rng=None, *, collector_root=None):
     if mj.__version__ != "3.3.0":
         raise RuntimeError(f"native MuJoCo 3.3.0 required, found {mj.__version__}")
-    cfg = teacher_config(job["side"], job["goal"], scenes()[job["scene"]])
-    model = build(cfg)
+    cfg,model = plant(job["side"],job["goal"],job["scene"],collector_root)
     if not np.isclose(model.opt.timestep, .002):
         raise ValueError(model.opt.timestep)
     d, _, _ = continuous_initial(model, cfg, None)
@@ -56,6 +94,10 @@ def run(job, policy=None, rng=None):
     sensors = RobotSensors(model, cfg["handle_site"])
     m = sensors.mapping
     judge = DoorTaskJudge(model, cfg, job["side"], job["goal"])
+    if collector_root is not None:
+        from scripts.multimodal.mm03_wheel_contacts import WheelNormals
+        judge.meter=WheelNormals(judge.meter,wheel_reader(collector_root))
+    tilt_rotation=np.empty((3,3))
     group = job["group"]
     teacher = P6CorrectionTeacher(model, d, cfg) if group in ("contact_hold","arm_excursion") else None
     legs = [np.flatnonzero(drive.legs == i).item() for i in m.actuator_ids[:12]]
@@ -135,12 +177,17 @@ def run(job, policy=None, rng=None):
         for sub in range(10):
             if teacher is not None and sub:
                 teacher.before(d)
-            q, vel = d.qpos.copy(), d.qvel.copy()
+            if not active_start:
+                q, vel = d.qpos.copy(), d.qvel.copy()
             d.ctrl[m.actuator_ids] = servo + d.qfrc_bias[m.dof]*m.bias_gain
             mj.mj_step(model,d)
             count += 1
             substeps += 1
-            c = judge.meter.measure(d, wheel_slip=teacher is not None)
+            # Each consumer's native state machine queries slip only while gripping.
+            # Both retain the full meter whenever slip enters a failure predicate.
+            need_slip=teacher is not None and (collector_root is None or teacher.needs_wheel_slip or
+                (not active_start and judge.phase in ("grasp","open","hold","release")))
+            c=judge.meter.measure(d,wheel_slip=need_slip)
             if not active_start:
                 judge.observe(d,q,vel,contact=c)
                 failure = (judge.failure or {}).get("reason")
@@ -148,10 +195,12 @@ def run(job, policy=None, rng=None):
                 teacher.after(d,c)
             unloaded = 0 if c.supported.all() else unloaded+1
             force_age = np.where(abs(d.actuator_force)>=judge.effort, force_age+1,0)
-            current = drive.state(d)
+            mj.mju_quat2Mat(tilt_rotation.reshape(-1),d.qpos[drive.root_q+3:drive.root_q+7])
+            roll=math.atan2(tilt_rotation[2,1],tilt_rotation[2,2])
+            pitch=math.asin(np.clip(-tilt_rotation[2,0],-1.,1.))
             if c.unexpected or unloaded*.002 >= cfg["unloaded_limit_s"]:
                 failure = "unexpected_contact" if c.unexpected else "wheel_support"
-            elif max(abs(current[k]) for k in ("pitch","roll")) >= np.deg2rad(cfg["tilt_limit_deg"]):
+            elif max(abs(pitch),abs(roll)) >= np.deg2rad(cfg["tilt_limit_deg"]):
                 failure = "tilt"
             elif max(force_age)*.002 >= cfg["sat_limit_s"]:
                 failure = "saturation"
@@ -218,7 +267,71 @@ def legacy_inference(path):
     return step
 
 
+@lru_cache(maxsize=2)
+def cached_policy(path,mtime,sample):
+    return inference(path,sample)
+
+
+def serve():
+    stream=sys.stdout
+    sys.stdout=sys.stderr
+    for line in sys.stdin:
+        job=json.loads(line)
+        folder=Path(job["out"])
+        folder.mkdir(parents=True,exist_ok=True)
+        result_file=folder/"result.json"
+        if not result_file.exists():
+            started=time.monotonic()
+            policy_path=Path(job["policy"])
+            policy=cached_policy(str(policy_path),policy_path.stat().st_mtime_ns,job["sample"])
+            before=load_model.cache_info()
+            data,result,_=run(case(job["index"],"train"),policy,np.random.default_rng(job["seed"]),
+                              collector_root=job["root"])
+            n=int(np.count_nonzero(data["substeps"]==10)) if data else 0
+            # Preserve comparable trace fingerprints using only the arrays already
+            # produced by this paid training rollout.
+            compare={k:hashlib.sha256(np.ascontiguousarray(v).view(np.uint8)).hexdigest()
+                     for k,v in data.items()}
+            result.update(policy=str(policy_path),valid_student_transitions=n,decision_digests=compare,
+                          collector="persistent-v1",worker_pid=os.getpid(),wall_s=time.monotonic()-started,
+                          cache_hit=load_model.cache_info().hits>before.hits,draw_seed=job["seed"])
+            if job["sample"] and n:
+                with (folder/"transitions.part").open("wb") as dest:
+                    np.savez(dest,**{k:data[k][:n] for k in ("features","command","latent","reward")})
+                os.replace(folder/"transitions.part",folder/"transitions.npz")
+            emit(result_file,result)
+        print(json.dumps({"ok":True,"episode":job["seed"]}),file=stream,flush=True)
+
+
+def legacy_handoff(args):
+    # A legacy one-shot launcher has no cooperative yield inside a long
+    # iteration. Signal the trainer only at admission, before touching MuJoCo.
+    name=os.environ.get("MM04_JOB_NAME","")
+    if not args.policy or not args.output or args.split!="train" or not name:
+        return
+    switch=args.root/"B/collector-handoff"/name/"requested.json"
+    if not switch.is_file(): return
+    gate=json.loads(switch.read_text())
+    parent=os.getppid()
+    if (parent!=gate["trainer_pid"] or
+        Path(f"/proc/{parent}/stat").read_text().split()[21]!=gate["trainer_start"] or
+        args.output.parent!=Path(gate["folder"])/"episodes"):
+        return
+    if (args.output/"result.json").is_file(): return
+    if (args.output/"transitions.npz").exists() or (args.output/"transitions.part").exists():
+        raise RuntimeError("Ambiguous prior physics output at handoff")
+    args.output.mkdir(parents=True,exist_ok=True)
+    emit(args.output/"handoff-unstarted.json",dict(job=name,trainer=parent,native=os.getpid(),
+         index=args.index,draw_seed=args.draw_seed,policy=str(args.policy),physics_steps=0,
+         reason="persistent collector handoff before simulation",native_returncode=75))
+    print(f"MM04_B_HANDOFF_NOT_STARTED {args.output}",file=sys.stderr,flush=True)
+    raise SystemExit(75)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:]==["--serve"]:
+        serve()
+        raise SystemExit(0)
     parser = argparse.ArgumentParser()
     parser.add_argument("--root",required=True,type=Path)
     parser.add_argument("--index",required=True,type=int)
@@ -230,6 +343,7 @@ if __name__ == "__main__":
     parser.add_argument("--sample",action="store_true")
     parser.add_argument("--draw-seed",type=int,default=0)
     args=parser.parse_args()
+    legacy_handoff(args)
     job=case(args.index,args.split)
     out=args.output or args.root/"B"/"reference"/args.split/f"{args.index:02d}"
     if args.repair:

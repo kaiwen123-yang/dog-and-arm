@@ -160,12 +160,17 @@ def formal(root, workers):
             raise ValueError("Formal scenario count changed")
         freeze_file(root/"F/blind-open.json",dict(candidate_sha256=hash_file(root/"F/formal-run/B/candidate_freeze.json"),
             split_sha256=hash_file(old_registration), held=held, public=list(PUBLIC)))
-        payloads = [(root, p, [*PUBLIC, *held]) for p in frozen["packages"]]
+        # Independent four-case shards all use the original width-one policy. A long
+        # retreat in one condition cannot leave the other native lanes idle.
+        payloads = [(root, p, [scene]) for scene in [*PUBLIC,*held] for p in frozen["packages"]]
         if workers == 1:
             rows = list(itertools.chain.from_iterable(map(evaluate_package, payloads)))
         else:
             with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
-                rows = list(itertools.chain.from_iterable(pool.map(evaluate_package, payloads)))
+                rows = list(itertools.chain.from_iterable(pool.map(evaluate_package,payloads,chunksize=1)))
+        by_package={(p["method"],p["seed"]):i for i,p in enumerate(frozen["packages"])}
+        by_scene={scene:i for i,scene in enumerate([*PUBLIC,*held])}
+        rows.sort(key=lambda x:(by_package[x["method"],x["seed"]],by_scene[x["scene"]],TASKS.index((x["side"],x["goal"]))))
         if len(rows) != frozen["planned"]:
             raise ValueError("Formal case ledger incomplete")
         emit(root/"F/formal.json",dict(state="completed", cases=rows, omitted=frozen["omitted"],
@@ -250,7 +255,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage",choices=("formal","first-success"))
     p.add_argument("--root",type=Path,required=True)
-    p.add_argument("--workers",type=int,choices=range(1,7),default=1)
+    p.add_argument("--workers",type=int,choices=range(1,17),default=1)
     args=p.parse_args()
     if args.stage=="formal":
         formal(args.root,args.workers)

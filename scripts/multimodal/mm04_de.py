@@ -12,6 +12,7 @@ import numpy as np
 import torch
 from scripts.multimodal.mm03_b import emit, freeze_file, REPO, TASKS, TRAIN
 from scripts.multimodal.mm03_c_native import receive, send
+from scripts.multimodal.mm04_gpu_slots import heavy
 from scripts.multimodal.mm04_de_learning import Frozen, Learner, SCALE, payoff, samples, stack, transitions
 
 DEV=("tr_nominal","va_pose")
@@ -102,6 +103,7 @@ def offline(a,base,identity):
 class Lane:
     def __init__(self,a,base,learner,rng):
         self.a,self.base,self.learner,self.rng=a,base,learner,rng
+        self.training_graph=None
         self.p=subprocess.Popen([os.getenv("MM04_NATIVE_PYTHON",str(REPO/".venv/bin/python")),"-u","-m",
             "scripts.multimodal.mm04_de_native"],cwd=REPO,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
 
@@ -112,23 +114,40 @@ class Lane:
 
     @torch.no_grad()
     def episode(self,job,noise):
-        self.base.reset(instruction(job["side"],job["goal"]))
+        graph = None
+        if not job["evaluation"] and str(self.base.device).startswith("cuda"):
+            if self.training_graph is None:
+                from scripts.multimodal.mm04_rollout_gpu import RolloutGraph
+                self.training_graph = RolloutGraph(self.base,self.learner.actor)
+            graph = self.training_graph
+        text = instruction(job["side"],job["goal"])
+        (graph if graph is not None else self.base).reset(text)
+
+        def predict(obs):
+            terminal = obs["done"] or obs["truncated"]
+            eps = self.rng.normal(0,.04,9).astype(np.float32) if noise and not terminal else 0.
+            if graph is not None:
+                return graph.step(obs,eps)
+            state,center = self.base.feature(obs)
+            if terminal:
+                return state,center,None,None
+            combined = self.learner.actor.compose(self.base.tensor(state),self.base.tensor(center),
+                                                  self.base.tensor(np.float32(eps)))[0].cpu().numpy()
+            return state,center,combined,self.base.action(combined)
+
         send(self.p.stdin,job)
         obs=receive(self.p.stdout)
-        s,b=self.base.feature(obs)
+        s,b,high,raw=predict(obs)
         rows=[]
         while not (obs["done"] or obs["truncated"]):
-            eps=self.rng.normal(0,.04,9).astype(np.float32) if noise else 0.
-            high=self.learner.actor.compose(self.base.tensor(s),self.base.tensor(b),self.base.tensor(np.float32(eps)))[0].cpu().numpy()
-            raw=self.base.action(high)
             send(self.p.stdin,raw)
             nxt=receive(self.p.stdout)
-            s1,b1=self.base.feature(nxt)
+            s1,b1,next_high,next_raw=predict(nxt)
             if not obs["teacher"] and not job["evaluation"]:
                 rows.append(dict(s=s,b=b,s1=s1,b1=b1,act=high,label=np.asarray(obs["expert"])/SCALE,
                     valid=obs["expert_valid"],r=payoff(obs,nxt,raw,job["goal"]),source="student",terminal=nxt["done"],
                     complete=nxt["steps"]-obs["steps"]==10))
-            s,b,obs=s1,b1,nxt
+            s,b,high,raw,obs=s1,b1,next_high,next_raw,nxt
         return receive(self.p.stdout),transitions(rows)
 
 def checked_case(lane,job,noise=False):
@@ -178,6 +197,35 @@ def actual(folder,counts,learner,state,**extra):
     emit(folder/"actual.json",dict(state=state,**counts,updates=learner.counts.copy(),
         hardware_motion_commands=0,extra_recovery_substeps=0,**extra))
 
+def longest_native_episode(side,goal):
+    """Maximum control intervals from frame zero, allowing rounding at every original judge phase."""
+    import math
+    from scripts.multimodal.collect_feasibility import teacher_config
+    from learning.multimodal.judge import PHASES
+    timeouts=dict(teacher_config(side,goal)["phase_timeout_s"])
+    timeouts["reach_handle"]=timeouts["pregrasp"]+timeouts["approach_arm"]
+    servo_limit=sum(math.ceil(timeouts[phase]/.002)+1 for phase in PHASES)
+    return math.ceil(servo_limit/10)
+
+def await_block_model(a,folder,paid,limit,bc_total,max_episode):
+    remaining=limit-paid
+    max_after=paid+min(remaining,max_episode)
+    first=bc_total-256+1
+    if max_after*bc_total//limit<first:return
+    model_folder=dest(a,"model","shared",a.block)
+    receipt=model_folder/"actual.json"
+    if not receipt.is_file() or read(receipt).get("state")!="completed":
+        emit(folder/"wait_for_block_model.json",dict(block=a.block,seed=a.seed,required=str(receipt),
+            last_complete_checkpoint=str(folder/"latest.pt"),paid_controls=paid,
+            next_episode_max_intervals=min(remaining,max_episode),max_bc_after_next_episode=max_after*bc_total//limit,
+            first_model_bc_update=first,new_physics=0,new_updates=0))
+        raise SystemExit(75)
+    if not (folder/"bound-block-model.json").is_file():
+        model=model_folder/"model.pt"
+        bound=torch.load(model,map_location="cpu",weights_only=False)
+        if bound["identity"]!=spec(a):raise ValueError("Current block model has different frozen parents")
+        freeze_file(folder/"bound-block-model.json",dict(block=a.block,seed=a.seed,full=str(model),sha256=digest(model)))
+
 def train(a):
     r59=a.stage=="r59"
     identity=spec(a)
@@ -207,7 +255,9 @@ def train(a):
         reward="2 per ordered event; 0.2 within-phase potential difference; finger excess above 20N, saturation costs; failure -1, support/contact extra -1",
         bc="same deterministic frozen member row stream across main variants; r59 50% old-skill zero residual",
         control_dt=.02,servo_dt=.002,original_judge=True))
+    from scripts.multimodal.mm04_replay_window import FixedBC,ReplayWindow,Q_FIELDS
     bank=offline(a,base,identity)
+    window=ReplayWindow(bank,a.device) if rl else None
     counts=dict(control_intervals=0,physics_substeps=0,teacher_intervals=0,student_transitions=0,episodes=0)
     start={k:0 for k in learner.counts}
     warm_paid=0
@@ -248,7 +298,8 @@ def train(a):
                 fcntl.flock(lock,fcntl.LOCK_EX)
                 if warm.exists(): learner.load(torch.load(warm,map_location="cpu",weights_only=False))
                 else:
-                    for _ in range(2048): learner.critic_step(samples(bank,rng.integers(len(bank["act"]),size=256),a.device),warm=True)
+                    with heavy(a.root):
+                        for _ in range(2048): learner.critic_step(window.sample(rng.integers(window.base,size=256)),warm=True)
                     save(warm,learner.pack())
                     warm_paid=2048
         if not r59:
@@ -256,17 +307,18 @@ def train(a):
             torch.manual_seed(a.seed+100*a.block)
         start=learner.counts.copy()
         checkpoint()
-    history=deque(maxlen=64)
-    for i in range(max(0,counts["episodes"]-64),counts["episodes"]):
+    for i in range(max(0,counts["episodes"]-64),counts["episodes"]) if rl else ():
         f=folder/"episodes"/f"ep{i:06d}"/"replay.npz"
         if i==0 and (folder/"interrupted-first-reservation.json").is_file(): f=folder/"episodes/ep000000-attempt02/replay.npz"
-        with np.load(f) as t: history.append({k:t[k] for k in t})
+        with np.load(f) as t: window.append({k:t[k] for k in Q_FIELDS})
     bc_bank=bank
     if not r59:
         # Include a common, frozen set of actual student correction labels.
         from scripts.multimodal.mm04_de_common import current_bc
         bc_bank=current_bc(a,base,identity,bank)
     valid=np.flatnonzero(bc_bank["valid"])
+    fixed_bc=FixedBC(bc_bank,a.device)
+    episode_bounds={}
     lane=Lane(a,base,learner,rng)
     try:
         while counts["control_intervals"]<limit:
@@ -275,6 +327,9 @@ def train(a):
             scene=TRAIN[(i//4)%len(TRAIN)]
             side,goal=TASKS[(i+i//4)%4]
             prefix=(10 if (i//4)%2==0 else 2) if i%4==0 else 0
+            if a.variant=="M-RL-WM":
+                if (side,goal) not in episode_bounds:episode_bounds[(side,goal)]=longest_native_episode(side,goal)
+                await_block_model(a,folder,counts["control_intervals"],limit,bc_limit,episode_bounds[(side,goal)])
             rollout=job(a,where,(scene,side,goal),limit-counts["control_intervals"],prefix,keep=i<12 or i%64==0)
             previous_cost=folder/"interrupted-first-reservation.json"
             if i==0 and previous_cost.is_file():
@@ -312,44 +367,48 @@ def train(a):
                 success_ck=where/"executing.pt"
                 if not success_ck.exists(): shutil.copyfile(ck,success_ck)
                 qualify(a,where,res,success_ck)
-            if len(online["state"]): history.append(online)
+            if rl and len(online["state"]): window.append(online)
             counts["episodes"]+=1
             counts["control_intervals"]+=res["control_intervals"]
             counts["teacher_intervals"]+=res["teacher_intervals"]
             counts["physics_substeps"]+=res["physics_steps"]
             counts["student_transitions"]+=len(online["state"])
-            if history and rl:
-                buf=stack(history)
-                goal_q=max(0,(counts["student_transitions"]//256)*8-counts.get("rolled_back_critic",0))
-                while learner.counts["critic"]-start["critic"]<goal_q:
-                    off=samples(bank,rng.integers(len(bank["act"]),size=128),a.device)
-                    on=samples(buf,rng.integers(len(buf["act"]),size=128),a.device)
-                    batch={k:torch.cat((off[k],on[k])) for k in off}
-                    learner.critic_step(batch)
-                    if (learner.counts["critic"]-start["critic"])%2==0: learner.actor_step(batch)
-            needed=(counts["control_intervals"]*bc_limit)//limit
-            while learner.counts["bc"]-start["bc"]<needed:
-                ix=learner.counts["bc"]-start["bc"]
-                row_rng=np.random.default_rng([a.seed,a.block,ix,710])
-                ids=row_rng.choice(valid,256)
-                batch=samples(bc_bank,ids,a.device)
-                label=batch["label"].clone()
-                label[:,:1].clamp_(-1,1);label[:,1:2].clamp_(-learner.actor.yaw_limit,learner.actor.yaw_limit);label[:,2:].clamp_(-1,1)
-                if r59: label[:128]=batch["base"][:128].clamp(-1,1)
-                model_term=None
-                if a.variant=="M-RL-WM" and ix>=bc_limit-256:
-                    from scripts.multimodal.mm04_e import main_term
-                    model_term=main_term(a,base,learner,ix-(bc_limit-256))
-                metrics=learner.bc_step(batch["state"],batch["base"],label,model_term)
-                if metrics:
-                    with (folder/"applied.jsonl").open("a") as f:f.write(json.dumps(dict(bc_step=ix+1,**metrics))+"\n")
-                if model_term is not None:
-                    from scripts.multimodal.mm04_e import _ACTIVE
-                    current=_ACTIVE[id(a)]
-                    counts["cf_main_substeps"]=counts.get("cf_main_substeps",0)+current.substeps
-                    counts["model_queries"]=counts.get("model_queries",0)+current.queries
-                    current.substeps=current.queries=0
+            with heavy(a.root):
+                if rl and window.size:
+                    goal_q=max(0,(counts["student_transitions"]//256)*8-counts.get("rolled_back_critic",0))
+                    while learner.counts["critic"]-start["critic"]<goal_q:
+                        offline_ids=rng.integers(window.base,size=128)
+                        online_ids=rng.integers(window.size,size=128)
+                        batch=window.sample(offline_ids,online_ids)
+                        learner.critic_step(batch)
+                        if (learner.counts["critic"]-start["critic"])%2==0: learner.actor_step(batch)
+                needed=(counts["control_intervals"]*bc_limit)//limit
+                while learner.counts["bc"]-start["bc"]<needed:
+                    ix=learner.counts["bc"]-start["bc"]
+                    row_rng=np.random.default_rng([a.seed,a.block,ix,710])
+                    ids=row_rng.choice(valid,256)
+                    batch=fixed_bc.sample(ids)
+                    label=batch["label"].clone()
+                    label[:,:1].clamp_(-1,1);label[:,1:2].clamp_(-learner.actor.yaw_limit,learner.actor.yaw_limit);label[:,2:].clamp_(-1,1)
+                    if r59: label[:128]=batch["base"][:128].clamp(-1,1)
+                    model_term=None
+                    if a.variant=="M-RL-WM" and ix>=bc_limit-256:
+                        from scripts.multimodal.mm04_e import main_term
+                        model_term=main_term(a,base,learner,ix-(bc_limit-256))
+                    metrics=learner.bc_step(batch["state"],batch["base"],label,model_term)
+                    if metrics:
+                        with (folder/"applied.jsonl").open("a") as f:f.write(json.dumps(dict(bc_step=ix+1,**metrics))+"\n")
+                    if model_term is not None:
+                        from scripts.multimodal.mm04_e import _ACTIVE
+                        current=_ACTIVE[id(a)]
+                        counts["cf_main_substeps"]=counts.get("cf_main_substeps",0)+current.substeps
+                        counts["model_queries"]=counts.get("model_queries",0)+current.queries
+                        current.substeps=current.queries=0
             checkpoint()
+            if rl:
+                emit(folder/"replay-window.json",dict(storage=str(window.target),chronological_rows=window.size,
+                    recent_episodes=len(window.lengths),offline_rows=window.base,capacity_rows=window.capacity,
+                    allocated_bytes=sum(x.nbytes for x in window.columns.values())))
             actual(folder,counts,learner,"running",paid_updates={k:(warm_paid if k=="critic_warm" else v-start[k]+counts.get("rolled_back_"+k,0)) for k,v in learner.counts.items()},episode_result=str(where/"result.json"))
             name=os.environ.get("MM04_JOB_NAME",f"D-r59-{a.seed}" if r59 else f"D-{a.variant}-{a.seed}-b{a.block}")
             if (a.root/"F/yield"/name).is_file(): raise SystemExit(75)

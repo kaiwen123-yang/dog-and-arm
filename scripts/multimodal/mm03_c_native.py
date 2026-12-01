@@ -195,10 +195,11 @@ def environment(scene_name, side, goal):
     from scripts.multimodal.mm03_plant import verified_file
     from learning.multimodal.sensors import RobotSensors
     socket=os.environ.get("MM03_INFERENCE_SOCKET")
-    if socket:
+    cache=os.environ.get("MM04_MODEL_CACHE")
+    if cache or socket:
         scene=scenes()[scene_name]
         cfg=teacher_config(side,goal,scene)
-        path=verified_file(Path(socket).parent.parent,scene,side,goal,cfg)
+        path=verified_file(Path(cache) if cache else Path(socket).parent.parent,scene,side,goal,cfg)
         if path:
             color=tuple(scene["panel_rgb"]) if scene.get("panel_rgb") is not None else None
             sensors=binary_sensors(path,cfg["handle_site"],color)
@@ -211,7 +212,7 @@ class StudentBranch:
     @staticmethod
     def cf_meter(original):
         from scripts.multimodal.mm03_wheel_contacts import wrap
-        return wrap(original)
+        return wrap(original,os.environ.get("MM04_CONTACT_ROOT"))
 
     def __init__(self, path):
         from scripts.multimodal.correction_teacher import restore_physics
