@@ -1,9 +1,13 @@
 # MM04 · D54 运行报告
 
-2026-12-01T23:54:06+08:00 北京时间。B 同父暖启 24,000 次，C 序列监督 72,000 次；D 训练账已结算 1,464,095 个控制区间。已保留 4 条历史原轨迹视频。
+2026-12-01T23:57:56+08:00 北京时间。B 同父暖启 24,000 次，C 序列监督 72,000 次；D 训练账已结算 1,618,242 个控制区间。已保留 4 条历史原轨迹视频。
 
 从已有 C/D 开发逐案记录读到 0/48 个完整成功，单案最多 0/12 个有序事件。
 目标时间为北京时间 12 月 2 日 22:00。实际收束取决于登记的条件续段、独立确认、正式评测和发布。[按当前工作量估算](../results/multimodal/mm04_20261201/F/performance/eta-live.json) · [生产吞吐实测](../results/multimodal/mm04_20261201/F/performance/production-comparison.json)
+
+[第二轮生产吞吐及资源实测](../results/multimodal/mm04_20261201/F/performance/round2-production-comparison.json) · [B 同权重轨迹对照](../results/multimodal/mm04_20261201/B/collector-performance-v2.json) · [优化更新数值复核](../results/multimodal/mm04_20261201/F/performance/optimizer-parity/production.json)
+
+E 的有限配对已结束，H8 和 CF32 未达到已登记的接入条件。D 主矩阵继续 M-BC 与 M-RL，M-RL-WM 记为未执行。
 
 局部工程参考实测（检查实际位移与转角）：v2.0-train 0/40、v2.0-dev 0/40、v2.1-train 12/16。
 
