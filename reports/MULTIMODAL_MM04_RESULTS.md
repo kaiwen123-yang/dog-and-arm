@@ -1,8 +1,8 @@
 # MM04 · D54 运行报告
 
-2026-12-02T00:42:00+08:00 北京时间。B 同父暖启 24,000 次，C 序列监督 72,000 次；D 训练账已结算 3,272,759 个控制区间。已保留 4 条历史原轨迹视频。
+2026-12-02T00:43:11+08:00 北京时间。B 同父暖启 24,000 次，C 序列监督 72,000 次；D 训练账已结算 3,311,640 个控制区间。已保留 4 条历史原轨迹视频。
 
-从已有 C/D 开发逐案记录读到 0/74 个完整成功，单案最多 0/12 个有序事件。
+从已有 C/D 开发逐案记录读到 0/80 个完整成功，单案最多 0/12 个有序事件。
 目标时间为北京时间 12 月 2 日 22:00。实际收束取决于登记的条件续段、独立确认、正式评测和发布。[按当前工作量估算](../results/multimodal/mm04_20261201/F/performance/eta-live.json) · [生产吞吐实测](../results/multimodal/mm04_20261201/F/performance/production-comparison.json)
 
 [第二轮生产吞吐及资源实测](../results/multimodal/mm04_20261201/F/performance/round2-production-comparison.json) · [B 同权重轨迹对照](../results/multimodal/mm04_20261201/B/collector-performance-v2.json) · [优化更新数值复核](../results/multimodal/mm04_20261201/F/performance/optimizer-parity/production.json)
