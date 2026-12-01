@@ -42,24 +42,19 @@ def common_parent(root,seed,block):
 def current_bc(a,base,identity,bank):
     """One common frozen BC pool. All arms replay identical label indices including real student states."""
     import fcntl
-    from scripts.multimodal.mm04_de import dest,read
+    from scripts.multimodal.mm04_bc_members import verified_members
     folder=a.root/"D/shared"/identity["parent_sha256"][:16]/f"bc-rows-{a.seed}-{a.block}"
     folder.mkdir(parents=True,exist_ok=True)
     with (folder/"build.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         cache=folder/"rows.npz"
+        rows,source=verified_members(a.root,a.seed,a.block,identity)
+        freeze_file(folder/"members.json",[str(ep) for ep in rows])
+        freeze_file(folder/"source-seal.json",source)
         if not cache.exists():
-            parent=common_parent(a.root,a.seed,a.block)
-            if a.block>1 and (not (parent/"actual.json").is_file() or read(parent/"actual.json")["state"]!="completed"):
-                raise FileNotFoundError(f"Awaiting registered common BC block: {parent}")
-            rows=sorted((parent/"episodes").glob("ep*/episode/metadata.json"))
-            if not rows: raise FileNotFoundError("No current student correction episodes")
-            rows=rows[:12]
-            freeze_file(folder/"members.json",[str(p.parent) for p in rows])
             fields={k:[bank[k]] for k in ("state","base","label","valid")}
             from scripts.multimodal.mm04_de_learning import SCALE
-            for path in rows:
-                ep=path.parent
+            for ep in rows:
                 sources=np.load(ep/"execution_source.npy")
                 labels=np.column_stack((np.load(ep/"expert_request.npy"),np.load(ep/"expert_action_target.npy")[:,16:]))/SCALE
                 valid=np.load(ep/"expert_label_valid.npy") & (np.load(ep/"substeps.npy")==10) & (sources==0)

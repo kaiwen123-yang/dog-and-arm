@@ -82,6 +82,16 @@ def screen(root, method, block):
     freeze_file(directory(root,method,block)/"screen.json",result)
 
 
+def confirm_scene(payload):
+    root,folder,candidate,seed,repeat,scenes=payload
+    policy=Policy(root,candidate)
+    try:
+        return [policy.evaluate(folder/f"confirm{seed}",f"reload{repeat}",scene,side,goal)
+                for scene in scenes for side,goal in TASKS]
+    finally:
+        policy.close()
+
+
 def confirm(root,method,block,seed):
     folder=directory(root,method,block)
     row=load(folder/"screen.json")[str(seed)]
@@ -91,18 +101,21 @@ def confirm(root,method,block,seed):
         reason="screen did not improve the recorded best" if not row["request_reload"] else "shared confirmation allocation exhausted"
         freeze_file(folder/f"confirm{seed}.json",dict(confirmed=False,reason=reason,physics_steps=0,episodes=0))
         return
-    reps=[]
-    for rep in range(3):
-        results=[]
-        # One fresh checkpoint load for each repeat. Each condition resets all
-        # policy histories and simulator state; each one still has three independent reloads.
-        policy=Policy(root,row["candidate"])
-        try:
-            for scene,(side,goal) in itertools.product(SCENES,TASKS):
-                results.append(policy.evaluate(folder/f"confirm{seed}",f"reload{rep}",scene,side,goal))
-        finally:
-            policy.close()
-        reps.append(results)
+    import os
+    workers=int(os.environ.get("MM04_CONFIRM_WORKERS","1"))
+    if not 1<=workers<=6:raise ValueError(workers)
+    # Each independent condition is reloaded three times. The shared allocation,
+    # case directories, candidate identity and reduction order are unchanged.
+    shards=[SCENES] if workers<=3 else [(scene,) for scene in SCENES]
+    chunks=[(root,folder,row["candidate"],seed,rep,scenes) for rep in range(3) for scenes in shards]
+    if workers==1:
+        blocks=list(map(confirm_scene,chunks))
+    else:
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(workers,mp_context=multiprocessing.get_context("spawn")) as pool:
+            blocks=list(pool.map(confirm_scene,chunks,chunksize=1))
+    reps=blocks if len(shards)==1 else [blocks[i]+blocks[i+1] for i in (0,2,4)]
     score=summarize(reps)
     freeze_file(folder/f"confirm{seed}.json",dict(confirmed=True,episodes=24,score=score,rows=reps,
         physics_steps=sum(c["physics_steps"] for rep in reps for c in rep)))

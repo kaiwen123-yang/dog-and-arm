@@ -3,7 +3,7 @@ import numpy as np
 import mujoco as mj
 
 from learning.b0.physics import ActionMap
-from p6_base import BaseDrive, wheel_geometry, wheel_rates
+from p6_base import BaseDrive, clip_scalar64, wheel_geometry, wheel_rates
 from scripts.multimodal.correction_teacher import ExpertLabel, P6CorrectionTeacher
 
 
@@ -49,10 +49,10 @@ class LocalVelocityTeacher:
             mj.mju_quat2Mat(self.rotation, data.qpos[d.root_q+3:d.root_q+7])
             gyro_vertical = self.rotation.reshape(3, 3)[2] @ data.qvel[d.root_v+3:d.root_v+6]
             error = wz - gyro_vertical
-            self.integral = float(np.clip(self.integral + self.dt*error, -.30, .30))
-            turn = np.clip(wz + self.cfg["yaw_rate_kp"]*error + self.cfg["yaw_rate_ki"]*self.integral,
+            self.integral = float(clip_scalar64(self.integral + self.dt*error, -.30, .30))
+            turn = clip_scalar64(wz + self.cfg["yaw_rate_kp"]*error + self.cfg["yaw_rate_ki"]*self.integral,
                            -self.turn_limit, self.turn_limit)
-            self.stance_yaw = float(np.clip(self.stance_yaw + self.dt*wz, -self.trim_limit, self.trim_limit))
+            self.stance_yaw = float(clip_scalar64(self.stance_yaw + self.dt*wz, -self.trim_limit, self.trim_limit))
         if not emit:
             return None
         axis, offsets = wheel_geometry(data, d.body, d.wheel_joints)

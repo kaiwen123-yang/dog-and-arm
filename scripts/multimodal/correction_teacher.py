@@ -90,6 +90,8 @@ class P6CorrectionTeacher:
         self.last_phase = self.failure = None
         self.events = []
         self._pending = False
+        from scripts.multimodal.mm04_teacher_fast import PostStep
+        self._native_post=PostStep.for_teacher(self)
 
     @property
     def phase(self):
@@ -183,8 +185,11 @@ class P6CorrectionTeacher:
         c = contact
         no_contact = c.force_norm_sum <= cfg["contact_threshold_n"]
         supported = bool(c.supported.all())
-        self.sat_time = np.where(abs(data.actuator_force) >= self.force_limit*cfg["sat_fraction"],
-                                 self.sat_time + dt, 0.)
+        if self._native_post is None:
+            self.sat_time=np.where(abs(data.actuator_force)>=self.force_limit*cfg["sat_fraction"],self.sat_time+dt,0.)
+            faults=None
+        else:
+            self.sat_time,faults=self._native_post.evaluate(data,self.sat_time,cfg["sat_fraction"],cfg["sat_limit_s"],dt)
         self.unloaded = 0. if supported else self.unloaded + dt
         gripping = phase in ("open", "hold")
         self.lost = self.lost + dt if gripping and not c.both else 0.
@@ -195,10 +200,14 @@ class P6CorrectionTeacher:
             return
         if gripping or phase in ("grasp", "retreat_arm"):
             grip_error = np.linalg.norm(data.site_xpos[arm.grasp_id] - data.site_xpos[arm.handle_id])
-        arm_pos = data.qpos[arm.ik.q]
-        if not np.isfinite(data.qpos).all() or any(w.number for w in data.warning):
+        if faults is None:
+            arm_pos=data.qpos[arm.ik.q]
+            faults=(int(not np.isfinite(data.qpos).all() or any(w.number for w in data.warning)) |
+                    (2 if np.any(arm_pos<self.arm_bounds[:,0]) or np.any(arm_pos>self.arm_bounds[:,1]) else 0) |
+                    (4 if self.sat_time.max()>=cfg["sat_limit_s"] else 0))
+        if faults & 1:
             self.failure = "nonfinite_or_solver_warning"
-        elif np.any(arm_pos < self.arm_bounds[:, 0]) or np.any(arm_pos > self.arm_bounds[:, 1]):
+        elif faults & 2:
             self.failure = "arm_joint_limit"
         elif c.unexpected:
             self.failure = "unexpected_contact:" + ",".join(sorted(c.unexpected))
@@ -207,7 +216,7 @@ class P6CorrectionTeacher:
             self.failure = "door_contact_outside_manipulation"
         elif self.unloaded >= cfg["unloaded_limit_s"] or tilt >= cfg["tilt_limit_deg"]:
             self.failure = "wheel_support_or_tilt"
-        elif self.sat_time.max() >= cfg["sat_limit_s"]:
+        elif faults & 4:
             self.failure = "persistent_saturation"
         elif self.lost >= cfg["loss_limit_s"] or self.sliding >= cfg["park_slip_limit_s"]:
             self.failure = "lost_grip" if self.lost else "persistent_grip_phase_wheel_slip"

@@ -24,6 +24,7 @@ class RolloutGraph:
         self.text = torch.zeros(1, 32, device=self.device)
         self.hidden = torch.zeros(1, 1, 96, device=self.device)
         self.graph = None
+        self.prefix_graph = None
 
     @torch.no_grad()
     def reset(self, instruction):
@@ -55,20 +56,35 @@ class RolloutGraph:
         raw = torch.cat((self.base.low(h, a, physical[:,:2]), physical[:,2:]), 1).clamp(-1,1)
         return torch.cat((state, center, action, raw), 1)
 
-    def _capture(self):
+    def _prefix_forward(self):
+        # The teacher owns the actuator input. Only the student's recurrent state
+        # is consumed by a later decision; advance it on the actual current observation.
+        network=self.base.belief.model
+        x=encode_input(self.encoder,self.visual,self.text,self.hist[:,-1],self.past[:,-1],
+                       self.sensor[:,0:1],self.sensor[:,1:2])
+        _,hidden=network.memory(network.frame(x[:,None]),self.hidden)
+        self.hidden.copy_(hidden)
+
+    def _capture(self, prefix=False):
+        # First student capture may now occur *after* a long real teacher prefix.
+        saved_hidden=self.hidden.clone()
+        forward=self._prefix_forward if prefix else self._forward
         stream = torch.cuda.Stream(device=self.device)
         stream.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(stream):
             for _ in range(3):
-                self._forward()
+                forward()
         torch.cuda.current_stream().wait_stream(stream)
-        self.graph = torch.cuda.CUDAGraph()
-        with torch.cuda.graph(self.graph, stream=stream, capture_error_mode="thread_local"):
-            self.output = self._forward()
-        self.hidden.zero_()
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph, stream=stream, capture_error_mode="thread_local"):
+            out=forward()
+        if prefix:
+            self.prefix_graph=graph
+        else:
+            self.graph,self.output=graph,out
+        self.hidden.copy_(saved_hidden)
 
-    @torch.no_grad()
-    def step(self, obs, noise):
+    def _encode_inputs(self, obs, noise, prefix):
         h = self.view[:520].reshape(10,52)
         a = self.view[520:750].reshape(10,23)
         if self.first:
@@ -89,7 +105,21 @@ class RolloutGraph:
         self.view[750:753] = (obs["time"]-self.stamp if self.stamp is not None else 0.,
                               float(self.stamp is not None),obs["time"])
         self.view[753:] = noise
-        self.buffer.copy_(self.host,non_blocking=True)
+        # A student step finishes with a blocking D2H result. A prefix returns no
+        # action, so finish its H2D copy before this pinned host buffer is reused.
+        self.buffer.copy_(self.host,non_blocking=not prefix)
+
+    @torch.no_grad()
+    def advance_prefix(self,obs):
+        self._encode_inputs(obs,0.,True)
+        if self.base.belief:
+            if self.prefix_graph is None:
+                self._capture(prefix=True)
+            self.prefix_graph.replay()
+
+    @torch.no_grad()
+    def step(self, obs, noise):
+        self._encode_inputs(obs,noise,False)
         if self.graph is None:
             self._capture()
         self.graph.replay()

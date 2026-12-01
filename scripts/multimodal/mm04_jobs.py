@@ -98,10 +98,8 @@ def jobs(root):
             for block in range(1,9):
                 folder=root/f"D/main/{variant}/seed{seed}/block{block}"
                 extension=[] if block==1 else [root/f"F/extensions/D/{variant}/seed{seed}/block{block}.json"]
-                current=[root/f"D/r59/r59/seed{seed}/block0/episodes/ep000011/result.json"]
-                if block>1:
-                    from scripts.multimodal.mm04_de_common import common_parent
-                    current.append(common_parent(root,seed,block)/"actual.json")
+                from scripts.multimodal.mm04_bc_members import common_data_dependency
+                current=[common_data_dependency(root,seed,block)]
                 if variant=="M-RL-WM":
                     current.append(root/f"E/active/block{block}.json")
                     if (folder/"wait_for_block_model.json").exists():
@@ -119,6 +117,8 @@ def jobs(root):
                         "--belief",belief[seed],"--low",low[seed]],f"E/probe/{variant}/seed{seed}/block0/actual.json",
                        [root/f"E/model/shared/seed{seed}/block0/actual.json",REPO/"scripts/multimodal/mm04_e.py"],2 if variant=="CF32-current" else 1,1,
                        BC=512,evaluation_episodes=8,extra_physics_substeps=1310720 if variant=="CF32-current" else 0)
+    from scripts.multimodal.mm04_bc_members import common_seal_jobs
+    yield from common_seal_jobs(root,make)
     from scripts.multimodal.mm04_bc_jobs import bc_jobs
     from scripts.multimodal.mm04_e_jobs import e_jobs
     yield from bc_jobs(root,make)

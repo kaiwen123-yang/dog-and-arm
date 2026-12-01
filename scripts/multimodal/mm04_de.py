@@ -104,6 +104,7 @@ class Lane:
     def __init__(self,a,base,learner,rng):
         self.a,self.base,self.learner,self.rng=a,base,learner,rng
         self.training_graph=None
+        self.prefix_verified=(a.root/"F/performance/round3-stream/approved.json").is_file()
         self.p=subprocess.Popen([os.getenv("MM04_NATIVE_PYTHON",str(REPO/".venv/bin/python")),"-u","-m",
             "scripts.multimodal.mm04_de_native"],cwd=REPO,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
 
@@ -127,6 +128,9 @@ class Lane:
             terminal = obs["done"] or obs["truncated"]
             eps = self.rng.normal(0,.04,9).astype(np.float32) if noise and not terminal else 0.
             if graph is not None:
+                if obs.get("one_way_teacher"):
+                    graph.advance_prefix(obs)
+                    return None,None,None,None
                 return graph.step(obs,eps)
             state,center = self.base.feature(obs)
             if terminal:
@@ -135,12 +139,13 @@ class Lane:
                                                   self.base.tensor(np.float32(eps)))[0].cpu().numpy()
             return state,center,combined,self.base.action(combined)
 
-        send(self.p.stdin,job)
+        send(self.p.stdin,dict(job,one_way_teacher_protocol=bool(self.prefix_verified and graph is not None and job["switch_at"])))
         obs=receive(self.p.stdout)
         s,b,high,raw=predict(obs)
         rows=[]
         while not (obs["done"] or obs["truncated"]):
-            send(self.p.stdin,raw)
+            if not obs.get("one_way_teacher"):
+                send(self.p.stdin,raw)
             nxt=receive(self.p.stdout)
             s1,b1,next_high,next_raw=predict(nxt)
             if not obs["teacher"] and not job["evaluation"]:

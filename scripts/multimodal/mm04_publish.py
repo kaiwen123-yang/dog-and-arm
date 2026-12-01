@@ -107,7 +107,12 @@ def publish(root,force=False):
                      "F/performance/rollout-graph.json","F/performance/contact-reader.json","F/performance/d-model-cache.json",
                      "F/performance/round2-production-comparison.json","B/collector-performance-v2.json",
                      "F/performance/optimizer-parity/production.json","F/performance/round2-teacher/parity.json",
-                     "F/performance/round2-prefix-exposures.json","resources/prefix-camera-v1/index.json"):
+                     "F/performance/round2-prefix-exposures.json","resources/prefix-camera-v1/index.json",
+                     "F/performance/round3-stream/approved.json","F/performance/round3-stream/recorder-parity.json",
+                     "F/performance/round3-production-comparison.json","F/performance/round3-eval-model.json",
+                     "F/performance/common-bc-early-seal-parity.json","F/performance/teacher-round3/qualification.json",
+                     "F/performance/teacher-round3/live-receipt.json","resources/teacher-kernels/approved.json",
+                     *[str(p.relative_to(root)) for p in sorted((root/"D/judge-performance").glob("*/approved.json"))]):
         artifact=root/relative
         if artifact.exists():
             write(PUB/relative,read(artifact))
@@ -136,6 +141,8 @@ def publish(root,force=False):
     admission=read(root/"E/admission.json")
     if admission and not admission["admitted"]:
         details+="\nE 的有限配对已结束，H8 和 CF32 未达到已登记的接入条件。D 主矩阵继续 M-BC 与 M-RL，M-RL-WM 记为未执行。\n"
+    if (root/"F/performance/round3-production-comparison.json").is_file():
+        details+="\n[第三轮 D 原生采集实测](../results/multimodal/mm04_20261201/F/performance/round3-production-comparison.json) · [同一物理回合教师核对](../results/multimodal/mm04_20261201/F/performance/teacher-round3/live-receipt.json)\n"
     if motion:
         details+="\n局部工程参考实测（检查实际位移与转角）："+"、".join(f"{k} {v['passed']}/{v['total']}" for k,v in motion.items())+"。\n"
     if compare:

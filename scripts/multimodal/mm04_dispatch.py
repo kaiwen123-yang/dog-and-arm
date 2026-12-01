@@ -29,6 +29,10 @@ def local_optimizer(name):
     return name.startswith(("B-block-", "B-warm-", "D-r59-", "D-main-"))
 
 
+def confirmation_inference(name):
+    return name.startswith("F-confirm-")
+
+
 def accounted_native(job):
     # CF's independent physical replicas share the same GPU batch.
     return 2 if job.name.startswith("E-direction-") else job.native
@@ -93,7 +97,9 @@ def execute(lease):
         name = entry["name"]
         if name.startswith(("E-probe-CF32-current-", "E-direction-", "D-main-M-RL-WM-")):
             env["MM04_E_NATIVE_WORKERS"] = "2"
-        bulk = entry["gpu"] and not local_optimizer(name)
+        if name.startswith("F-confirm-"):
+            env["MM04_CONFIRM_WORKERS"]=str(max(1,entry["native"]))
+        bulk = entry["gpu"] and not local_optimizer(name) and not entry.get("frozen_inference",False)
         with heavy(lease.parents[2]) if bulk else nullcontext():
             rc=subprocess.call(entry["argv"],env=env)
         if rc==75:
@@ -153,7 +159,7 @@ def run(root):
                 flag.parent.mkdir(exist_ok=True)
                 flag.touch(exist_ok=True)
             legacy_heavy += int(bool(legacy and entry["gpu"] and not done_bc))
-            bulk += int(bool(not legacy and entry["gpu"] and not local_optimizer(key)))
+            bulk += int(bool(not legacy and entry["gpu"] and not local_optimizer(key) and not entry.get("frozen_inference",False)))
         slot_dir = root/"F/gpu-slots"
         slot_dir.mkdir(exist_ok=True)
         cap = slot_dir/"capacity"
@@ -217,7 +223,7 @@ def run(root):
         # If a new stage needs physics while all workers are held, rotate a duplicate
         # long-running lane at its own checkpoint. Keep a producer for each family.
         pending_bulk=next((j for j in ready if j.gpu and not local_optimizer(j.name)
-                           and bulk+legacy_heavy<2 and native+accounted_native(j)>18),None)
+                           and (confirmation_inference(j.name) or bulk+legacy_heavy<2) and native+accounted_native(j)>18),None)
         if pending_bulk and not any((root/"F/yield").glob("*")):
             candidates=[k for k,e in live.items() if local_optimizer(k) and e.get("resource_version")==VERSION
                         and sum(lane_family(n)==lane_family(k) for n in live)>1]
@@ -234,25 +240,30 @@ def run(root):
                 continue
             if native+need_native>18 or len(live)>=22:
                 continue
+            if j.name.startswith("F-confirm-") and need_native:
+                # Extra lanes are optional and already idle. Leave capacity for a
+                # simultaneous first-success reload; a single slot can still start.
+                need_native=max(1,min(6,16-native,int((hw["ram_remaining_gib"]-15-ram_reserve)//3),
+                                      int((hw["free_mib"]-12288-gpu_reserve)//2048)))
             host_request = 4 if j.gpu else 2
             if hw["ram_remaining_gib"]-ram_reserve-host_request<15:
                 continue
             request = 0
             if j.gpu:
-                is_bulk=not local_optimizer(j.name)
+                is_bulk=not local_optimizer(j.name) and not confirmation_inference(j.name)
                 if is_bulk and bulk+legacy_heavy>=2:
                     continue
                 # CPU physics and width-one inference share the card. Optimizer
                 # bursts obtain a locked slot at execution; reserve actual free
                 # memory for each new process until the next device measurement.
-                request=24576 if is_bulk else 8192
+                request=3072*need_native if confirmation_inference(j.name) else (24576 if is_bulk else 8192)
                 if hw["free_mib"]-gpu_reserve-request<12288:
                     continue
             # Limit loader transients and share the pool with other ready workpackages.
             if admitted[j.name[0]]>=3 or (j.name.startswith("A-video") and any("A-video" in k for k in live)):
                 continue
             entry=dict(name=j.name,state="reserved",time=now(),reserve=j.reserve,argv=j.argv,
-                       product=str(j.product),native=need_native,gpu=j.gpu,resource_version=VERSION)
+                       product=str(j.product),native=need_native,gpu=j.gpu,resource_version=VERSION,frozen_inference=confirmation_inference(j.name))
             if j.name in state:
                 entry["previous_yield"]=state[j.name]["ended"]
                 (root/"F/yield"/j.name).unlink(missing_ok=True)
@@ -268,12 +279,12 @@ def run(root):
             native+=need_native
             gpu_reserve+=request
             ram_reserve+=host_request
-            bulk+=int(bool(j.gpu and not local_optimizer(j.name)))
+            bulk+=int(bool(j.gpu and not local_optimizer(j.name) and not confirmation_inference(j.name)))
             admitted[j.name[0]]+=1
             admitted["gpu"]+=j.gpu
         turn+=1
         outstanding=any(j.native and j.name not in live and
-                        (not j.gpu or local_optimizer(j.name) or bulk+legacy_heavy<2) for j in ready)
+                        (not j.gpu or local_optimizer(j.name) or confirmation_inference(j.name) or bulk+legacy_heavy<2) for j in ready)
         native=grant_spare_workers(root,elastic,native,outstanding)
         occupied = legacy_heavy
         for i in range(3):

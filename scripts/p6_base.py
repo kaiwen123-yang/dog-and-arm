@@ -26,6 +26,26 @@ def wheel_rates(axle_sign, lateral_offset, radius, speed, turn):
     return axle_sign * (speed - turn * lateral_offset) / radius
 
 
+def clip_scalar64(value, lower, upper):
+    """Clip an FP64 controller scalar without dispatching an array ufunc."""
+    if value<lower:
+        value=lower
+    if value>upper:
+        value=upper
+    return np.float64(value)
+
+
+try:
+    from scripts.multimodal.mm04_teacher_fast import enabled as _teacher_kernel_enabled
+except ModuleNotFoundError as error:
+    if error.name!="scripts":
+        raise
+    # p6_single_door.py can also be launched from the scripts directory.
+    from multimodal.mm04_teacher_fast import enabled as _teacher_kernel_enabled
+if not _teacher_kernel_enabled():
+    clip_scalar64=np.clip
+
+
 def signed_angle(angle):
     return math.atan2(math.sin(angle), math.cos(angle))
 
@@ -81,7 +101,7 @@ class BaseDrive:
         world_angular = rotation @ data.qvel[v+3:v+6]
         return dict(xy=data.qpos[q:q+2].copy(),
                     roll=math.atan2(rotation[2, 1], rotation[2, 2]),
-                    pitch=math.asin(np.clip(-rotation[2, 0], -1., 1.)),
+                    pitch=math.asin(clip_scalar64(-rotation[2, 0], -1., 1.)),
                     yaw=math.atan2(rotation[1, 0], rotation[0, 0]),
                     speed=float(np.linalg.norm(world_linear[:2])),
                     yaw_rate=float(world_angular[2]),
@@ -130,7 +150,7 @@ class BaseDrive:
             # Let the velocity servos brake close to target. During parked
             # manipulation yaw and longitudinal corrections can re-engage.
             limit = cfg.get('base_grip_speed_m_s', .012) if mode == 'grip' else .022
-            speed = float(np.clip(1.3 * along, -limit, limit))
+            speed = float(clip_scalar64(1.3 * along, -limit, limit))
             if moving:
                 if abs(along) <= .001:
                     speed = 0.
@@ -148,7 +168,7 @@ class BaseDrive:
         if mode == 'grip':
             max_rate = cfg.get('base_grip_yaw_rate_rad_s', .035)
             turn_limit = cfg.get('base_grip_turn_limit_rad_s', .12)
-        requested_rate = np.clip(cfg.get('heading_gain_per_s', 2.5)*heading_error,
+        requested_rate = clip_scalar64(cfg.get('heading_gain_per_s', 2.5)*heading_error,
                                  -max_rate, max_rate)
         rate_error = requested_rate - state['yaw_rate']
         if moving:
@@ -161,14 +181,14 @@ class BaseDrive:
             self.yaw_integral = 0.
             turn = 0.
         else:
-            self.yaw_integral = np.clip(self.yaw_integral + rate_error*self.model.opt.timestep, -.30, .30)
+            self.yaw_integral = clip_scalar64(self.yaw_integral + rate_error*self.model.opt.timestep, -.30, .30)
             turn = requested_rate + cfg['yaw_rate_kp']*rate_error + cfg['yaw_rate_ki']*self.yaw_integral
             if moving:
                 turn_limit = cfg['travel_turn_limit_rad_s']
                 trim_limit = math.radians(cfg['stance_yaw_limit_deg'])
-                self.leg_yaw = np.clip(self.leg_yaw + requested_rate*self.model.opt.timestep,
+                self.leg_yaw = clip_scalar64(self.leg_yaw + requested_rate*self.model.opt.timestep,
                                        -trim_limit, trim_limit)
-            turn = np.clip(turn, -turn_limit, turn_limit)
+            turn = clip_scalar64(turn, -turn_limit, turn_limit)
         self.effective_yaw_request = float(requested_rate) if self.correct_heading else 0.
         self.last_speed, self.last_turn = float(speed), float(turn)
         if not emit:
