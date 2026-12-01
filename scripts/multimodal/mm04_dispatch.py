@@ -125,13 +125,18 @@ def run(root):
             if native+j.native>18 or len(live)+j.native>=25 or hw["ram_remaining_gib"]<15+2*(1+sum(admitted.values())):
                 continue
             if j.gpu:
-                if gpu>=2 and cold_waiter is not None and cold_waiter.name not in live:
+                if gpu>=2 and cold_waiter is not None and cold_waiter.name not in live and j.name!=cold_waiter.name:
                     continue
                 family=j.name.rsplit("-",1)[0]
                 if gpu>=3 or hw["free_mib"]-24576*(1+admitted["gpu"])<12288:
                     continue
-                if gpu>=2 and (family not in peaks or any(x["name"].rsplit("-",1)[0] not in peaks for x in live.values() if x["gpu"])):
-                    continue
+                if gpu>=2:
+                    existing=[x["name"].rsplit("-",1)[0] for x in live.values() if x["gpu"]]
+                    if any(k not in peaks for k in existing): continue
+                    # Charge a new stage the full registered 24 GiB slot. For known
+                    # stages take the greater of its observed high-water and the slot.
+                    envelope=sum(max(24576,peaks[k]) for k in existing)+max(24576,peaks.get(family,0))
+                    if envelope+12288>hw["total_mib"]: continue
             # Limit loader transients and share the pool with other ready workpackages.
             if admitted[j.name[0]]>=3 or (j.name.startswith("A-video") and any("A-video" in k for k in live)):
                 continue
