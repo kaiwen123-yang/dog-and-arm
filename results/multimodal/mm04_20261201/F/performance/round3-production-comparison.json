@@ -1,0 +1,184 @@
+{
+  "schema": "MM04-round3-production-comparison-v1",
+  "windows": {
+    "round3-before-005042": {
+      "start_cst": "2026-12-02T00:50:43.700797+08:00",
+      "end_cst": "2026-12-02T00:52:43.881046+08:00",
+      "wall_s": 120.180249,
+      "lanes": {
+        "B": {
+          "receipts": 199,
+          "episode_substeps": 3460184,
+          "extra_substeps": 0,
+          "receipts_per_s": 1.6558461282602268,
+          "physics_substeps_per_s": 28791.619494813993,
+          "mean_active_workers": 11.867,
+          "substeps_per_active_lane_s": 2426.1919183293157
+        },
+        "D": {
+          "receipts": 122,
+          "episode_substeps": 519163,
+          "extra_substeps": 0,
+          "receipts_per_s": 1.015141847476119,
+          "physics_substeps_per_s": 4319.869565256101,
+          "mean_active_workers": 4.0,
+          "substeps_per_active_lane_s": 1079.9673913140252
+        },
+        "E": {
+          "receipts": 0,
+          "episode_substeps": 0,
+          "extra_substeps": 0,
+          "receipts_per_s": 0.0,
+          "physics_substeps_per_s": 0.0,
+          "mean_active_workers": 0.0,
+          "substeps_per_active_lane_s": null
+        }
+      },
+      "aggregate_physics_substeps_s": 33111.4890600701,
+      "metrics": {
+        "gpu_busy_pct": {
+          "p50": 15.0,
+          "p95": 21.05
+        },
+        "memory_io_active_pct": {
+          "p50": 1.0,
+          "p95": 1.0
+        },
+        "vram_mib": {
+          "p50": 12242.0,
+          "p95": 12540.0
+        },
+        "cgroup_cpu_cores": {
+          "p50": 16.094,
+          "p95": 18.089
+        },
+        "ram_gib": {
+          "p50": 55.83,
+          "p95": 56.329
+        },
+        "file_cache_gib": {
+          "p50": 25.021,
+          "p95": 25.111
+        },
+        "native_active": {
+          "p50": 16.0,
+          "p95": 18.0
+        }
+      },
+      "summary": "/root/autodl-tmp/mm04-20261201/F/performance/round3-before-005042/summary.json"
+    },
+    "round3-production-012224": {
+      "start_cst": "2026-12-02T01:22:25.821105+08:00",
+      "end_cst": "2026-12-02T01:24:25.957286+08:00",
+      "wall_s": 120.136181,
+      "lanes": {
+        "B": {
+          "receipts": 10,
+          "episode_substeps": 153402,
+          "extra_substeps": 0,
+          "receipts_per_s": 0.0832388703949229,
+          "physics_substeps_per_s": 1276.9009196321965,
+          "mean_active_workers": 0.983,
+          "substeps_per_active_lane_s": 1298.9836415383484
+        },
+        "D": {
+          "receipts": 223,
+          "episode_substeps": 1074131,
+          "extra_substeps": 0,
+          "receipts_per_s": 1.856226809806781,
+          "physics_substeps_per_s": 8940.945109616894,
+          "mean_active_workers": 6.0,
+          "substeps_per_active_lane_s": 1490.1575182694824
+        },
+        "E": {
+          "receipts": 0,
+          "episode_substeps": 0,
+          "extra_substeps": 0,
+          "receipts_per_s": 0.0,
+          "physics_substeps_per_s": 0.0,
+          "mean_active_workers": 0.0,
+          "substeps_per_active_lane_s": null
+        }
+      },
+      "aggregate_physics_substeps_s": 10217.84602924909,
+      "metrics": {
+        "gpu_busy_pct": {
+          "p50": 32.5,
+          "p95": 42.05
+        },
+        "memory_io_active_pct": {
+          "p50": 1.0,
+          "p95": 2.0
+        },
+        "vram_mib": {
+          "p50": 11780.5,
+          "p95": 12031.9
+        },
+        "cgroup_cpu_cores": {
+          "p50": 7.696,
+          "p95": 8.257
+        },
+        "ram_gib": {
+          "p50": 51.571,
+          "p95": 52.061
+        },
+        "file_cache_gib": {
+          "p50": 27.437,
+          "p95": 27.459
+        },
+        "native_active": {
+          "p50": 7.0,
+          "p95": 7.0
+        }
+      },
+      "summary": "/root/autodl-tmp/mm04-20261201/F/performance/round3-production-012224/summary.json"
+    }
+  },
+  "task_matching": {
+    "old": {
+      "n": 175,
+      "steps": 924376,
+      "wall_s": 839.0379955768585,
+      "substeps_per_case_wall_s": 1101.7093443598696
+    },
+    "new": {
+      "n": 175,
+      "steps": 926834,
+      "wall_s": 609.5950531959534,
+      "substeps_per_case_wall_s": 1520.4093194996296
+    },
+    "ratio": 1.3800457691343617,
+    "median_ratio": 1.2699645456092894,
+    "selection_counts": {
+      "normal-library-confirmed": 196,
+      "not-sampled": 27
+    },
+    "ordinary_confirmed": {
+      "n": 196,
+      "steps": 1064202,
+      "wall_s": 699.6752681732178,
+      "substeps_per_case_wall_s": 1520.9941645908466
+    },
+    "detailed_pairs": "/root/autodl-tmp/mm04-20261201/F/performance/round3-production-012224/task-matched.json",
+    "eligibility": "Same method, seed, origin, scene, side and goal; unique old/new pairs, physical length within 10%, teacher length within 5%. Normal approved extension mapped; shadow or insufficiently observed workers excluded. Weights can evolve between field episodes."
+  },
+  "identical_physics_shadow": {
+    "source_commit": "22710fd",
+    "approved_version": "45180577fbb5b56c88f7faaec8df2d4c3f62a3f427dd3e203df57040cc39513b",
+    "approved_case": "/root/autodl-tmp/mm04-20261201/D/main/M-RL/seed1702/block1/episodes/ep001233/result.json",
+    "steps": 295,
+    "teacher": 295,
+    "judge": 295,
+    "boundaries": 30,
+    "same_original_actions": true,
+    "baseline_cpu_s": 0.08509141799999999,
+    "candidate_cpu_s": 0.03234214200000001,
+    "kernel_speedup": 2.630976575391944,
+    "same_frozen_policy_and_underlying_rollout": true,
+    "additional_integrations": 0,
+    "matched": true,
+    "independent_phase_sample_speedup": 1.5967800460995114,
+    "scope": "Teacher/controller and judge only on the same actual actions and solver states. Separate from throughput of complete training."
+  },
+  "note": "B had almost finished and reassigned native capacity; its production rate fell. Whole-machine windows have different scientific workloads and are not a fixed-workload speedup."
+}
