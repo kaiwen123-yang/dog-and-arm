@@ -1,0 +1,895 @@
+{
+  "timestamp": "2026-12-01T23:37:07.347028+08:00",
+  "target": "2026-12-02T22:00:00+08:00",
+  "hours_until_target": 22.381292492222222,
+  "assumptions": [
+    "Planning envelope, not a confidence interval. Case lengths and selected extensions are unknown. Deadline is not a kill time.",
+    "Discrete nonpreemptive tasks share 18 native reservations, at most three heavy GPU phases; measured concurrent rates incorporate 25-core CPU quota. D native trainings share GPU intermittently, rather than reserving entire GPU slots.",
+    "No threshold, budget, network or worker speed is modified. All cached-model speed credits are provisional, bounded and applied only in the faster scenario.",
+    "Formal sixteen-way scaling is unmeasured. 35%-70% efficiency against measured serial per-case throughput. Two-worker comparison uses 75%-95%.",
+    "Weak or missing data: E public development subset proxies new formal lengths; 132 historical public episodes proxy legacy official conditions. No held-out outcomes accessed.",
+    "Assumes no prolonged hardware errors or interruption; eligibility and case heterogeneity can shorten or extend the range."
+  ],
+  "paid_by_branch": {
+    "L-BC.1701.1": {
+      "physics_steps": 6849290,
+      "episodes": 366,
+      "control": 684929,
+      "legal": 549000,
+      "early_support": 0,
+      "ppo_updates": 0,
+      "completed": false,
+      "recent_physics_s": 2930.9992804657318,
+      "recent_seconds": 155.41798424720764,
+      "recent_receipts": 24
+    },
+    "L-BC.1702.1": {
+      "physics_steps": 3653290,
+      "episodes": 198,
+      "control": 365329,
+      "legal": 297000,
+      "early_support": 0,
+      "ppo_updates": 0,
+      "completed": false,
+      "recent_physics_s": null,
+      "recent_seconds": 0,
+      "recent_receipts": 0
+    },
+    "L-BC.1703.1": {
+      "physics_steps": 6392200,
+      "episodes": 347,
+      "control": 639220,
+      "legal": 520500,
+      "early_support": 0,
+      "ppo_updates": 0,
+      "completed": false,
+      "recent_physics_s": 3156.2393732367573,
+      "recent_seconds": 893.8770689964294,
+      "recent_receipts": 154
+    },
+    "L-PPO.1701.1": {
+      "physics_steps": 2230287,
+      "episodes": 607,
+      "control": 223244,
+      "legal": 25931,
+      "early_support": 595,
+      "ppo_updates": 64,
+      "completed": false,
+      "recent_physics_s": 1693.2732171457421,
+      "recent_seconds": 414.84799551963806,
+      "recent_receipts": 198
+    },
+    "L-PPO.1702.1": {
+      "physics_steps": 3507775,
+      "episodes": 849,
+      "control": 351093,
+      "legal": 44070,
+      "early_support": 760,
+      "ppo_updates": 128,
+      "completed": false,
+      "recent_physics_s": 2193.1974389142442,
+      "recent_seconds": 889.329873085022,
+      "recent_receipts": 520
+    },
+    "L-PPO.1703.1": {
+      "physics_steps": 3265128,
+      "episodes": 578,
+      "control": 326746,
+      "legal": 124586,
+      "early_support": 335,
+      "ppo_updates": 448,
+      "completed": false,
+      "recent_physics_s": 2192.5574356874135,
+      "recent_seconds": 897.7726047039032,
+      "recent_receipts": 449
+    },
+    "r59.1701.0": {
+      "physics_steps": 1284698,
+      "episodes": 97,
+      "control": 130546,
+      "legal": 97464,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 736.9872822451373,
+      "recent_seconds": 360.90853452682495,
+      "recent_receipts": 17
+    },
+    "r59.1702.0": {
+      "physics_steps": 1073800,
+      "episodes": 109,
+      "control": 109467,
+      "legal": 73611,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 592.3717421114769,
+      "recent_seconds": 880.4167432785034,
+      "recent_receipts": 73
+    },
+    "r59.1703.0": {
+      "physics_steps": 1230255,
+      "episodes": 94,
+      "control": 125101,
+      "legal": 94063,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 703.053021321637,
+      "recent_seconds": 880.0346221923828,
+      "recent_receipts": 48
+    },
+    "M-BC.1701.1": {
+      "physics_steps": 837167,
+      "episodes": 139,
+      "control": 83794,
+      "legal": 40630,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 565.4392940695224,
+      "recent_seconds": 873.4041039943695,
+      "recent_receipts": 82
+    },
+    "M-BC.1703.1": {
+      "physics_steps": 919390,
+      "episodes": 120,
+      "control": 91979,
+      "legal": 55703,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 625.4184246203746,
+      "recent_seconds": 862.0388827323914,
+      "recent_receipts": 70
+    },
+    "M-BC.1702.1": {
+      "physics_steps": 907189,
+      "episodes": 139,
+      "control": 90767,
+      "legal": 47603,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 823.2858524044694,
+      "recent_seconds": 889.8695366382599,
+      "recent_receipts": 117
+    },
+    "M-RL.1701.1": {
+      "physics_steps": 662878,
+      "episodes": 176,
+      "control": 66371,
+      "legal": 13151,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 456.01744671300185,
+      "recent_seconds": 872.9753715991974,
+      "recent_receipts": 104
+    },
+    "M-RL.1703.1": {
+      "physics_steps": 875246,
+      "episodes": 224,
+      "control": 87613,
+      "legal": 19881,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 905.1366790125156,
+      "recent_seconds": 511.9525158405304,
+      "recent_receipts": 122
+    },
+    "M-RL.1702.1": {
+      "physics_steps": 663661,
+      "episodes": 169,
+      "control": 66430,
+      "legal": 13597,
+      "early_support": 0,
+      "ppo_updates": null,
+      "completed": false,
+      "recent_physics_s": 891.7889072815134,
+      "recent_seconds": 720.5584132671356,
+      "recent_receipts": 168
+    }
+  },
+  "evaluation_observations": {
+    "legacy_cases": 132,
+    "legacy_mean": 9936.348484848484,
+    "A_speed": [
+      1057.262444687507,
+      1093.4275841480196,
+      1158.3604926456644
+    ],
+    "B_mean": 7801.95,
+    "new_cases": 64,
+    "new_mean": 3312,
+    "new_speed": [
+      69.49120878358542,
+      282.6468951201071,
+      395.59099778729797
+    ]
+  },
+  "scenarios": {
+    "early-stop-no-wm": {
+      "faster": {
+        "hours": 5.27,
+        "formal_hours": 0.12,
+        "joint_training_arithmetic_hours": 2.99,
+        "remaining_training_physics_budget_substeps": 193638990,
+        "critical_chain": [
+          "D:M-BC:1702:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 24,
+          "D": 240,
+          "E": 24
+        },
+        "branch_pace": {
+          "r59": 716.6267256910371,
+          "M-BC": 704.5653957340126,
+          "M-RL": 897.1280159739143,
+          "M-RL-WM": 897.1280159739143
+        },
+        "fast_cache_lane_seconds_removed": 22666,
+        "assumed_formal_parallel_efficiency": 0.7,
+        "previous_two_worker_formal_hours": 0.67,
+        "finish_cst": "2026-12-02T04:53:19.347028+08:00"
+      },
+      "slower": {
+        "hours": 11.67,
+        "formal_hours": 0.95,
+        "joint_training_arithmetic_hours": 2.99,
+        "remaining_training_physics_budget_substeps": 193638990,
+        "critical_chain": [
+          "D:M-BC:1703:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 120,
+          "D": 307,
+          "E": 144
+        },
+        "branch_pace": {
+          "r59": 550.5555244590734,
+          "M-BC": 506.1145304432062,
+          "M-RL": 572.8177004476689,
+          "M-RL-WM": 572.8177004476689
+        },
+        "fast_cache_lane_seconds_removed": 0,
+        "assumed_formal_parallel_efficiency": 0.35,
+        "previous_two_worker_formal_hours": 3.33,
+        "finish_cst": "2026-12-02T11:17:19.347028+08:00"
+      }
+    },
+    "initial-no-wm": {
+      "faster": {
+        "hours": 7.01,
+        "formal_hours": 0.12,
+        "joint_training_arithmetic_hours": 3.48,
+        "remaining_training_physics_budget_substeps": 225096270,
+        "critical_chain": [
+          "D:M-BC:1702:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "F:review:M-BC:4",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 24,
+          "D": 288,
+          "E": 24
+        },
+        "branch_pace": {
+          "r59": 716.6267256910371,
+          "M-BC": 704.5653957340126,
+          "M-RL": 897.1280159739143,
+          "M-RL-WM": 897.1280159739143
+        },
+        "fast_cache_lane_seconds_removed": 30637,
+        "assumed_formal_parallel_efficiency": 0.7,
+        "previous_two_worker_formal_hours": 0.67,
+        "finish_cst": "2026-12-02T06:37:43.347028+08:00"
+      },
+      "slower": {
+        "hours": 15.05,
+        "formal_hours": 0.95,
+        "joint_training_arithmetic_hours": 3.48,
+        "remaining_training_physics_budget_substeps": 225096270,
+        "critical_chain": [
+          "D:M-BC:1703:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "F:review:M-BC:4",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 120,
+          "D": 307,
+          "E": 144
+        },
+        "branch_pace": {
+          "r59": 550.5555244590734,
+          "M-BC": 506.1145304432062,
+          "M-RL": 572.8177004476689,
+          "M-RL-WM": 572.8177004476689
+        },
+        "fast_cache_lane_seconds_removed": 0,
+        "assumed_formal_parallel_efficiency": 0.35,
+        "previous_two_worker_formal_hours": 3.33,
+        "finish_cst": "2026-12-02T14:40:07.347028+08:00"
+      }
+    },
+    "initial-with-wm": {
+      "faster": {
+        "hours": 8.56,
+        "formal_hours": 0.14,
+        "joint_training_arithmetic_hours": 4.45,
+        "remaining_training_physics_budget_substeps": 288010830,
+        "critical_chain": [
+          "D:M-BC:1702:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "E:block-model:1701:4",
+          "D:M-RL-WM:1701:4",
+          "F:review:M-RL-WM:4",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 24,
+          "D": 432,
+          "E": 24
+        },
+        "branch_pace": {
+          "r59": 716.6267256910371,
+          "M-BC": 704.5653957340126,
+          "M-RL": 897.1280159739143,
+          "M-RL-WM": 897.1280159739143
+        },
+        "fast_cache_lane_seconds_removed": 44663,
+        "assumed_formal_parallel_efficiency": 0.7,
+        "previous_two_worker_formal_hours": 0.8,
+        "finish_cst": "2026-12-02T08:10:43.347028+08:00"
+      },
+      "slower": {
+        "hours": 18.67,
+        "formal_hours": 1.24,
+        "joint_training_arithmetic_hours": 4.45,
+        "remaining_training_physics_budget_substeps": 288010830,
+        "critical_chain": [
+          "D:M-BC:1703:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "E:block-model:1701:4",
+          "D:M-RL-WM:1701:4",
+          "F:review:M-RL-WM:4",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 120,
+          "D": 307,
+          "E": 144
+        },
+        "branch_pace": {
+          "r59": 550.5555244590734,
+          "M-BC": 506.1145304432062,
+          "M-RL": 572.8177004476689,
+          "M-RL-WM": 572.8177004476689
+        },
+        "fast_cache_lane_seconds_removed": 0,
+        "assumed_formal_parallel_efficiency": 0.35,
+        "previous_two_worker_formal_hours": 4.62,
+        "finish_cst": "2026-12-02T18:17:19.347028+08:00"
+      }
+    },
+    "all-extensions-no-wm": {
+      "faster": {
+        "hours": 13.86,
+        "formal_hours": 0.12,
+        "joint_training_arithmetic_hours": 7.36,
+        "remaining_training_physics_budget_substeps": 476754510,
+        "critical_chain": [
+          "D:M-BC:1702:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "F:review:M-BC:4",
+          "D:M-BC:1701:5",
+          "F:review:M-BC:5",
+          "D:M-BC:1701:6",
+          "F:review:M-BC:6",
+          "D:M-BC:1701:7",
+          "F:review:M-BC:7",
+          "D:M-BC:1701:8",
+          "F:review:M-BC:8",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 24,
+          "D": 480,
+          "E": 24
+        },
+        "branch_pace": {
+          "r59": 716.6267256910371,
+          "M-BC": 704.5653957340126,
+          "M-RL": 897.1280159739143,
+          "M-RL-WM": 897.1280159739143
+        },
+        "fast_cache_lane_seconds_removed": 62522,
+        "assumed_formal_parallel_efficiency": 0.7,
+        "previous_two_worker_formal_hours": 0.67,
+        "finish_cst": "2026-12-02T13:28:43.347028+08:00"
+      },
+      "slower": {
+        "hours": 27.85,
+        "formal_hours": 0.95,
+        "joint_training_arithmetic_hours": 7.36,
+        "remaining_training_physics_budget_substeps": 476754510,
+        "critical_chain": [
+          "D:M-BC:1703:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "F:review:M-BC:4",
+          "D:M-BC:1701:5",
+          "F:review:M-BC:5",
+          "D:M-BC:1701:6",
+          "F:review:M-BC:6",
+          "D:M-BC:1701:7",
+          "F:review:M-BC:7",
+          "D:M-BC:1701:8",
+          "F:review:M-BC:8",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 120,
+          "D": 307,
+          "E": 144
+        },
+        "branch_pace": {
+          "r59": 550.5555244590734,
+          "M-BC": 506.1145304432062,
+          "M-RL": 572.8177004476689,
+          "M-RL-WM": 572.8177004476689
+        },
+        "fast_cache_lane_seconds_removed": 0,
+        "assumed_formal_parallel_efficiency": 0.35,
+        "previous_two_worker_formal_hours": 3.33,
+        "finish_cst": "2026-12-03T03:28:07.347028+08:00"
+      }
+    },
+    "all-extensions-with-wm": {
+      "faster": {
+        "hours": 16.79,
+        "formal_hours": 0.14,
+        "joint_training_arithmetic_hours": 9.31,
+        "remaining_training_physics_budget_substeps": 602583630,
+        "critical_chain": [
+          "D:M-BC:1702:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1701:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "F:review:M-BC:4",
+          "D:M-BC:1701:5",
+          "F:review:M-BC:5",
+          "D:M-BC:1701:6",
+          "F:review:M-BC:6",
+          "D:M-BC:1701:7",
+          "F:review:M-BC:7",
+          "D:M-BC:1701:8",
+          "E:block-model:1701:8",
+          "D:M-RL-WM:1701:8",
+          "F:review:M-RL-WM:8",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 24,
+          "D": 523,
+          "E": 24
+        },
+        "branch_pace": {
+          "r59": 716.6267256910371,
+          "M-BC": 704.5653957340126,
+          "M-RL": 897.1280159739143,
+          "M-RL-WM": 897.1280159739143
+        },
+        "fast_cache_lane_seconds_removed": 90573,
+        "assumed_formal_parallel_efficiency": 0.7,
+        "previous_two_worker_formal_hours": 0.8,
+        "finish_cst": "2026-12-02T16:24:31.347028+08:00"
+      },
+      "slower": {
+        "hours": 32.23,
+        "formal_hours": 1.24,
+        "joint_training_arithmetic_hours": 9.31,
+        "remaining_training_physics_budget_substeps": 602583630,
+        "critical_chain": [
+          "D:M-BC:1703:1",
+          "F:review:M-BC:1",
+          "D:M-BC:1703:2",
+          "F:review:M-BC:2",
+          "D:M-BC:1701:3",
+          "F:review:M-BC:3",
+          "D:M-BC:1701:4",
+          "F:review:M-BC:4",
+          "D:M-BC:1701:5",
+          "F:review:M-BC:5",
+          "D:M-BC:1701:6",
+          "F:review:M-BC:6",
+          "D:M-BC:1701:7",
+          "F:review:M-BC:7",
+          "D:M-BC:1701:8",
+          "E:block-model:1701:8",
+          "D:M-RL-WM:1701:8",
+          "F:review:M-RL-WM:8",
+          "F:formal"
+        ],
+        "peak_reserved_native": 18,
+        "confirmation_case_assumption": {
+          "B": 120,
+          "D": 307,
+          "E": 144
+        },
+        "branch_pace": {
+          "r59": 550.5555244590734,
+          "M-BC": 506.1145304432062,
+          "M-RL": 572.8177004476689,
+          "M-RL-WM": 572.8177004476689
+        },
+        "fast_cache_lane_seconds_removed": 0,
+        "assumed_formal_parallel_efficiency": 0.35,
+        "previous_two_worker_formal_hours": 4.62,
+        "finish_cst": "2026-12-03T07:50:55.347028+08:00"
+      }
+    }
+  },
+  "E_actual": {
+    "E/anchors/shared/seed1701/block0/actual.json": {
+      "state": "completed",
+      "anchors": 248,
+      "latest_fraction": 1.0,
+      "phase_groups": {
+        "0": 195,
+        "1": 3,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 50
+      },
+      "modes": {
+        "release": 50,
+        "no_contact": 198
+      },
+      "heldout_scene": "tr_offset",
+      "physics_substeps": 0,
+      "extra_recovery_substeps": 0
+    },
+    "E/anchors/shared/seed1702/block0/actual.json": {
+      "state": "completed",
+      "anchors": 204,
+      "latest_fraction": 1.0,
+      "phase_groups": {
+        "0": 153,
+        "1": 3,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 48
+      },
+      "modes": {
+        "release": 48,
+        "no_contact": 156
+      },
+      "heldout_scene": "tr_offset",
+      "physics_substeps": 0,
+      "extra_recovery_substeps": 0
+    },
+    "E/anchors/shared/seed1703/block0/actual.json": {
+      "state": "completed",
+      "anchors": 193,
+      "latest_fraction": 1.0,
+      "phase_groups": {
+        "0": 138,
+        "1": 3,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 52
+      },
+      "modes": {
+        "release": 52,
+        "no_contact": 141
+      },
+      "heldout_scene": "tr_offset",
+      "physics_substeps": 0,
+      "extra_recovery_substeps": 0
+    },
+    "E/model/shared/seed1701/block0/actual.json": {
+      "state": "completed",
+      "wm_updates": 4000,
+      "bridge_updates": 600,
+      "heldout_loss": -1.605540156364441,
+      "train_rows": 10824,
+      "heldout_rows": 4983,
+      "extra_recovery_substeps": 37544,
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1701/block0/model.pt"
+    },
+    "E/model/shared/seed1702/block0/actual.json": {
+      "state": "completed",
+      "wm_updates": 4000,
+      "bridge_updates": 600,
+      "heldout_loss": -1.6266088485717773,
+      "train_rows": 9800,
+      "heldout_rows": 2998,
+      "extra_recovery_substeps": 31361,
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1702/block0/model.pt"
+    },
+    "E/model/shared/seed1703/block0/actual.json": {
+      "state": "completed",
+      "wm_updates": 4000,
+      "bridge_updates": 600,
+      "heldout_loss": -1.542142629623413,
+      "train_rows": 9244,
+      "heldout_rows": 2828,
+      "extra_recovery_substeps": 32619,
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/model/shared/seed1703/block0/model.pt"
+    },
+    "E/probe/CF32-current/seed1701/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 604493,
+      "model_queries": 127224,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/CF32-current/seed1701/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/CF32-current/seed1701/block0/latest.pt",
+      "max_ordered_events": 0,
+      "scientific_status": "full_registered_probe",
+      "native_substeps_measured": 604493,
+      "historical_native_substeps_lower": 8,
+      "historical_native_substeps_upper": 470,
+      "extra_recovery_substeps": 550,
+      "parallel_source_check_substeps": 80,
+      "recovery_forward_included_in_measured": true,
+      "parallel_check_is_separate": true,
+      "model_updates": 512,
+      "native_cf_workers": 2,
+      "peak_cf_worker_processes": 2,
+      "evaluation_native_workers": 1,
+      "worker_phases": "CF pool closed before sequential single-lane evaluation",
+      "historical_model_query_bounds": [
+        8,
+        48
+      ],
+      "recovery_incident": "/root/autodl-tmp/mm04-20261201/E/probe/CF32-current/seed1701/block0/backward-incident.json"
+    },
+    "E/probe/CF32-current/seed1702/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 630787,
+      "model_queries": 127152,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/CF32-current/seed1702/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/CF32-current/seed1702/block0/latest.pt",
+      "max_ordered_events": 0,
+      "scientific_status": "full_registered_probe",
+      "native_substeps_measured": 630787,
+      "historical_native_substeps_lower": 0,
+      "historical_native_substeps_upper": 0,
+      "extra_recovery_substeps": 80,
+      "parallel_source_check_substeps": 80,
+      "recovery_forward_included_in_measured": true,
+      "parallel_check_is_separate": true,
+      "model_updates": 512,
+      "native_cf_workers": 2,
+      "peak_cf_worker_processes": 2,
+      "evaluation_native_workers": 1,
+      "worker_phases": "CF pool closed before sequential single-lane evaluation",
+      "historical_model_query_bounds": [
+        0,
+        0
+      ],
+      "recovery_incident": null
+    },
+    "E/probe/H8-current/seed1701/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 0,
+      "model_queries": 32608,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1701/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1701/block0/latest.pt",
+      "max_ordered_events": 0,
+      "scientific_status": "full_registered_probe",
+      "native_substeps_measured": 0,
+      "historical_native_substeps_lower": 0,
+      "historical_native_substeps_upper": 0,
+      "extra_recovery_substeps": 0,
+      "recovery_included_in_measured": true,
+      "model_updates": 512,
+      "historical_model_query_bounds": [
+        48,
+        48
+      ],
+      "recovery_incident": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1701/block0/backward-incident.json"
+    },
+    "E/probe/H8-current/seed1702/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 0,
+      "model_queries": 32640,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1702/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1702/block0/latest.pt",
+      "max_ordered_events": 0,
+      "scientific_status": "full_registered_probe",
+      "native_substeps_measured": 0,
+      "historical_native_substeps_lower": 0,
+      "historical_native_substeps_upper": 0,
+      "extra_recovery_substeps": 0,
+      "parallel_source_check_substeps": 0,
+      "recovery_forward_included_in_measured": true,
+      "parallel_check_is_separate": true,
+      "model_updates": 512,
+      "native_cf_workers": 0,
+      "peak_cf_worker_processes": 0,
+      "evaluation_native_workers": 1,
+      "worker_phases": "CF pool closed before sequential single-lane evaluation",
+      "historical_model_query_bounds": [
+        0,
+        0
+      ],
+      "recovery_incident": null
+    },
+    "E/probe/H8-current/seed1703/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 0,
+      "model_queries": 32736,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1703/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1703/block0/latest.pt",
+      "max_ordered_events": 0,
+      "scientific_status": "full_registered_probe",
+      "native_substeps_measured": 0,
+      "historical_native_substeps_lower": 0,
+      "historical_native_substeps_upper": 0,
+      "extra_recovery_substeps": 0,
+      "recovery_included_in_measured": true,
+      "model_updates": 512,
+      "native_cf_workers": 0,
+      "peak_cf_worker_processes": 0,
+      "evaluation_native_workers": 1,
+      "worker_phases": "CF pool closed before sequential single-lane evaluation",
+      "historical_model_query_bounds": [
+        64,
+        64
+      ],
+      "recovery_incident": "/root/autodl-tmp/mm04-20261201/E/probe/H8-current/seed1703/block0/backward-incident.json"
+    },
+    "E/probe/no-WM/seed1701/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 0,
+      "model_queries": 0,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1701/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1701/block0/latest.pt",
+      "max_ordered_events": 0
+    },
+    "E/probe/no-WM/seed1702/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 0,
+      "model_queries": 0,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1702/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1702/block0/latest.pt",
+      "max_ordered_events": 0,
+      "scientific_status": "full_registered_probe",
+      "native_substeps_measured": 0,
+      "historical_native_substeps_lower": 0,
+      "historical_native_substeps_upper": 0,
+      "extra_recovery_substeps": 0,
+      "parallel_source_check_substeps": 0,
+      "recovery_forward_included_in_measured": true,
+      "parallel_check_is_separate": true,
+      "model_updates": 0,
+      "native_cf_workers": 0,
+      "peak_cf_worker_processes": 0,
+      "evaluation_native_workers": 1,
+      "worker_phases": "CF pool closed before sequential single-lane evaluation",
+      "historical_model_query_bounds": [
+        0,
+        0
+      ],
+      "recovery_incident": null
+    },
+    "E/probe/no-WM/seed1703/block0/actual.json": {
+      "state": "completed",
+      "bc_updates": 512,
+      "cf_native_substeps": 0,
+      "model_queries": 0,
+      "development": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1703/block0/development.json",
+      "checkpoint": "/root/autodl-tmp/mm04-20261201/E/probe/no-WM/seed1703/block0/latest.pt",
+      "max_ordered_events": 0
+    }
+  },
+  "B_paid": {
+    "L-BC": {
+      "control": 1689478,
+      "legal": 1366500,
+      "episodes": 911,
+      "early_support": 0,
+      "physics_steps": 16894780,
+      "ppo_updates": 0
+    },
+    "L-PPO": {
+      "control": 901083,
+      "legal": 194587,
+      "episodes": 2034,
+      "early_support": 1690,
+      "physics_steps": 9003190,
+      "ppo_updates": 640
+    }
+  },
+  "branch_decisions": {},
+  "scheduler_live": {
+    "timestamp": "2026-12-01T23:37:06+08:00",
+    "running": [
+      "E-probe-CF32-current-1703",
+      "D-main-M-BC-1702-1",
+      "D-main-M-RL-1702-1",
+      "B-block-L-PPO-1701-1",
+      "D-main-M-BC-1701-1",
+      "D-main-M-RL-1701-1",
+      "D-r59-1702",
+      "B-block-L-PPO-1702-1",
+      "D-main-M-BC-1703-1",
+      "B-block-L-PPO-1703-1",
+      "D-main-M-RL-1703-1",
+      "B-block-L-BC-1703-1",
+      "D-r59-1703"
+    ],
+    "native_reserved": 18,
+    "heavy_gpu_reserved": 1,
+    "heavy_gpu_limit": 3
+  },
+  "forecast_scope": "Conditional scenarios, including alternatives that actual admission/closure decisions can subsequently rule out. Not a guarantee or an automatic stop rule."
+}
