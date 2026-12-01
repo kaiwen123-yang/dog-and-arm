@@ -6,6 +6,8 @@ MM03 当前执行入口（AutoDL，2026-11-26）。代码 /root/autodl-tmp/dog-a
 
 2026-11-30，视觉桥的输入按原顺序分块上传，冻结的视觉编码器按原批长执行。是否启用见 AutoDL 的 resources/bridge_exposures.json，当前数据与抽查见 performance/20261130-bridge-exposures/。 若第三个种子的整组训练无法同时容纳，调度器可按原种子锁、相同的行为克隆配置及实测内存余量，仅提前该种子原定的 2,048 次 D23 行为克隆更新。服务器 storage/ 和 H 盘“00_目录与恢复”中的本批回执给出已归档的原路径、回放与恢复索引。 策略推理服务在批长 15、16 时使用相同批宽的常规 GPU 前向，其余批宽沿用原调度。
 
+2026-12-01，用户要求第 104 轮结束后暂停检查。读取 B/review_pause.json 查看状态，分轮判定、权重和逐案结果见发布目录 review/r104/。检查完成且用户明确要求继续时，运行 .venv/bin/python -m scripts.multimodal.mm03_review_pause resume --root /root/autodl-tmp/mm03-20261126 --round 104；程序回到已核验的工作块并执行原有继续或收尾判定。
+
 接续 kaiwen123-yang/dog-and-arm，执行 MM03：稳定轮腿层、完整多模态任务与真实物理前向模型优化。用户已授权项目内实现、仿真实验、普通提交和推送；桌面 Piper 由用户择时，本轮真实 M1/Piper 运动命令为 0。
 
 先读 AGENTS.md、PROJECT_STATE.md 顶部、DAILY_WORK_LOG.md 最新北京时间记录，以及：

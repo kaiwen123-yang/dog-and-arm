@@ -68,6 +68,18 @@ def state_file(root, name):
     return root/"status"/f"{name}.json"
 
 
+def review_paused(root):
+    return read(root/"B/review_pause.json").get("state") == "paused"
+
+
+def review_holds_unit(root, name):
+    if name not in ("B", "inference") or not review_paused(root):
+        return False
+    if name == "B":
+        return True
+    return all(read(state_file(root, lane)).get("state") == "complete" for lane in ("A", "C", "video"))
+
+
 def runtime_environment(root):
     env = dict(os.environ)
     env.pop("PYTHONHOME", None)
@@ -90,6 +102,8 @@ def unit_command(name, root, config):
 def worker(root, name):
     lock = acquire(root/"locks"/(name+".lock"))
     if lock is None:
+        return 0
+    if review_holds_unit(root, name):
         return 0
     dest = state_file(root, name)
     previous = read(dest)
@@ -116,11 +130,14 @@ def worker(root, name):
     except Exception as error:
         record["error"] = repr(error)
         rc = 1
-    record.update(state="complete" if rc==0 else "failed", exit_code=rc, ended_beijing=now())
+    state = "complete" if rc == 0 else "failed"
+    if review_holds_unit(root, name) and (rc == 0 or (name == "inference" and rc == -signal.SIGTERM)):
+        state = "paused"
+    record.update(state=state, exit_code=rc, ended_beijing=now())
     write(hist,record)
     write(dest,record)
     print(now(), name, record["state"], "exit", rc, flush=True)
-    return rc
+    return 0 if state == "paused" else rc
 
 
 def registered_parent():
@@ -180,6 +197,9 @@ def supervise(args):
     root = args.root.resolve()
     for folder in ("locks","status","attempts","logs","requests","service"):
         (root/folder).mkdir(mode=0o700, parents=True,exist_ok=True)
+    if review_holds_unit(root, "inference"):
+        print("MM03 is paused for review", flush=True)
+        return 0
     lock = acquire(root/"locks/supervisor.lock")
     if lock is None:
         for name in UNITS:
@@ -222,7 +242,8 @@ def supervise(args):
             if name not in requested:
                 continue
             rec = records[name]
-            if alive(rec) or name in children or (name!="inference" and rec.get("state")=="complete"):
+            if (alive(rec) or name in children or review_holds_unit(root, name)
+                    or (name!="inference" and rec.get("state")=="complete")):
                 requested.discard(name)
                 continue
             if name not in ("inference", "video") and not ready:
@@ -233,6 +254,7 @@ def supervise(args):
             write(root/"resources/latest.json",resource_sample(root))
             last_resource=time.monotonic()
         terminal = all(records[name].get("state") in ("complete","failed") or
+                       (records[name].get("state")=="paused" and review_holds_unit(root,name)) or
                        (records[name].get("state")=="running" and not alive(records[name]))
                        for name in LANES)
         service_down = (not alive(records["inference"]) and "inference" not in children
@@ -245,12 +267,18 @@ def supervise(args):
     # The CUDA service has no training state; release it only after all clients have left.
     service=read(state_file(root,"inference"))
     if alive(service):
-        os.kill(service["pid"],signal.SIGTERM)
+        if review_holds_unit(root,"inference"):
+            from scripts.multimodal.mm03_rotate import wait_idle
+            wait_idle(service,root)
+        else:
+            os.kill(service["pid"],signal.SIGTERM)
     if "inference" in children:
         children["inference"].wait()
     final = {name:read(state_file(root,name)).get("state","not_started") for name in LANES}
-    code = int(any(v!="complete" for v in final.values()))
-    write(state_file(root,"supervisor"),{**start,"state":"failed" if code else "complete",
+    paused = final["B"] == "paused" and review_holds_unit(root, "inference")
+    code = int(any(v != "complete" and not (paused and lane == "B") for lane,v in final.items()))
+    final_state = "failed" if code else ("paused" if paused else "complete")
+    write(state_file(root,"supervisor"),{**start,"state":final_state,
                                          "ended_beijing":now(),"units":final,"exit_code":code})
     return code
 
@@ -274,6 +302,9 @@ def main():
         parser.error("--unit is required")
     if args.action=="unit":
         return worker(args.root,args.unit)
+    if review_holds_unit(args.root, args.unit):
+        print("MM03 is paused for review", flush=True)
+        return 0
     enqueue(args.root,args.unit)
     print("Queued",args.unit,"for the active/next supervisor")
     return 0

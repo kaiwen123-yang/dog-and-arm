@@ -608,6 +608,25 @@ def snapshot(root,repo,milestone):
                         f"{archived_now['source_unique_bytes_released']/2**30:.2f} GiB。")
         manifest["november30_archive"] = "execution/storage/batch_20261130.json"
         slimcopy(archive_batch,out/manifest["november30_archive"])
+    review=read(root/"B/review_pause.json")
+    review_note=""
+    if review.get("state")=="paused":
+        from scripts.multimodal.mm03_review_results import materialize_review
+        number=review["after_round"]
+        folder=Path("review")/f"r{number:02d}"
+        details,review_files=materialize_review(root,number)
+        for file in review_files:
+            slimcopy(file,out/folder/file.name)
+        manifest["status"]="paused_for_review"
+        manifest["round_review"]=(folder/f"MM03-r{number}-review.md").as_posix()
+        manifest["review_pause"]=review
+        dev=details["results"]["development"]
+        reg=details["results"]["regression"]
+        review_note=(f"第 {number} 轮已按用户要求暂停。开发评测完整成功 {dev['success']}/{dev['cases']}，"
+                     f"公开回归完整成功 {reg['success']}/{reg['cases']}。")
+    else:
+        manifest.pop("round_review",None)
+        manifest.pop("review_pause",None)
     write(out/"manifest.json",manifest)
     write(out/"budget.json",cost)
     (out/"physical_cases.jsonl").write_text("".join(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\n" for r in rows))
@@ -642,6 +661,8 @@ def snapshot(root,repo,milestone):
     if speed:
         report+=["## 训练吞吐",paragraph(speed),
                  f"[等预算阶段、实际GPU采样和数值对照](../{OUT.as_posix()}/performance/summary.json)"]
+    if review_note:
+        report.append(review_note+f" [本轮成果、逐案结果与权重索引](../{OUT.as_posix()}/{manifest['round_review']})")
     if compare_text:
         report+=[compare_text+f" [逐分钟数据与完成时间估算](../{OUT.as_posix()}/performance/cf32_concurrency/README.md)"]
     if latency_text:
@@ -724,7 +745,7 @@ def snapshot(root,repo,milestone):
     current_native = native_note.replace("](../"+OUT.as_posix(),"]("+OUT.as_posix())
     speed_note=(current_native+" ") if current_native else (resource_note+" ") if resource_note else (latency_text+" ") if latency_text else ""
     entry=(f"{start}\n## {stamp[:16].replace('T',' ')} 北京时间 · MM03 实际进度\n\n{summary} "
-           f"云端 {status}。训练输入、候选模型与优化器位于 {root}。{archive_text}"
+           f"云端 {status}。{review_note}训练输入、候选模型与优化器位于 {root}。{archive_text}"
            f"{speed_note}[实测报告]({REPORT.as_posix()}) · [恢复清单]({OUT.as_posix()}/manifest.json)\n{end}")
     if i<0:
         title,rest=s.split("\n",1);s=title+"\n\n"+entry+"\n"+rest
@@ -742,6 +763,8 @@ def snapshot(root,repo,milestone):
                 f"已结束且有回执的物理回合 {len(rows):,} 个，累计 {cost['episode_substeps']:,} 子步。"
                 f"额外真前向、恢复短窗、方向检查及在跑进程分别见[账本]({OUT.as_posix()}/budget.json)"
                 f"与[恢复清单]({OUT.as_posix()}/manifest.json)。发布时保留原始轨迹、完整包及各次退出日志。\n")
+        if review_note and "暂停检查" in milestone:
+            f.write("\n"+review_note+f" [第 {review['after_round']} 轮检查]({OUT.as_posix()}/{manifest['round_review']})\n")
         if archive_text and "H盘历史过程归档" in milestone:
             f.write("\n"+archive_text+f" [本批回执]({OUT.as_posix()}/{manifest['november30_archive']})\n")
         if speed and "提速" in milestone:

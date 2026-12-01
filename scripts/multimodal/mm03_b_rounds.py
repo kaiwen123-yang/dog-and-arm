@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from scripts.multimodal.mm03_b_parallel import SeedOptimizers, allocation
+from scripts.multimodal.mm03_review_pause import pause_at_block, restart_round
 from scripts.multimodal.mm03_b import (SEEDS, TASKS, TRAIN, REPO, REG, TORCH, batch, emit,
                                        freeze_file, read)
 
@@ -642,7 +643,7 @@ def longitudinal(root, workers):
     if (root/"B"/"completion.json").exists():
         return
     prepare(root,workers)
-    r=1
+    r=restart_round(root)
     selection_path=root/"C"/"selection.json"
     while True:
         selection=current_selection(root)
@@ -656,6 +657,8 @@ def longitudinal(root, workers):
         methods=METHODS if variant else BASE
         decision=matched_progress(root,r,methods)
         emit(round_dir(root,r)/"block.json",decision)
+        if pause_at_block(root,r):
+            return
         if r<8:
             r+=1
             continue

@@ -11,7 +11,7 @@ import time
 import traceback
 
 from scripts.multimodal.mm03_first import deliver
-from scripts.multimodal.mm03_launch import DEFAULT, alive, enqueue, read, write, now
+from scripts.multimodal.mm03_launch import DEFAULT, alive, enqueue, read, review_holds_unit, write, now
 from scripts.multimodal.mm03_report import OUT, REPORT, SLUG, snapshot
 
 
@@ -51,6 +51,8 @@ def recover_failed(root):
     supervisor=read(root/"status/supervisor.json")
     queued=False
     for name in ("inference","B","C"):
+        if review_holds_unit(root,name):
+            continue
         rec=read(root/f"status/{name}.json")
         if rec.get("state")!="failed" or alive(rec):
             continue
@@ -141,6 +143,9 @@ def reached(root):
         milestones.append("第96轮视觉桥曝光输入与实训耗时")
     if (root/"storage/batch_20261130.json").is_file():
         milestones.append("11月30日H盘历史过程归档与续训核验")
+    review=read(root/"B/review_pause.json")
+    if review.get("state")=="paused" and read(root/"status/B.json").get("state")=="paused":
+        milestones.append(f"第{review['after_round']}轮暂停检查")
     return milestones
 
 
@@ -171,6 +176,10 @@ def publish(root,repo,extra=None):
     (root/"publication").mkdir(exist_ok=True)
     with (root/"publication/publish.lock").open("a") as lock:
         fcntl.flock(lock.fileno(),fcntl.LOCK_EX)
+        review=read(root/"B/review_pause.json")
+        if review.get("state")=="paused":
+            from scripts.multimodal.mm03_review_results import materialize_review
+            materialize_review(root,review["after_round"])
         finish_pending(root,repo)
         names=[x for x in reached(root) if x not in read(root/"publication/published.json")]
         if extra and extra not in read(root/"publication/published.json"):
@@ -198,8 +207,9 @@ def main():
     a=p.parse_args()
     if a.action=="once":
         from scripts.multimodal.mm03_resources import update
-        update(a.root)
-        deliver(a.root)
+        if not review_holds_unit(a.root,"inference"):
+            update(a.root)
+            deliver(a.root)
         publish(a.root,a.repo,a.milestone)
         return
     (a.root/"publication").mkdir(exist_ok=True)
@@ -215,6 +225,12 @@ def main():
             try:
                 if version!=[p.stat().st_mtime_ns for p in modules]:
                     os.execv(sys.executable,[sys.executable,"-u","-m","scripts.multimodal.mm03_publish",*sys.argv[1:]])
+                if review_holds_unit(a.root,"inference"):
+                    if time.monotonic()-last_attempt>35:
+                        last_attempt=time.monotonic()
+                        publish(a.root,a.repo)
+                    time.sleep(5)
+                    continue
                 from scripts.multimodal.mm03_resources import update
                 update(a.root)
                 recover_failed(a.root)

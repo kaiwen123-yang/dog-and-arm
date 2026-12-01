@@ -12,7 +12,7 @@ from scripts.multimodal.mm03_b import SEEDS
 from scripts.multimodal.mm03_b_parallel import GIB,GPU_HEADROOM,HOST_HEADROOM,GPU_WORK_PER_OPTIMIZER,estimated_row_bytes,host_memory
 from scripts.multimodal.mm03_b_rounds import fit_round, low_for, previous, round_bc_spec, stage
 from scripts.multimodal.mm03_elastic import busy,eight_compute_headroom,native_pools
-from scripts.multimodal.mm03_launch import DEFAULT,alive,now,pid_stamp,read,runtime_environment,write
+from scripts.multimodal.mm03_launch import DEFAULT,alive,now,pid_stamp,read,review_paused,runtime_environment,write
 
 
 def admission_bounds(cap, ownership, *, bc_only=False):
@@ -159,7 +159,8 @@ def attempt(root, folder):
 def watch(root):
     policy=root/"resources/early_d23.json"
     last_issue=None
-    while read(policy).get("enabled") and not (root/"B/candidate_freeze.json").exists() and not (root/"B/completion.json").exists():
+    while (read(policy).get("enabled") and not review_paused(root) and not (root/"B/candidate_freeze.json").exists()
+           and not (root/"B/completion.json").exists()):
         try:
             if alive(read(root/"status/B.json")) and read(root/"C/selection.json").get("selected_model_variant")=="CF32":
                 folders=(p.parent for p in (root/"B/rounds").glob("r*/phase_capacity.json") if p.parent.name[1:].isdigit())
