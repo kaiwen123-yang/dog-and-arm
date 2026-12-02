@@ -76,10 +76,10 @@ def directions(seed,common,actor,wm):
 def screen():
     parent=read(ROOT/"D/CUR-block2.json")
     result={}
-    loss=ROOT/"E/screen-recovery/original-attempt.json"
+    lost_attempt=ROOT/"E/screen-recovery/original-attempt.json"
     decision=ROOT/"E/screen-recovery/decision.json"
     # Unaffected registered arms run first. Only the lost matched clone needs a budget decision.
-    order=(*SEEDS[1:],SEEDS[0]) if loss.exists() else SEEDS
+    order=(*SEEDS[1:],SEEDS[0]) if lost_attempt.exists() else SEEDS
     for seed in order:
         src=parent["parents"][str(seed)]
         if digest(src["checkpoint"])!=src["sha256"]:raise ValueError("Changed CUR block 2")
@@ -88,11 +88,11 @@ def screen():
         a=Residual(dim).cuda();a.load_state_dict(cp["actor_weights"]);a.yaw_limit=1
         direc=directions(seed,cp,a,wm)
         common,membership=bc_pool(cp["identity"],seed,2);four={}
-        branches=("H8","no-WM") if loss.exists() and seed==1701 else ("no-WM","H8")
+        branches=("H8","no-WM") if lost_attempt.exists() and seed==1701 else ("no-WM","H8")
         for branch in branches:
             loc=ROOT/f"E/{seed}/pair/{branch}";loc.mkdir(parents=True,exist_ok=True)
             file=loc/"deploy.pt";a0=deepcopy(a)
-            if seed==1701 and branch=="no-WM" and loss.exists() and not file.exists():
+            if seed==1701 and branch=="no-WM" and lost_attempt.exists() and not file.exists():
                 import time
                 while not decision.is_file():time.sleep(3)
                 recovery=read(decision)
