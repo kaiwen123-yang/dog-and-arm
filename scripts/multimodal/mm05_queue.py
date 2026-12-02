@@ -53,10 +53,11 @@ def catalog():
 
 def jobs():
     from scripts.multimodal.mm05_telemetry import sample
-    from scripts.multimodal.mm05_pace import update as delivery_pace
+    import importlib
+    from scripts.multimodal import mm05_pace
     import subprocess
     try:
-        sample();delivery_pace()
+        sample();importlib.reload(mm05_pace).update()
     except (OSError,subprocess.SubprocessError) as error:
         # An unavailable resource counter cannot cancel a paid physics job.
         from scripts.multimodal.mm05_common import write
@@ -73,7 +74,6 @@ def jobs():
             return proc.status()!=psutil.STATUS_ZOMBIE and abs(proc.create_time()-r["process_start"])<.01
         except psutil.NoSuchProcess:return False
     entries=list(catalog())
-    import importlib
     from scripts.multimodal import mm05_allocation
     entries=importlib.reload(mm05_allocation).reservations(entries)
     def order(job):

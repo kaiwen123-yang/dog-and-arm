@@ -5,8 +5,8 @@ from pathlib import Path
 import time
 from scripts.multimodal.mm05_common import ROOT,read,write
 
-DELIVERY=datetime.fromisoformat("2026-12-03T22:00:00+08:00")
-FINAL_ALLOWANCE=2*3600
+DELIVERY=datetime.fromisoformat("2026-12-03T12:00:00+08:00")
+FINAL_ALLOWANCE=4*3600
 
 
 def recent_lines(path,byte_limit=512*1024):
@@ -23,7 +23,9 @@ def gate(name):
 
 def update():
     output=ROOT/"F/delivery-pace.json"
-    if output.exists() and time.time()-output.stat().st_mtime<120:return
+    if output.exists() and time.time()-output.stat().st_mtime<120:
+        previous=read(output)
+        if previous.get("delivery_requested")==DELIVERY.isoformat() and previous.get("planning_final_hours")==FINAL_ALLOWANCE/3600:return
     source=ROOT/"F/throughput.jsonl"
     if not source.exists():return
     samples=recent_lines(source)
