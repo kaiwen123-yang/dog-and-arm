@@ -117,6 +117,23 @@ def build(frozen):
     opt_out=decision.exists() and read(decision)["choice"]=="retain_original_cap"
     screening=[torch.load(ROOT/f"E/{s}/pair/{method}/deploy.pt",map_location="cpu",weights_only=False)
                for s in SEEDS for method in ("no-WM","H8") if not (opt_out and s==1701 and method=="no-WM")]
+    allowance=read(decision) if decision.exists() else {}
+    screen_cost=sum(p["BC"] for p in screening)+lost_bc
+    baseline_allowance=len(SEEDS)*2*256
+    if screen_cost>baseline_allowance+allowance.get("extra_BC_max",0):
+        raise ValueError(("E screen BC budget",screen_cost))
+    screen_cases=0
+    for s in SEEDS:
+        for method in ("no-WM","H8"):
+            if opt_out and s==1701 and method=="no-WM":continue
+            d=ROOT/f"E/{s}/pair/{method}/development"
+            cases=read(d/"cases.json")["cases"]
+            identities=set()
+            for f in cases:
+                x=read(f);identities.add((x["scene"],x["side"],x["goal"]))
+                if x["teacher_steps"] or x["origin"]!="frame0" or not x["terminated"]:raise ValueError(f)
+            if len(identities)!=8 or len(cases)!=8:raise ValueError(("incomplete original screen suite",d))
+            screen_cases+=len(cases)
     ledger=dict(chains=rows,enhancements=branches,formal_physics=formal_physics(frozen),heldout_opened=report["heldout_opened"],
         total_retained_student_decisions=sum(r["student_decisions"] for r in rows),student_substeps=sum(r["student_substeps"] for r in rows),
         separate_costs=dict(training_teacher_substeps=prefixes["teacher_substeps"],snapshot_check_new_native_substeps=prefixes["new_validation_substeps"],
@@ -124,7 +141,7 @@ def build(frozen):
             E_raw_student_probe_substeps=student,E_teacher_recovery_substeps=teacher,E_direction_substeps=direction,
             E_WM_updates=sum(read(ROOT/f"E/{s}/fit.json")["WM_updates"] for s in SEEDS),E_bridge_updates=sum(read(ROOT/f"E/{s}/fit.json")["bridge_updates"] for s in SEEDS),
             E_matched_screen_BC=sum(p["BC"] for p in screening)+lost_bc,E_screen_BC_retained=sum(p["BC"] for p in screening),
-            E_screen_BC_unretained=lost_bc,E_screen_budget_decision=read(decision) if decision.exists() else None,E_H8_screen_actor_updates=sum(p["model_derived_updates"] for p in screening),
+            E_screen_BC_unretained=lost_bc,E_screen_cases=screen_cases,E_screen_budget_decision={k:v for k,v in allowance.items() if k!="user_authorization"},E_H8_screen_actor_updates=sum(p["model_derived_updates"] for p in screening),
             C_supervised_updates=sum(read(ROOT/f"C/{s}/ready.json")["supervised_updates"] for s in SEEDS),GPU_shape_calibration=gpu,
             GPU_backend_pair_substeps=read(ROOT/"F/backend-comparison.json")["GPU_paid_substeps"]),
         old_uncommitted_partial_physics_at_initial_D_error=None,raw_retention=read(ROOT/"F/early-retention.json")["native_missing_episodes"],
