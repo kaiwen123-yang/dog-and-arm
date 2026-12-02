@@ -22,9 +22,14 @@ class Pool:
         self.procs=[subprocess.Popen([str(REPO/".venv/bin/python"),"-u","-m","scripts.multimodal.mm05_native"],
             cwd=REPO,stdin=subprocess.PIPE,stdout=subprocess.PIPE) for _ in range(count)]
 
-    def rpc(self,messages):
+    def submit(self,messages):
         for k,msg in messages.items():send(self.procs[k].stdin,msg)
-        return {k:receive(self.procs[k].stdout) for k in messages}
+
+    def receive(self,keys):
+        return {k:receive(self.procs[k].stdout) for k in keys}
+
+    def rpc(self,messages):
+        self.submit(messages);return self.receive(messages)
 
     def close(self):
         for p in self.procs:

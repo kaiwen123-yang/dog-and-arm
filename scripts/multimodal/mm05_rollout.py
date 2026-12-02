@@ -92,7 +92,7 @@ class Sampler:
         self.width=len(pool.procs)
         if previous:self.restore(previous)
 
-    def clear(self,k,restored):
+    def next_job(self,k,restored):
         count=self.starts[int(restored)];self.starts[int(restored)]+=1
         if restored:
             points=sorted(self.points,key=lambda p:(p["tick"]%25!=0,p["phase_group"],p["scene"],p["side"],p["goal"]))
@@ -115,13 +115,24 @@ class Sampler:
              origin=point["source"] if restored else "frame0",prefix_ticks=point["tick"] if point else 0,
              starting_group=point["phase_group"] if point else None,starting_event_count=point["actual_phase"] if point else 0,
              checkpoint=str(self.behavior),sha=self.sha,rng_seed=self.seed+self.serial)
-        self.group.reset({k:instruction(side,goal)})
-        if point:prefix(self.group,k,point)
-        msg=("reset",job,point["path"]) if point else ("reset",job)
-        self.obs[k]=self.pool.rpc({k:msg})[k]
-        self.feat[k]=self.group.collect_features({k:self.obs[k]})[k]
-        self.jobs[k]=dict(job=job,case=str(self.folder/"episodes"/name),versions=[],point=point)
-        self.paths.pop(k,None)
+        return job,point
+
+    def fill(self,keys):
+        if not keys:return
+        choices={k:self.next_job(k,self.course and k%2==1) for k in keys}
+        self.pool.submit({k:(("reset",j,p["path"]) if p else ("reset",j)) for k,(j,p) in choices.items()})
+        # These native resets and host-side policy history restorations are independent.
+        # Reserve all episode IDs in their old deterministic order before running either side.
+        for k,(job,point) in choices.items():
+            self.group.reset({k:instruction(job["side"],job["goal"])})
+            if point:prefix(self.group,k,point)
+        observations=self.pool.receive(keys)
+        self.obs.update(observations)
+        # Keep the original one-slot reset inference: already-running lanes are untouched.
+        for k,(job,point) in choices.items():
+            self.feat[k]=self.group.collect_features({k:observations[k]})[k]
+            self.jobs[k]=dict(job=job,case=str(self.folder/"episodes"/job["id"]),versions=[],point=point)
+            self.paths.pop(k,None)
 
     def chunk(self,dest,behavior,actor,credits,terminal_block=False):
         self.behavior=behavior;self.sha=digest(behavior)
@@ -135,11 +146,11 @@ class Sampler:
         rows=[];kinds=[]; completions=[]
         while any(quotas.values()):
             keys=[k for k in quotas if quotas[k]]
-            for k in keys:
-                if k not in self.obs:self.clear(k,self.course and k%2==1)
+            self.fill([k for k in keys if k not in self.obs])
             a=act(self.group,self.feat,keys,self.rng,self.method!="M05-BC",actor)
             succ=self.pool.rpc({k:("step",v["action"]) for k,v in a.items()})
             next_feat=self.group.collect_features(succ)
+            finishing={}
             for k in keys:
                 run=self.jobs[k];j=run["job"];o=succ[k];quotas[k]-=1
                 trunc=terminal_block and quotas[k]==0 and not o["done"]
@@ -154,12 +165,15 @@ class Sampler:
                 if not run["versions"] or run["versions"][-1][1]!=str(behavior):run["versions"].append((self.obs[k]["steps"],str(behavior)))
                 if o["done"] or trunc:
                     path=Path(run["case"]);keep=(j["origin"]=="frame0")
-                    result=self.pool.rpc({k:("finish",str(path),keep,trunc)})[k]
-                    write(path/"behavior.json",dict(versions=run["versions"],exploration=self.method!="M05-BC",seed=self.seed))
-                    if result["success"] and j["origin"]=="frame0":on_success(result,path,behavior)
-                    completions.append(str(path/"result.json"))
-                    for container in (self.jobs,self.obs,self.feat,self.paths):container.pop(k,None)
+                    finishing[k]=("finish",str(path),keep,trunc)
                 else:self.obs[k]=o;self.feat[k]=next_feat[k]
+            finished=self.pool.rpc(finishing)
+            for k,result in finished.items():
+                run=self.jobs[k];path=Path(run["case"])
+                write(path/"behavior.json",dict(versions=run["versions"],exploration=self.method!="M05-BC",seed=self.seed))
+                if result["success"] and run["job"]["origin"]=="frame0":on_success(result,path,behavior)
+                completions.append(str(path/"result.json"))
+                for container in (self.jobs,self.obs,self.feat,self.paths):container.pop(k,None)
         path=shard(dest,rows,self.group.id,self.sha,
              observer_sha=getattr(self.group.observer,"source_sha",None),adapter_sha=getattr(self.group.adapter,"source_sha",None))
         if self.method=="M05-BC":
@@ -167,7 +181,8 @@ class Sampler:
             if valid:
                 fields=("state","base","label")+(("observed_base",) if self.group.observer is not None else ())
                 np.savez_compressed(Path(dest)/"common_labels.npz",**{k:np.stack([r[k] for r in valid]) for k in fields})
-        self.paths.update({k:str(Path(dest)/f"native-{k}.pkl") for k in self.obs})
+        from scripts.multimodal.mm05_snapshot_codec import delta_path
+        self.paths.update({k:str(delta_path(Path(dest),k)) for k in self.obs})
         self.pool.rpc({k:("capture",self.paths[k]) for k in self.obs})
         return path,dict(students=len(rows),substeps=sum(r["substeps"] for r in rows),frame0=kinds.count("frame0"),
            restored=len(rows)-kinds.count("frame0"),terminal=sum(r["terminated"] for r in rows),

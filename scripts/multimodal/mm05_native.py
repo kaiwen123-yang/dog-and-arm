@@ -231,7 +231,11 @@ def serve():
 def write_snapshot(path,value):
     p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
     temp=p.with_name("."+p.name+f".{os.getpid()}.part")
-    with temp.open("wb") as f: pickle.dump(value,f,protocol=5)
+    with temp.open("wb") as f:
+        if p.suffix==".zst":
+            from scripts.multimodal.mm05_snapshot_codec import compress
+            f.write(compress(pickle.dumps(value,protocol=5)))
+        else:pickle.dump(value,f,protocol=5)
     temp.replace(p)
 
 
@@ -239,7 +243,12 @@ def read_snapshot(path):
     from collections import defaultdict
     chain=[]
     while path:
-        with Path(path).open("rb") as f: value=pickle.load(f)
+        p=Path(path)
+        with p.open("rb") as f:
+            if p.suffix==".zst":
+                from scripts.multimodal.mm05_snapshot_codec import decompress
+                value=pickle.loads(decompress(f.read()))
+            else:value=pickle.load(f)
         chain.append(value);path=value.get("writer_parent")
     arrays=defaultdict(list)
     for snap in reversed(chain):

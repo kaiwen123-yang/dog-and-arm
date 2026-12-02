@@ -44,7 +44,12 @@ def push(message,paths,receipt):
                 subprocess.run(["git","merge-base","--is-ancestor",sha,remote],check=True,cwd=REPO)
                 if git("rev-parse",f"{sha}:results/multimodal/mm05_20261202/manifest.json")!=git("rev-parse",f"{remote}:results/multimodal/mm05_20261202/manifest.json"):
                     raise RuntimeError("Remote manifest changed during readback")
-                write(receipt,dict(commit=sha,remote_main=remote,verified=now(),files=[str(x.relative_to(REPO)) for x in paths],
+                names=sorted({str(x.relative_to(REPO)) for x in paths})
+                sent=git("ls-tree","-r",sha,"--",*names)
+                fetched=git("ls-tree","-r",remote,"--",*names)
+                if sent!=fetched or len(fetched.splitlines())!=len(names):raise RuntimeError("Remote payload readback mismatch")
+                write(receipt,dict(commit=sha,remote_main=remote,verified=now(),files=names,
+                                   verified_payload_git_objects=fetched.splitlines(),
                                    manifest_blob=git("rev-parse",f"{remote}:results/multimodal/mm05_20261202/manifest.json")))
                 return sha
             except subprocess.CalledProcessError as e:
@@ -182,6 +187,20 @@ def state_files(final=False):
     if sample.exists():
         example=read(sample)
         lines.extend(["","[先行训练原速视频](../"+example["video"]+")取自首轮三个种子的真实失败回合。首败为 "+example["reason"]+"，物理时长 "+f"{example['render']['physical_duration_s']:.2f} s。"])
+    if final and (PUB/"final-ledger.json").exists():
+        actual=read(PUB/"final-ledger.json")
+        lines.extend(["","## 真实采样与增强分支","",
+            f"各已消费工作块共保留 {actual['total_retained_student_decisions']:,} 个有效学生决策及 {actual['student_substeps']:,} 个学生物理子步。未确认的早期中断额外成本单列为 NA。",
+            "", "|处理|准入|完成工作块|增强学生决策|共同对照决策|","|---|---|---:|---:|---:|"])
+        for label,row in actual["enhancements"].items():
+            lines.append(f"|{label}|{row['status']}|{row['blocks']}|{row['student_decisions'] if row['admitted'] else 'NA'}|{row['paired_control_decisions'] if row['admitted'] else 'NA'}|")
+        lines.extend(["","## 原判顺序进展和停稳","",
+            "下表依次为驶近、停稳、到达把手、抓取、开门、保持、释放、撤臂、释放后停稳、收臂、撤底盘、最终停稳。",
+            "","|方法|划分|回合|各事件达成次数|最长连续停稳/s|终止站位误差 P95/m|","|---|---|---:|---|---:|---:|"])
+        for row in actual["formal_physics"]:
+            counts=" / ".join(map(str,row["event_reach"]))
+            lines.append(f"|{row['method']}|{row['split']}|{row['cases']}|{counts}|{row['peak_settle_s']:.3f}|{row['terminal_station_m_p95']:.4f}|")
+        lines.extend(["","各轮真实支撑载荷极值、失载时长、双指接触子步、每种子的训练与恢复成本及未执行项见[最终工作量账本](../results/multimodal/mm05_20261202/final-ledger.json)。代表片段的选片依据和原始轨迹见[视频索引](../results/multimodal/mm05_20261202/videos.json)。"])
     if (PUB/"acceleration.json").is_file():
         lines.extend(["","[D54 调度与生产吞吐](MM05_D54_THROUGHPUT_20261202.md)"])
     REPORT.write_text("\n\n".join(lines[:6])+"\n\n"+"\n".join(lines[6:])+"\n")
@@ -263,12 +282,14 @@ def videos(frozen):
                 reason=counts.most_common(1)[0][0];group=sorted(((r["physics_steps"],str(p),p) for p,r in rows if (r["first_failure"] or {}).get("reason")==reason))
                 selected.append(("median-failure",group[(len(group)-1)//2][2]))
             selected.append(("deepest",max(rows,key=lambda item:(item[1]["ordered_event_count"],-item[1]["closest_station_m"]))[0]))
-            seen=set()
-            for label,p in selected:
-                if p in seen:continue
-                seen.add(p);vid=PUB/f"videos/{method}-{role}-{label}.mp4";vid.parent.mkdir(parents=True,exist_ok=True)
+            successful=[p for p,r in rows if r["success"]]
+            if successful:selected.append(("first-full",min(successful,key=lambda p:(p.stat().st_mtime_ns,str(p)))))
+            picks={}
+            for label,p in selected:picks.setdefault(p,[]).append(label)
+            for p,labels in picks.items():
+                label=labels[0];vid=PUB/f"videos/{method}-{role}-{label}.mp4";vid.parent.mkdir(parents=True,exist_ok=True)
                 render(p,p.parent/"episode",vid,method+" "+role+" "+label,False)
-                table.append(dict(method=method,role=role,selection=label,path=str(vid.relative_to(REPO)),original_case=str(p),sha=digest(vid),metadata=str(vid.with_suffix(".json").relative_to(REPO))))
+                table.append(dict(method=method,role=role,selection=label,selection_rules=labels,path=str(vid.relative_to(REPO)),original_case=str(p),sha=digest(vid),metadata=str(vid.with_suffix(".json").relative_to(REPO))))
     write(PUB/"videos.json",table)
     return [PUB/"videos.json",*[REPO/x[k] for x in table for k in ("path","metadata")]]
 
@@ -336,7 +357,10 @@ def final():
     write(ROOT/"F/formal.json",dict(packages=rows,public_success=sum(x["public"]["success"] for x in rows),
         public_denominator=sum(x["public"]["denominator"] for x in rows),heldout_opened=opened,
         heldout_success=sum(x["heldout"]["success"] for x in rows) if opened else None,heldout_denominator=16*len(rows) if opened else None))
-    paths=state_files(True)+videos(frozen)
+    from scripts.multimodal.mm05_final_ledger import build as final_ledger
+    actual=final_ledger(frozen)
+    write(PUB/"final-ledger.json",actual)
+    paths=state_files(True)+videos(frozen)+[PUB/"final-ledger.json"]
     assets=[]
     for pattern in ("B/L05-*/*/block*/full.pt","C/*/*/full.pt","D/*/*/*/block*/full.pt","E/*/model.pt","F/GPU/*/block*/full.pt","D/bank/*/*.pkl"):
         for p in ROOT.glob(pattern):assets.append(dict(path=str(p),bytes=p.stat().st_size,sha256=digest(p)))
