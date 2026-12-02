@@ -41,6 +41,12 @@ def status():
             print(str(p.parent.relative_to(ROOT)),v.get("student",v.get("students")),"valid student decisions",r.get("updates",{k:v[k] for k in ("bc","ppo") if k in v}))
     if (ROOT/"F/throughput.json").exists():
         t=read(ROOT/"F/throughput.json");print("Resource window",round(t["window_s"],1),"seconds; GPU",t["gpu_busy_pct"],"percent, CPU",t["average_busy_cpu_cores"],"cores")
+    forecast=ROOT/"F/delivery-pace.json"
+    if forecast.exists():
+        p=read(forecast);floor=p["high_decisions_per_s_required_at_upper"]
+        print("High-level students/s over recent window",round(p["recent_high_decisions_per_s"],1),
+              "required for all remaining eligible/undecided work",round(floor,1) if floor is not None else "NA",
+              "hours reserved for final work",p["planning_final_hours"])
     print("A1:",(ROOT/"A/A1-main-low.json").exists(),"CUR block 2:",(ROOT/"D/CUR-block2.json").exists(),"held-out:",(ROOT/"F/heldout-open.json").exists())
 
 if __name__=="__main__":

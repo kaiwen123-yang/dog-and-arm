@@ -53,7 +53,14 @@ def catalog():
 
 def jobs():
     from scripts.multimodal.mm05_telemetry import sample
-    sample()
+    from scripts.multimodal.mm05_pace import update as delivery_pace
+    import subprocess
+    try:
+        sample();delivery_pace()
+    except (OSError,subprocess.SubprocessError) as error:
+        # An unavailable resource counter cannot cancel a paid physics job.
+        from scripts.multimodal.mm05_common import write
+        write(ROOT/"F/resource-sample-error.json",dict(error=str(error)))
     import psutil
     from scripts.multimodal.mm05_common import read,write
     def live(job):

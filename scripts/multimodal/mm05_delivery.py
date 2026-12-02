@@ -48,9 +48,14 @@ def push(message,paths,receipt):
                 sent=git("ls-tree","-r",sha,"--",*names)
                 fetched=git("ls-tree","-r",remote,"--",*names)
                 if sent!=fetched or len(fetched.splitlines())!=len(names):raise RuntimeError("Remote payload readback mismatch")
-                write(receipt,dict(commit=sha,remote_main=remote,verified=now(),files=names,
-                                   verified_payload_git_objects=fetched.splitlines(),
-                                   manifest_blob=git("rev-parse",f"{remote}:results/multimodal/mm05_20261202/manifest.json")))
+                verified=now()
+                result=dict(commit=sha,remote_main=remote,verified=verified,files=names,
+                            verified_payload_git_objects=fetched.splitlines(),
+                            manifest_blob=git("rev-parse",f"{remote}:results/multimodal/mm05_20261202/manifest.json"))
+                if Path(receipt)==ROOT/"F/published-final.json":
+                    from scripts.multimodal.mm05_pace import DELIVERY
+                    result.update(requested_delivery=DELIVERY.isoformat(),met_requested_delivery=datetime.fromisoformat(verified)<=DELIVERY)
+                write(receipt,result)
                 return sha
             except subprocess.CalledProcessError as e:
                 if git("diff","--name-only","--diff-filter=U"):raise RuntimeError("Concurrent conflicting main edits") from e

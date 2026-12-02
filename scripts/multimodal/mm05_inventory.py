@@ -51,7 +51,7 @@ def build():
             for name in sorted(names):
                 p=Path(base)/name
                 if p in (target,temp,ROOT/"F/assets-inventory.json") or p.is_symlink() or name.endswith((".lock",".part",".tmp")):continue
-                if p.parent==ROOT/"F" and name in ("status.json","throughput.json","throughput.jsonl","resources.jsonl","retention-live.json","native-cpu-usage.json"):continue
+                if p.parent==ROOT/"F" and name in ("status.json","throughput.json","throughput.jsonl","resources.jsonl","retention-live.json","native-cpu-usage.json","delivery-pace.json","resource-sample-error.json"):continue
                 if p.is_file():yield p
     with gzip.open(temp,"wt",encoding="utf-8",compresslevel=3) as out:
         for row in manifest_rows(files(),ROOT,stats):
