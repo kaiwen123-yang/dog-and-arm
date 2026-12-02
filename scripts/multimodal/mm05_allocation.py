@@ -19,8 +19,12 @@ def width(stage,block,seed,rotation,default):
         if key in old:return old[key]
         minimum=max([default,*old.values()])
         gpu=read_status()
-        allow=(int(Path("/sys/fs/cgroup/memory.max").read_text())-int(Path("/sys/fs/cgroup/memory.current").read_text())>16*2**30
-               and gpu.get("free_MiB",0)>12*1024)
+        cg=Path("/sys/fs/cgroup")
+        mem={k:int(v) for k,v in (line.split() for line in (cg/"memory.stat").read_text().splitlines())}
+        # Cold clean file pages from retained assets are reclaimable. Dirty pages and shmem remain charged.
+        reclaimable=max(0,mem.get("inactive_file",0)-mem.get("file_dirty",0)-mem.get("file_writeback",0)-mem.get("shmem",0))
+        available=int((cg/"memory.max").read_text())-int((cg/"memory.current").read_text())+reclaimable
+        allow=available>16*2**30 and gpu.get("free_MiB",0)>12*1024
         if rotation==0 and block==1:desired=3
         elif rotation<3 and block==1:desired=5
         else:desired=6
@@ -84,6 +88,14 @@ def reservations(entries):
     usage=measured_native().get("jobs",{})
     out=[]
     for name,module,args,deps,product,cpu,gpu in entries:
+        if name=="C-handoff" and (ROOT/"A/A1-main-low.json").exists() and (ROOT/"C/admission.json").exists():
+            same=read(ROOT/"A/A0-initial-parent.json")["selected"]==read(ROOT/"A/A1-main-low.json")["selected"]
+            if same or not read(ROOT/"C/admission.json")["admitted"]:
+                out.append((name,module,args,deps,product,0,0));continue
+        if name.startswith("D-enhance-"):
+            gate=ROOT/("C/handoff.json" if name.endswith("MEM") else "E/admission.json")
+            if gate.exists() and not read(gate)["admitted"]:
+                out.append((name,module,args,deps,product,0,0));continue
         if name.startswith("F-success-"):
             out.append((name,module,args,deps,product,0,gpu));continue
         if name.startswith(("B-L05-BC-","B-L05-PPO-")):minimum,maximum,initial=1.5,3.,1.8

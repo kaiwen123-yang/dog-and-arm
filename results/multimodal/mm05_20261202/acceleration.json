@@ -424,5 +424,67 @@
     "legacy_reader_fix": "An old package with only the default CUDA RNG now supplies that state to the new dedicated TD3 noise generator.",
     "replayed_training": 0
   },
-  "runnable_local_blocks": "Every native BC/PPO seed may continue its own second block once its own first full package and development scores exist."
+  "runnable_local_blocks": "Every native BC/PPO seed may continue its own second block once its own first full package and development scores exist.",
+  "production_memory_centers": {
+    "checks": [
+      {
+        "method": "M05-BC",
+        "origin": "frame",
+        "rows": 32,
+        "lane": 0,
+        "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block1/rollouts/00000/rows.npz",
+        "exact": true
+      },
+      {
+        "method": "M05-CUR",
+        "origin": "frame",
+        "rows": 32,
+        "lane": 0,
+        "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1701/block1/rollouts/00000/rows.npz",
+        "exact": true
+      },
+      {
+        "method": "M05-CUR",
+        "origin": "initial",
+        "rows": 32,
+        "lane": 1,
+        "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1701/block1/rollouts/00000/rows.npz",
+        "exact": true
+      },
+      {
+        "method": "M05-CUR",
+        "origin": "later",
+        "rows": 32,
+        "lane": 1,
+        "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1701/block1/rollouts/00004/rows.npz",
+        "exact": true
+      }
+    ],
+    "additional_substeps": 0,
+    "updates": 0
+  },
+  "guaranteed_family_matrix": {
+    "case_file": "/root/autodl-tmp/mm05-20261202/A/early-matrix-result.json",
+    "proof": {
+      "winner": "L05-BC",
+      "observed": {
+        "L05-BC": [
+          33,
+          31,
+          29
+        ],
+        "L05-PPO": [
+          17,
+          28
+        ]
+      },
+      "winner_score": 93,
+      "other_max": 85
+    },
+    "final_family": "L05-BC",
+    "final_low": "H9-old",
+    "paid_native_matrix_cases": 24,
+    "start_main": "2026-12-02T16:03:32+08:00",
+    "A1_readback": "57e0e8c59cbd11c50205fb5dd8ffb82dc5260667"
+  }
 }

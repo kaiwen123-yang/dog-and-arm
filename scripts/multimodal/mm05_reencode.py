@@ -71,7 +71,9 @@ def reencode(paths,group,folder):
 
 def adapted_bc(ident,seed,block,group,folder):
     fields={k:[] for k in ("state","base","label")}
-    for lane,ep in enumerate(data(ident,seed)):
+    teachers=data(ident,seed)
+    sources=[r["source"] for r in teachers]
+    for lane,ep in enumerate(teachers):
         key=signature([group.adapter.source_sha,ident["encoder_sha"],ep["source"],PROTOCOL,lane%16])
         path=ROOT/"inputs/memory-teacher-centers"/(key+".npy")
         path.parent.mkdir(parents=True,exist_ok=True)
@@ -93,4 +95,4 @@ def adapted_bc(ident,seed,block,group,folder):
         else:
             with np.load(p) as ar:
                 for k in fields:fields[k].append(ar["observed_base" if k=="base" else k])
-    return {k:torch.as_tensor(np.concatenate(v),device="cuda") for k,v in fields.items()}
+    return {k:torch.as_tensor(np.concatenate(v),device="cuda") for k,v in fields.items()},signature([*sources,*map(str,paths)])

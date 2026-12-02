@@ -52,10 +52,10 @@ class Chain:
         self.replay=Replay(self.ident,adapter_sha=getattr(adapter,"source_sha",None))
         self.rng=torch.Generator(device="cuda").manual_seed(seed+191)
         self.bc_rng=torch.Generator(device="cuda").manual_seed(seed+813*block)
-        self.bc,self.members=bc_pool(self.ident,seed,block)
         if self.adapter:
             from scripts.multimodal.mm05_reencode import adapted_bc
-            self.bc=adapted_bc(self.ident,seed,block,self.group,self.folder)
+            self.bc,self.members=adapted_bc(self.ident,seed,block,self.group,self.folder)
+        else:self.bc,self.members=bc_pool(self.ident,seed,block)
         self.course="CUR" in method
         self.do_q=method!="M05-BC"
         self.target=262144 if stage=="starter" else 524288
