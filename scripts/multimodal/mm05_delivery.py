@@ -221,15 +221,20 @@ def first_locked(which):
     source=read(ROOT/f"F/success/{which}.json")
     dest=ROOT/f"F/success/{which}-checks";dest.mkdir(parents=True,exist_ok=True)
     policy=Path(source["checkpoint"]);original=Path(source["case"])
+    first_signal=ROOT/"F/success/first.json"
+    if which!="first" and first_signal.exists():
+        earlier=read(first_signal)
+        if earlier["case"]==source["case"] and earlier["sha256"]==source["sha256"]:
+            # Both notifications can be queued in the same scheduler tick. Share the original
+            # verification lock before paying any reloads or rendering a second identical film.
+            first("first")
+            other=ROOT/"F/success/first-checks"
+            write(dest/"result.json",read(other/"result.json"))
+            write(dest/"published.json",read(other/"published.json"))
+            return
     from scripts.multimodal.mm03_videos import render
     video=PUB/f"videos/{which}-success-1080p25.mp4";video.parent.mkdir(parents=True,exist_ok=True)
     render(original,Path(source["episode"]),video,source["method"],False)
-    same=ROOT/"F/success/first-checks/result.json"
-    if which!="first" and same.exists() and read(same)["case"]==source["case"]:
-        result=read(same);write(dest/"result.json",result)
-        if (same.parent/"published.json").exists():write(dest/"published.json",read(same.parent/"published.json"))
-        else:push("Publish independently verified MM05 public success",[video,video.with_suffix(".json")],dest/"published.json")
-        return
     if not reservation(which+"-success",7,first=True):raise ValueError("Shared first-success confirmation budget exhausted")
     rows=[]
     for k in range(3):

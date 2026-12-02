@@ -1,5 +1,4 @@
 """Fixed 16-row FP32 inference graphs. Inactive lanes keep their previous causal state."""
-from contextlib import nullcontext
 import numpy as np
 import torch
 
@@ -33,10 +32,8 @@ class FixedTask:
         self.h=self.gs[:,:520].view(16,10,52);self.p=self.gs[:,520:750].view(16,10,23);self.t=self.gs[:,750:]
         self.state=torch.zeros(16,g.dim,device=g.device);self.base=torch.zeros(16,9,device=g.device)
         self.noise=torch.zeros_like(self.base)
-        self.mask=torch.zeros(16,dtype=torch.bool,device=g.device)
         self.rgb=torch.zeros(16,64,64,3,dtype=torch.uint8,device=g.device)
         self.depth=torch.zeros(16,64,64,device=g.device);self.valid=torch.zeros_like(self.depth,dtype=torch.bool)
-        self.mask_host=np.zeros(16,bool)
         self.names=("state","base","low_features150","causal")+(("observed_base",) if g.observer is not None else ())
         self.cuts=np.cumsum((g.dim,9,150,157)+((9,) if g.observer is not None else ()))[:-1]
 

@@ -15,6 +15,12 @@ def catalog():
                 yield f"B-{m}-{seed}-{block}","mm05_low",[seed,m,block],deps,b(m,seed,block),3,1 if m=="L05-PPO" and i==0 else 0
         dest=a1 if block==1 else "A/B2-handoff.json"
         yield f"A-handoff-{block}","mm05_handoff",[block],[b(m,s,block) for m in methods for s in SEEDS],dest,4,1
+    # A1 still requires six complete 40-case suites. Only the uniquely determined physical matrix can run early.
+    if not (ROOT/a1).exists():
+        from scripts.multimodal.mm05_common import read
+        passes={m:[read(p)["development"]["passed"] for p in (ROOT/"B"/m).glob("*/block1/result.json")] for m in methods}
+        if any(len(passes[m])==3 and sum(passes[m])>sum(passes[o])+40*(3-len(passes[o])) for m,o in (methods,methods[::-1])):
+            yield "A-guaranteed-family-matrix","mm05_handoff",["prefetch"],[a0],"A/early-matrix-result.json",4,0
     yield "F-gpu-starts","mm05_gpu_starts",[],[a0],"F/low-starts/ready.json",1,0
     yield "F-backend","mm05_warp",["compare"],[bank],"F/backend-comparison.json",3,1
     for i,seed in enumerate(SEEDS):
@@ -29,8 +35,12 @@ def catalog():
     yield "E-pair","mm05_world",["pair"],["E/model-ready.json","E/touch-complete.json","D/CUR-block2.json"],"E/admission.json",3,1
     yield "C-handoff","mm05_memory_handoff",[],[a1,"C/admission.json"],"C/handoff.json",3,0
     for method,receipt in (("MEM","C/handoff.json"),("WM","E/admission.json")):
-        yield "D-enhance-"+method,"mm05_task",[method],[receipt,"D/CUR-block2.json"],f"D/{method}/complete.json",3,1
-    yield "D-control","mm05_task",["control"],["D/main/complete.json","C/handoff.json","E/admission.json"],"D/control/complete.json",3,1
+        yield "D-enhance-"+method,"mm05_task",[method],[receipt,"D/CUR-block2.json","D/BC-block2-members.json"],f"D/{method}/complete.json",3,1
+    gates=("C/handoff.json","E/admission.json")
+    from scripts.multimodal.mm05_common import read
+    positive=[g for g in gates if (ROOT/g).is_file() and read(ROOT/g)["admitted"]]
+    control_deps=["D/review/M05-CUR/natural-stop.json",*(positive[:1] or gates)]
+    yield "D-control","mm05_task",["control"],control_deps,"D/control/complete.json",3,1
     yield "F-GPU","mm05_warp",["train"],["F/backend-comparison.json","F/low-starts/ready.json",a0],"F/GPU-train.json",0,1
     yield "F-GPU-native","mm05_gpu_local",["native"],[a1,"F/GPU-train.json"],"F/GPU-result.json",4,1
     for success in ("first","first-new-public"):

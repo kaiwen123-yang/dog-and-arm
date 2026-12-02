@@ -1,6 +1,5 @@
 """Share an 18-core native pool among resident worlds that frequently wait for GPU actions."""
 import os
-import time
 from pathlib import Path
 
 from scripts.multimodal.mm05_common import ROOT,REPO,read,write

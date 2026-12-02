@@ -68,14 +68,25 @@ def data(ident,seed,geometry=False):
     return [row for p in sorted(folder.glob("part*.pt")) for row in torch_load(p)]
 
 
+def common_labels(seed,block):
+    if block<=1:return []
+    parent=min(block-1,2)
+    if parent==2:
+        manifest=ROOT/f"D/frozen-BC-members/{seed}.json"
+        if manifest.exists():
+            rec=read(manifest)
+            if rec["membership_sha"]!=signature(rec["members"]):raise ValueError("BC membership changed")
+            return list(map(Path,rec["members"]))
+    return sorted((ROOT/f"D/main/M05-BC/{seed}/block{parent}").glob("rollouts/*/common_labels.npz"))
+
+
 def bc_pool(ident,seed,block):
     rows=data(ident,seed)
     fields=("state","base","label")
     sources=[r["source"] for r in rows]
     parts={k:[r[k][r["valid"]] for r in rows] for k in fields}
     if block>1:
-        base=ROOT/f"D/main/M05-BC/{seed}/block{min(block-1,2)}"
-        for file in sorted(base.glob("rollouts/*/common_labels.npz")):
+        for file in common_labels(seed,block):
             with np.load(file) as p:
                 for k in fields:parts[k].append(p[k])
             sources.append(str(file))

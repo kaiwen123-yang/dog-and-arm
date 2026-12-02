@@ -84,6 +84,8 @@ def reservations(entries):
     usage=measured_native().get("jobs",{})
     out=[]
     for name,module,args,deps,product,cpu,gpu in entries:
+        if name.startswith("F-success-"):
+            out.append((name,module,args,deps,product,0,gpu));continue
         if name.startswith(("B-L05-BC-","B-L05-PPO-")):minimum,maximum,initial=1.5,3.,1.8
         elif name=="D-main":
             n=main_methods();minimum,maximum,initial=1.4*n,5.*n,1.8*n

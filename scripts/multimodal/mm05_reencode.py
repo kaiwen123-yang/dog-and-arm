@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from scripts.multimodal.mm05_common import *
-from scripts.multimodal.mm05_data import data
+from scripts.multimodal.mm05_data import data,common_labels
 from scripts.multimodal.mm05_rollout import prefix
 from scripts.multimodal.mm04_de import instruction
 
@@ -82,8 +82,7 @@ def adapted_bc(ident,seed,block,group,folder):
             tmp.replace(path)
         delta=np.load(path);keep=ep["valid"]
         for k in fields:fields[k].append(((ep["base"]+delta) if k=="base" else ep[k])[keep])
-    base=ROOT/f"D/main/M05-BC/{seed}/block{min(block-1,2)}"
-    paths=sorted(base.glob("rollouts/*/common_labels.npz"))
+    paths=common_labels(seed,block)
     fallback=[str(p.parent/"rows.npz") for p in paths if read(p.parent/"identity.json").get("observer_sha")!=group.adapter.source_sha]
     replacements=dict(zip(fallback,reencode(fallback,group,Path(folder)/"BC"),strict=True))
     for p in paths:

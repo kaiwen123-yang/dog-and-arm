@@ -16,7 +16,38 @@ def run(block):
     fullcompare(block,family,{s:ROOT/f"B/{family}/{s}/block{block}/full.pt" for s in SEEDS},ref,prev,families)
 
 
-def fullcompare(block,family,checkpoints,ref,prev,local):
+def locked_family():
+    methods=("L05-BC","L05-PPO");scores={m:[] for m in methods}
+    for m in methods:
+        for seed in SEEDS:
+            p=ROOT/f"B/{m}/{seed}/block1/result.json"
+            if p.exists():scores[m].append(read(p)["development"]["passed"])
+    for m,other in (methods,methods[::-1]):
+        upper=sum(scores[other])+40*(len(SEEDS)-len(scores[other]))
+        if len(scores[m])==3 and sum(scores[m])>upper:
+            return dict(winner=m,observed=scores,winner_score=sum(scores[m]),other_max=upper)
+    return None
+
+
+def early():
+    proof=locked_family()
+    if proof is None:raise RuntimeError("The remaining local results can still change the family")
+    family=proof["winner"];ref=read(ROOT/"A/A0-initial-parent.json")
+    paths={s:ROOT/f"B/{family}/{s}/block1/full.pt" for s in SEEDS}
+    for s,p in paths.items():
+        if digest(p)!=read(p.parent/"result.json")["sha256"]:raise ValueError((s,"unfrozen B candidate"))
+    fullcompare(1,family,paths,ref,ref,proof,precompute=True)
+
+
+def fullcompare(block,family,checkpoints,ref,prev,local,precompute=False):
+    import fcntl
+    lock=ROOT/f"A/handoff-{block}.lock"
+    with lock.open("a") as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        return _fullcompare(block,family,checkpoints,ref,prev,local,precompute)
+
+
+def _fullcompare(block,family,checkpoints,ref,prev,local,precompute):
     base=ROOT/f"A/handoff-{block}";rows={"base":[],"candidate":[]};ids={}
     for seed,path in checkpoints.items():
         high=prev["selected"][str(seed)]
@@ -35,10 +66,13 @@ def fullcompare(block,family,checkpoints,ref,prev,local):
     scores={k:score(v) for k,v in rows.items()};use=rank(scores["candidate"])>rank(scores["base"])
     folders={str(s):str(base/f"candidate/{s}") if use else (str(base/f"base/{s}") if block==1 else prev["source_folders"][str(s)]) for s in SEEDS}
     destination={1:"A/A1-main-low.json",2:"A/B2-handoff.json","GPU":"A/GPU-handoff.json"}[block]
+    if precompute:destination="A/early-matrix-result.json"
     write(ROOT/destination,dict(selected=ids if use else prev["selected"],candidate_family=family,candidate_selected=use,
        family=family if use else prev["family"],local_families=local,full_task=scores,source_folders=folders,
        decision_rule="family aggregate success, ordered events, settle, support/contact failure, P95 station error",
-       main_low_frozen=block==1))
+       main_low_frozen=block==1 and not precompute))
 
 
-if __name__=="__main__":run(int(sys.argv[1]))
+if __name__=="__main__":
+    if sys.argv[1]=="prefetch":early()
+    else:run(int(sys.argv[1]))
