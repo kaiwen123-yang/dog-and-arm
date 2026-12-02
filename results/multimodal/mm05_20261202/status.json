@@ -1,23 +1,18 @@
 {
-  "as_of": "2026-12-02T16:55:28+08:00",
+  "as_of": "2026-12-02T20:54:07+08:00",
   "status": {
-    "at": "2026-12-02T16:55:26+08:00",
+    "at": "2026-12-02T20:54:06+08:00",
     "supervisor": 11360,
     "states": {
       "terminal": "settled",
       "starts": "settled",
       "parent": "settled",
       "D-main": "running",
-      "F-raw-retention": "running",
-      "B-L05-BC-1702-2": "running",
-      "B-L05-PPO-1702-2": "running",
-      "B-L05-BC-1703-2": "running",
-      "B-L05-PPO-1703-2": "running",
-      "F-GPU": "running",
       "A-handoff-1": "settled",
       "E-withdrawal": "settled",
       "F-success-first": "waiting",
       "F-success-first-new-public": "waiting",
+      "F-raw-retention": "settled",
       "B-L05-BC-1701-1": "settled",
       "B-L05-PPO-1701-1": "settled",
       "B-L05-BC-1702-1": "settled",
@@ -26,7 +21,11 @@
       "B-L05-PPO-1703-1": "settled",
       "B-L05-BC-1701-2": "settled",
       "B-L05-PPO-1701-2": "settled",
-      "A-handoff-2": "waiting",
+      "B-L05-BC-1702-2": "settled",
+      "B-L05-PPO-1702-2": "settled",
+      "B-L05-BC-1703-2": "settled",
+      "B-L05-PPO-1703-2": "settled",
+      "A-handoff-2": "settled",
       "F-gpu-starts": "settled",
       "F-backend": "settled",
       "C-1701": "settled",
@@ -37,59 +36,45 @@
       "C-review": "settled",
       "E-first-contact": "settled",
       "F-memory-prefix": "settled",
-      "E-pair": "waiting",
+      "E-pair": "running",
       "C-handoff": "settled",
-      "D-enhance-MEM": "waiting",
+      "D-enhance-MEM": "running",
       "D-enhance-WM": "waiting",
       "D-control": "waiting",
-      "F-GPU-native": "waiting",
+      "F-GPU": "settled",
+      "F-GPU-native": "settled",
       "publish-A1": "settled",
-      "publish-CUR-block2": "waiting",
+      "publish-CUR-block2": "running",
       "F-final": "waiting"
     },
     "running": {
       "D-main": {
         "pid": 29741,
-        "native": 6.99,
+        "native": 10.0,
         "gpu": 1
       },
-      "F-raw-retention": {
-        "pid": 18327,
-        "native": 0,
-        "gpu": 0
-      },
-      "B-L05-BC-1702-2": {
-        "pid": 27841,
-        "native": 1.65,
-        "gpu": 0
-      },
-      "B-L05-PPO-1702-2": {
-        "pid": 27817,
-        "native": 1.6,
-        "gpu": 0
-      },
-      "B-L05-BC-1703-2": {
-        "pid": 27800,
-        "native": 1.86,
-        "gpu": 0
-      },
-      "B-L05-PPO-1703-2": {
-        "pid": 29732,
-        "native": 1.55,
-        "gpu": 0
-      },
-      "F-GPU": {
-        "pid": 25370,
-        "native": 0,
+      "E-pair": {
+        "pid": 43753,
+        "native": 3,
         "gpu": 1
+      },
+      "D-enhance-MEM": {
+        "pid": 43754,
+        "native": 2.4,
+        "gpu": 1
+      },
+      "publish-CUR-block2": {
+        "pid": 43755,
+        "native": 0,
+        "gpu": 0
       }
     },
     "hardware": {
       "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-      "busy_pct": 67,
-      "used_MiB": 27473,
-      "free_MiB": 69780,
-      "power_W": 122.45
+      "busy_pct": 10,
+      "used_MiB": 15112,
+      "free_MiB": 82141,
+      "power_W": 94.54
     }
   },
   "chains": [
@@ -157,15 +142,15 @@
       "seed": 1702,
       "block": "block2",
       "paid": {
-        "student": 966656,
-        "physics": 12414782,
-        "student_substeps": 9666482,
-        "teacher_prefix": 274830,
+        "student": 1048576,
+        "physics": 13419182,
+        "student_substeps": 10485682,
+        "teacher_prefix": 293350,
         "short_terminals": 15,
         "terminated": 17,
-        "truncated": 742,
-        "episodes": 759,
-        "bc": 944,
+        "truncated": 802,
+        "episodes": 819,
+        "bc": 1024,
         "ppo": 0
       }
     },
@@ -195,15 +180,15 @@
       "seed": 1703,
       "block": "block2",
       "paid": {
-        "student": 991232,
-        "physics": 12682481,
-        "student_substeps": 9912221,
-        "teacher_prefix": 277026,
+        "student": 1048576,
+        "physics": 13412071,
+        "student_substeps": 10485661,
+        "teacher_prefix": 292641,
         "short_terminals": 19,
-        "terminated": 21,
-        "truncated": 765,
-        "episodes": 786,
-        "bc": 968,
+        "terminated": 22,
+        "truncated": 809,
+        "episodes": 831,
+        "bc": 1024,
         "ppo": 0
       }
     },
@@ -271,16 +256,16 @@
       "seed": 1702,
       "block": "block2",
       "paid": {
-        "student": 950272,
-        "physics": 12301288,
-        "student_substeps": 9502588,
-        "teacher_prefix": 279870,
-        "short_terminals": 26,
-        "terminated": 29,
-        "truncated": 739,
-        "episodes": 768,
-        "bc": 928,
-        "ppo": 3712
+        "student": 1048576,
+        "physics": 13543573,
+        "student_substeps": 10485563,
+        "teacher_prefix": 305801,
+        "short_terminals": 37,
+        "terminated": 40,
+        "truncated": 818,
+        "episodes": 858,
+        "bc": 1024,
+        "ppo": 4096
       }
     },
     {
@@ -309,16 +294,16 @@
       "seed": 1703,
       "block": "block2",
       "paid": {
-        "student": 655360,
-        "physics": 8610524,
-        "student_substeps": 6553454,
-        "teacher_prefix": 205707,
-        "short_terminals": 33,
-        "terminated": 36,
-        "truncated": 501,
-        "episodes": 537,
-        "bc": 640,
-        "ppo": 2560
+        "student": 1048576,
+        "physics": 13663560,
+        "student_substeps": 10485480,
+        "teacher_prefix": 317808,
+        "short_terminals": 57,
+        "terminated": 62,
+        "truncated": 817,
+        "episodes": 879,
+        "bc": 1024,
+        "ppo": 4096
       }
     },
     {
@@ -329,19 +314,43 @@
       "seed": "1701",
       "block": "block1",
       "paid": {
-        "students": 163840,
-        "substeps": 1637796,
-        "frame0": 163840,
+        "students": 524288,
+        "substeps": 5241074,
+        "frame0": 524288,
         "restored": 0,
-        "terminal": 162,
-        "short_terminals": 123,
-        "truncated": 0
+        "terminal": 506,
+        "short_terminals": 376,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 0,
         "critic": 0,
         "actor_td3": 0,
-        "bc": 640,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-BC",
+      "seed": "1701",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5242736,
+        "frame0": 524288,
+        "restored": 0,
+        "terminal": 333,
+        "short_terminals": 31,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 0,
+        "actor_td3": 0,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -353,19 +362,43 @@
       "seed": "1702",
       "block": "block1",
       "paid": {
-        "students": 157184,
-        "substeps": 1571364,
-        "frame0": 157184,
+        "students": 524288,
+        "substeps": 5240979,
+        "frame0": 524288,
         "restored": 0,
-        "terminal": 142,
-        "short_terminals": 96,
-        "truncated": 0
+        "terminal": 501,
+        "short_terminals": 374,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 0,
         "critic": 0,
         "actor_td3": 0,
-        "bc": 614,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1702/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-BC",
+      "seed": "1702",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5242872,
+        "frame0": 524288,
+        "restored": 0,
+        "terminal": 326,
+        "short_terminals": 2,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 0,
+        "actor_td3": 0,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -377,19 +410,43 @@
       "seed": "1703",
       "block": "block1",
       "paid": {
-        "students": 155648,
-        "substeps": 1555887,
-        "frame0": 155648,
+        "students": 524288,
+        "substeps": 5240892,
+        "frame0": 524288,
         "restored": 0,
-        "terminal": 152,
-        "short_terminals": 114,
-        "truncated": 0
+        "terminal": 504,
+        "short_terminals": 375,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 0,
         "critic": 0,
         "actor_td3": 0,
-        "bc": 608,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1703/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-BC",
+      "seed": "1703",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5242000,
+        "frame0": 524288,
+        "restored": 0,
+        "terminal": 389,
+        "short_terminals": 183,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 0,
+        "actor_td3": 0,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -401,19 +458,43 @@
       "seed": "1701",
       "block": "block1",
       "paid": {
-        "students": 163840,
-        "substeps": 1632959,
-        "frame0": 81920,
-        "restored": 81920,
-        "terminal": 2337,
-        "short_terminals": 1483,
-        "truncated": 0
+        "students": 524288,
+        "substeps": 5233434,
+        "frame0": 262144,
+        "restored": 262144,
+        "terminal": 3209,
+        "short_terminals": 2191,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 2048,
-        "critic": 5120,
-        "actor_td3": 2560,
-        "bc": 640,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1701/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-CUR",
+      "seed": "1701",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5238246,
+        "frame0": 262144,
+        "restored": 262144,
+        "terminal": 997,
+        "short_terminals": 842,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -425,19 +506,43 @@
       "seed": "1702",
       "block": "block1",
       "paid": {
-        "students": 157696,
-        "substeps": 1576065,
-        "frame0": 78848,
-        "restored": 78848,
-        "terminal": 239,
-        "short_terminals": 158,
-        "truncated": 0
+        "students": 524288,
+        "substeps": 5239333,
+        "frame0": 262144,
+        "restored": 262144,
+        "terminal": 855,
+        "short_terminals": 629,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 2048,
-        "critic": 4928,
-        "actor_td3": 2464,
-        "bc": 616,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1702/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-CUR",
+      "seed": "1702",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5238907,
+        "frame0": 262144,
+        "restored": 262144,
+        "terminal": 844,
+        "short_terminals": 686,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -449,19 +554,43 @@
       "seed": "1703",
       "block": "block1",
       "paid": {
-        "students": 155648,
-        "substeps": 1554508,
-        "frame0": 77824,
-        "restored": 77824,
-        "terminal": 418,
-        "short_terminals": 358,
-        "truncated": 0
+        "students": 524288,
+        "substeps": 5237465,
+        "frame0": 262144,
+        "restored": 262144,
+        "terminal": 1175,
+        "short_terminals": 957,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 2048,
-        "critic": 4864,
-        "actor_td3": 2432,
-        "bc": 608,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1703/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-CUR",
+      "seed": "1703",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5239199,
+        "frame0": 262144,
+        "restored": 262144,
+        "terminal": 844,
+        "short_terminals": 656,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -473,19 +602,43 @@
       "seed": "1701",
       "block": "block1",
       "paid": {
-        "students": 163840,
-        "substeps": 1623406,
-        "frame0": 163840,
+        "students": 524288,
+        "substeps": 5227413,
+        "frame0": 524288,
         "restored": 0,
-        "terminal": 2018,
-        "short_terminals": 1842,
-        "truncated": 0
+        "terminal": 2312,
+        "short_terminals": 1939,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 2048,
-        "critic": 5120,
-        "actor_td3": 2560,
-        "bc": 640,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-RL/1701/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-RL",
+      "seed": "1701",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5240746,
+        "frame0": 524288,
+        "restored": 0,
+        "terminal": 596,
+        "short_terminals": 433,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -497,19 +650,43 @@
       "seed": "1702",
       "block": "block1",
       "paid": {
-        "students": 157696,
-        "substeps": 1570416,
-        "frame0": 157696,
+        "students": 524288,
+        "substeps": 5229300,
+        "frame0": 524288,
         "restored": 0,
-        "terminal": 2134,
-        "short_terminals": 1362,
-        "truncated": 0
+        "terminal": 3554,
+        "short_terminals": 2615,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 2048,
-        "critic": 4928,
-        "actor_td3": 2464,
-        "bc": 616,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-RL/1702/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-RL",
+      "seed": "1702",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5241631,
+        "frame0": 524288,
+        "restored": 0,
+        "terminal": 460,
+        "short_terminals": 248,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -521,19 +698,43 @@
       "seed": "1703",
       "block": "block1",
       "paid": {
-        "students": 155648,
-        "substeps": 1556094,
-        "frame0": 155648,
+        "students": 524288,
+        "substeps": 5237277,
+        "frame0": 524288,
         "restored": 0,
-        "terminal": 166,
-        "short_terminals": 76,
-        "truncated": 0
+        "terminal": 1391,
+        "short_terminals": 1090,
+        "truncated": 6
       },
       "updates": {
         "critic_warm": 2048,
-        "critic": 4864,
-        "actor_td3": 2432,
-        "bc": 608,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/main/M05-RL/1703/block2/progress.json",
+      "group": "D",
+      "stage": "main",
+      "method": "M05-RL",
+      "seed": "1703",
+      "block": "block2",
+      "paid": {
+        "students": 524288,
+        "substeps": 5241432,
+        "frame0": 524288,
+        "restored": 0,
+        "terminal": 554,
+        "short_terminals": 273,
+        "truncated": 6
+      },
+      "updates": {
+        "critic_warm": 0,
+        "critic": 16384,
+        "actor_td3": 8192,
+        "bc": 2048,
         "model_joint": 0
       }
     },
@@ -628,6 +829,24 @@
       }
     },
     {
+      "path": "/root/autodl-tmp/mm05-20261202/F/GPU/1701/block2/progress.json",
+      "group": "GPU",
+      "method": "L05-PPO-GPU",
+      "seed": "1701",
+      "block": "block2",
+      "paid": {
+        "students": 1048576,
+        "student_substeps": 10485307,
+        "all_solver_substeps": 10485760,
+        "masked_post_terminal_substeps": 453,
+        "terminated": 104,
+        "truncated": 33396,
+        "short_terminal": 94,
+        "ppo": 4096,
+        "bc": 1024
+      }
+    },
+    {
       "path": "/root/autodl-tmp/mm05-20261202/F/GPU/1702/block1/progress.json",
       "group": "GPU",
       "method": "L05-PPO-GPU",
@@ -646,21 +865,57 @@
       }
     },
     {
+      "path": "/root/autodl-tmp/mm05-20261202/F/GPU/1702/block2/progress.json",
+      "group": "GPU",
+      "method": "L05-PPO-GPU",
+      "seed": "1702",
+      "block": "block2",
+      "paid": {
+        "students": 1048576,
+        "student_substeps": 10484627,
+        "all_solver_substeps": 10485760,
+        "masked_post_terminal_substeps": 1133,
+        "terminated": 245,
+        "truncated": 33310,
+        "short_terminal": 220,
+        "ppo": 4096,
+        "bc": 1024
+      }
+    },
+    {
       "path": "/root/autodl-tmp/mm05-20261202/F/GPU/1703/block1/progress.json",
       "group": "GPU",
       "method": "L05-PPO-GPU",
       "seed": "1703",
       "block": "block1",
       "paid": {
-        "students": 327680,
-        "student_substeps": 3276755,
-        "all_solver_substeps": 3276800,
-        "masked_post_terminal_substeps": 45,
-        "terminated": 13,
-        "truncated": 10240,
-        "short_terminal": 10,
-        "ppo": 1280,
-        "bc": 320
+        "students": 1048576,
+        "student_substeps": 10485602,
+        "all_solver_substeps": 10485760,
+        "masked_post_terminal_substeps": 158,
+        "terminated": 37,
+        "truncated": 33262,
+        "short_terminal": 30,
+        "ppo": 4096,
+        "bc": 1024
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/F/GPU/1703/block2/progress.json",
+      "group": "GPU",
+      "method": "L05-PPO-GPU",
+      "seed": "1703",
+      "block": "block2",
+      "paid": {
+        "students": 1048576,
+        "student_substeps": 10485313,
+        "all_solver_substeps": 10485760,
+        "masked_post_terminal_substeps": 447,
+        "terminated": 103,
+        "truncated": 33472,
+        "short_terminal": 95,
+        "ppo": 4096,
+        "bc": 1024
       }
     },
     {
@@ -755,15 +1010,15 @@
     }
   ],
   "resource_windows": {
-    "samples": 882,
+    "samples": 1819,
     "interval_s": 15,
-    "gpu_busy_p50": 62.0,
-    "gpu_busy_p95": 94.0,
+    "gpu_busy_p50": 40.0,
+    "gpu_busy_p95": 88.0,
     "max_vram_MiB": 30115,
-    "measured_window_s": 10875.927405834198,
-    "valid_students_per_s": 1460.6879401822835,
-    "actual_student_substeps_per_s": 14602.352523501304,
-    "CPU_busy_cores": 14.950029240060813,
-    "window_gpu_median": 66.0
+    "measured_window_s": 25195.737905740738,
+    "valid_students_per_s": 1127.7894740096363,
+    "actual_student_substeps_per_s": 11274.060123290876,
+    "CPU_busy_cores": 12.889519745798145,
+    "window_gpu_median": 40.0
   }
 }
