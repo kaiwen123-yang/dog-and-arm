@@ -360,7 +360,9 @@ def final():
     from scripts.multimodal.mm05_final_ledger import build as final_ledger
     actual=final_ledger(frozen)
     write(PUB/"final-ledger.json",actual)
-    paths=state_files(True)+videos(frozen)+[PUB/"final-ledger.json"]
+    from scripts.multimodal.mm05_restore_audit import restore
+    write(PUB/"final-restore.json",restore(frozen))
+    paths=state_files(True)+videos(frozen)+[PUB/"final-ledger.json",PUB/"final-restore.json"]
     assets=[]
     for pattern in ("B/L05-*/*/block*/full.pt","C/*/*/full.pt","D/*/*/*/block*/full.pt","E/*/model.pt","F/GPU/*/block*/full.pt","D/bank/*/*.pkl"):
         for p in ROOT.glob(pattern):assets.append(dict(path=str(p),bytes=p.stat().st_size,sha256=digest(p)))
