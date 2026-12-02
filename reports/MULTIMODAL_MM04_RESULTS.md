@@ -1,26 +1,25 @@
-# MM04 · D54 运行报告
+# MM04 最终实验报告
 
-2026-12-02T03:36:59+08:00 北京时间。B 同父暖启 24,000 次，C 序列监督 72,000 次；D 训练账已结算 10,223,616 个控制区间。已保留 4 条历史原轨迹视频。
+2026-12-02T03:36:09+08:00 完成正式评测。15 个冻结候选，完整成功 0/540。 M-BC 和 M-RL 均在第 3 块按连续两块未刷新纪录的条件结束。
 
-从已有 C/D 开发逐案记录读到 0/336 个完整成功，单案最多 0/12 个有序事件。
-目标时间为北京时间 12 月 2 日 22:00。实际收束取决于登记的条件续段、独立确认、正式评测和发布。[按当前工作量估算](../results/multimodal/mm04_20261201/F/performance/eta-live.json) · [生产吞吐实测](../results/multimodal/mm04_20261201/F/performance/production-comparison.json)
+正式评测包括 300 个公开案、240 个保留案，每案均从初始状态由学生执行。
 
-[第二轮生产吞吐及资源实测](../results/multimodal/mm04_20261201/F/performance/round2-production-comparison.json) · [B 同权重轨迹对照](../results/multimodal/mm04_20261201/B/collector-performance-v2.json) · [优化更新数值复核](../results/multimodal/mm04_20261201/F/performance/optimizer-parity/production.json)
+| 冻结方法 | 完整成功 / 实跑 | 单案最多有序事件 |
+|---|---:|---:|
+| D23 | 0/108 | 2/12 |
+| H9 | 0/108 | 4/12 |
+| H9-WM | 0/108 | 4/12 |
+| M-BC | 0/108 | 0/12 |
+| M-RL | 0/108 | 0/12 |
 
-E 的有限配对已结束，H8 和 CF32 未达到已登记的接入条件。D 主矩阵继续 M-BC 与 M-RL，M-RL-WM 记为未执行。
+新方法的 216 案中，216 案止于首个驶近事件。189 案的首败为轮支撑不足或倾角越界。
 
-[第三轮 D 原生采集实测](../results/multimodal/mm04_20261201/F/performance/round3-production-comparison.json) · [同一物理回合教师核对](../results/multimodal/mm04_20261201/F/performance/teacher-round3/live-receipt.json)
+[冻结清单](../results/multimodal/mm04_20261201/F/formal-run/B/candidate_freeze.json) · [开盲回执](../results/multimodal/mm04_20261201/F/blind-open.json) · [540 个正式结果](../results/multimodal/mm04_20261201/F/formal.json)
 
-局部工程参考实测（检查实际位移与转角）：v2.0-train 0/40、v2.0-dev 0/40、v2.1-train 12/16。
+## 六包执行与留档
 
-在 D54 的 r59 原条件，固定宽度 1 和 8 的三次独立执行分别得到 [[2, 1], [2, 1], [2, 1]]。完整轨迹的视频来自 MM03 保存状态。 [首处分歧逐案表](../results/multimodal/mm04_20261201/A/repeatability.json)
+B、C 和 r59 短线已按实付工作量结算。E 完成有限配对，世界模型未通过主矩阵准入。正式候选包括九个历史包和六个新包。
 
-MM03 保持 r104 暂停。历史 r59 H9/1702 在一次 pull25 达到 10/12，首败为撤底盘。硬件运动命令为 0。
+[按原计划逐项核对](MM04_PLAN_EXECUTION_CHECK_20261202.md) · [逐案总表](../results/multimodal/mm04_20261201/cases.csv) · [全部实付状态](../results/multimodal/mm04_20261201/status.json) · [恢复清单](../results/multimodal/mm04_20261201/manifest.json)
 
-## 结果和恢复
-
-- [详细计数和最近调度状态](../results/multimodal/mm04_20261201/status.json)
-- [已完成的逐案记录](../results/multimodal/mm04_20261201/cases.csv)
-- [运行清单和启动命令](../results/multimodal/mm04_20261201/manifest.json)
-
-D54 大资产根目录为 `/root/autodl-tmp/mm04-20261201`。每个回合的物理步、前缀身份和失败原因独立结算。状态文件另列优化器、模型、恢复分叉与在途任务，预留量不计入实付。
+[代表视频及来源](../results/multimodal/mm04_20261201/videos/) · [A 的复现比较](../results/multimodal/mm04_20261201/A/repeatability.json)

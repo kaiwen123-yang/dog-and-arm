@@ -62,7 +62,7 @@ def lock(root):
     write(root / "A/legacy-lock.json", records)
 
 
-def video(case, dest, title=None):
+def video(case, dest, title=None, *, chart_type=None, classification=None):
     from PIL import Image, ImageDraw, ImageFont
     import mujoco as mj
     from learning.b0.physics import build
@@ -93,6 +93,23 @@ def video(case, dest, title=None):
     substeps = array("substeps")
     from learning.b0.physics import ActionMap
     mapping = ActionMap(model)
+    def recorded_state(k):
+        data.qpos[:],data.qvel[:] = q[k],v[k]
+        j = min(k,len(source)-1)
+        data.ctrl[mapping.actuator_ids] = ctrls[j, 0 if j==k else substeps[j]-1]
+        mj.mj_forward(model,data)
+        return j
+    chart=None
+    if chart_type is not None:
+        loads_by_frame=[]
+        for k in frames:
+            recorded_state(k)
+            loads_by_frame.append(judge.meter.measure(data,wheel_slip=False).normal.copy())
+        loads_by_frame=np.asarray(loads_by_frame)
+        if loads_by_frame.shape!=(len(frames),4) or not np.isfinite(loads_by_frame).all():
+            raise ValueError("Invalid reconstructed wheel loads")
+        chart=chart_type(t[frames],loads_by_frame,judge.meter.wheel_labels)
+        data=mj.MjData(model)
     dest.parent.mkdir(parents=True,exist_ok=True)
     tmp = dest.with_suffix(".partial.mp4")
     proc = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-nostdin","-f","rawvideo","-pix_fmt","rgb24",
@@ -102,12 +119,9 @@ def video(case, dest, title=None):
     failure = result["first_failure"] or {}
     with mj.Renderer(model,height=HEIGHT,width=WIDTH) as renderer:
         try:
-            for k in frames:
-                data.qpos[:],data.qvel[:] = q[k],v[k]
-                j = min(k,len(source)-1)
-                data.ctrl[mapping.actuator_ids] = ctrls[j, 0 if j==k else substeps[j]-1]
-                mj.mj_forward(model,data)
-                loads = judge.meter.measure(data,wheel_slip=False).normal
+            for frame_number,k in enumerate(frames):
+                j=recorded_state(k)
+                loads = loads_by_frame[frame_number] if chart else judge.meter.measure(data,wheel_slip=False).normal
                 renderer.update_scene(data,camera="p6_overview")
                 frame = Image.fromarray(renderer.render())
                 frame.paste(Image.fromarray(rgb[indices[k]]).resize((256,256)),(WIDTH-280,120))
@@ -119,7 +133,14 @@ def video(case, dest, title=None):
                 lines = [f"{label}   |   frame-zero student   |   {t[k]:.2f} s",
                          f"{PHASES[stage]}   |   {stage if k<len(source) else result['ordered_event_count']}/12   |   speed {np.linalg.norm(v[k,:2]):.3f} m/s   |   target distance {np.linalg.norm(q[k,:2]-pos):.3f} m",
                          "Wheel normals (state reconstruction, N)   "+"   ".join(f"{x:.1f}" for x in loads)]
-                if k==frames[-1] and failure:
+                if chart:
+                    draw.rectangle((WIDTH-281,119,WIDTH-24,376),outline=(138,151,161),width=2)
+                    draw.rectangle((WIDTH-281,376,WIDTH-24,401),fill=(24,30,36))
+                    draw.text((WIDTH-269,376),"Recorded wrist RGB",font=chart.text,fill=(223,230,235))
+                    chart.draw(draw,frame_number)
+                    lines[-1] = (f"Original first failure at {failure['step']*model.opt.timestep:.3f} s"
+                                 f"   |   {failure['reason']}   |   {failure['phase']}")
+                if not chart and k==frames[-1] and failure:
                     lines[-1] += "    |    "+failure["reason"]
                 for idx,msg in enumerate(lines):
                     draw.text((14,2+idx*34),msg,font=font,fill="white")
@@ -137,6 +158,17 @@ def video(case, dest, title=None):
           events=result["events"],failure=failure,qpos_sha256=hash_file(case/"episode/qpos.npy"),
           wheel_normal_source="mj_forward at saved states with recorded control; reconstructed forces",
           sha256=hash_file(dest)))
+    if chart:
+        receipt=read(dest.with_suffix(".json"))
+        receipt.update(classification=classification,teacher_substeps=0,continuous_frame0=True,
+            first_failure_step=failure["step"],first_failure_seconds=failure["step"]*float(model.opt.timestep),
+            media_duration_seconds=len(frames)/FPS,all_frame_pts_verified=True,
+            wheel_labels=list(judge.meter.wheel_labels),wheel_plot_window_seconds=6,
+            wheel_plot_max_n=chart.limit,wheel_plot_sample_hz=FPS,
+            source_result_sha256=hash_file(case/"result.json"),
+            recorded_qvel_sha256=hash_file(case/"episode/qvel.npy"),
+            recorded_controls_sha256=hash_file(case/"episode/applied_ctrl.npy"))
+        write(dest.with_suffix(".json"),receipt)
 
 
 class FixedPolicy:

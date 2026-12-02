@@ -1,5 +1,11 @@
 # dog-and-arm 项目指令
 
+<!-- mm04-closeout-20261202 -->
+## 2026-12-02 · MM04 已完成正式评测
+
+15 个冻结候选共 0/540 完整成功。D 的 M-BC 和 M-RL 在第 3 块按连续两块无新纪录收束，保留集已开启。阅读[最终报告](reports/MULTIMODAL_MM04_RESULTS.md)、[原计划与实际执行对照](reports/MM04_PLAN_EXECUTION_CHECK_20261202.md)及[恢复清单](results/multimodal/mm04_20261201/manifest.json)。下文为历史登记。
+<!-- /mm04-closeout-20261202 -->
+
 <!-- mm04-plan-20261201-start -->
 ## 2026-12-01 · MM03 r104已暂停审查，下一执行轮为MM04
 
