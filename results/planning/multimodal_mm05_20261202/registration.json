@@ -1,0 +1,397 @@
+{
+  "schema": "MM05-registration-v1",
+  "registered_beijing_date": "2026-12-02",
+  "status": "planned_not_started",
+  "source_commit": "7f7ca3392f0d5150159ed767b7b269c9b9e55e6a",
+  "review": "reports/MULTIMODAL_MM04_REVIEW_20261202.md",
+  "plan": "docs/MULTIMODAL_MM05_EXECUTION_20261202.md",
+  "research": "docs/MM05_RESEARCH_BASIS_20261202.md",
+  "prompt": "prompts/MM05_START.txt",
+  "actual_new_training_updates": 0,
+  "actual_new_physics_substeps": 0,
+  "hardware_motion_commands": 0,
+  "resume_mm03_or_mm04_automatically": false,
+  "long_term_goal": "Language + wrist RGB-D + proprioception and causal history: learned M1/Piper approach, settle, grasp, open, release, stow, retreat and park; original 12-event full task",
+  "seed_scope": "1701/1702/1703 fine-tuning seeds; shared inherited assets, not independent from-scratch replications",
+  "finetuning_seeds": [
+    1701,
+    1702,
+    1703
+  ],
+  "runtime": {
+    "code": "/root/autodl-tmp/dog-and-arm-mm05",
+    "output": "/root/autodl-tmp/mm05-20261202",
+    "session": "dog-arm-mm05-20261202",
+    "manifest_to_implement": "results/multimodal/mm05_20261202/manifest.json",
+    "launcher_status": "not yet implemented in this planning turn",
+    "protect_other_jobs_and_NX": true,
+    "wall_clock_kill": false,
+    "local_user_computer_archive": false,
+    "delivery": "normal GitHub push + remote readback; large assets remain AutoDL with hashes and recovery identity",
+    "fixed_finish_time_fields_forbidden": true,
+    "checkpoint_required": [
+      "model",
+      "optimizer",
+      "RNG",
+      "replay",
+      "environment_and_hidden",
+      "unconsumed_queue_ids",
+      "same_version_PPO_rollout_and_logprob",
+      "paid_ledger",
+      "remaining_UTD_credit",
+      "consumption_acknowledgements"
+    ],
+    "resume_idempotent_no_duplicate_credit": true
+  },
+  "physics": {
+    "native_engine": "MuJoCo 3.3.0",
+    "physics_dt_s": 0.002,
+    "control_dt_s": 0.02,
+    "camera_dt_s": 0.1,
+    "physical_action_channels": 23,
+    "high_action_channels": 9,
+    "judge": "learning/multimodal/judge.py",
+    "ordered_events": 12,
+    "change_original_judge_or_thresholds": false,
+    "retain_original_episode_simulated_timeouts": true,
+    "GPU_backend_is_separate_training_domain": true
+  },
+  "inference": {
+    "padded_batch": 16,
+    "scope": "vision/text/history/high/actuation-low; collection, selection, formal and export",
+    "dynamic_width_switch": false,
+    "group_by_full_model_identity": true,
+    "dummy_hidden_updates": false,
+    "high_estimator_and_actuation_low_separate": true
+  },
+  "learning_contract": {
+    "valid_transition_substeps": [
+      1,
+      10
+    ],
+    "filter_by_complete_20ms": false,
+    "true_terminal_bootstrap": 0,
+    "external_truncation_bootstrap": "actual final observation, no cross-reset GAE",
+    "gamma_duration_rule": "gamma ** (actual_dt / 0.02)",
+    "old_engineering_teacher_Q9": false,
+    "Q9_requires_same_frozen_actual_low": true,
+    "Q_state_includes_low_features150": true,
+    "critic_privileged_state_allowed_labeled": true,
+    "actor_privileged_state_allowed": false,
+    "required_identity": [
+      "high_sha",
+      "actuation_low_sha",
+      "high_estimator_sha",
+      "encoder_sha",
+      "normalization_sha",
+      "action_map_sha",
+      "inference_protocol_sha"
+    ],
+    "required_transition": [
+      "episode_id",
+      "source",
+      "actual_dt",
+      "substeps",
+      "obs",
+      "next_obs",
+      "high_request_raw",
+      "high_request_applied",
+      "physical_action_applied",
+      "reward",
+      "terminated",
+      "truncated",
+      "failure_reason",
+      "low_features150",
+      "next_low_features150"
+    ],
+    "reward_duration_rule": "Rate terms scaled actual_dt/0.02; state potential differences from actual predecessor/successor are not scaled again; discrete events/failures paid once"
+  },
+  "workpackages": {
+    "A": {
+      "job": "terminal/action/recovery correctness and finite integration",
+      "high_low_cross_cases_max": 72,
+      "B_first_block_handoff_cases_max": 24,
+      "later_low_handoff_cases_max": 24,
+      "snapshot_validation_states": 16,
+      "snapshot_validation_ticks": 16,
+      "snapshot_validation_substeps_max": 5120,
+      "main_low_handoff": "Explicit frozen selected low from current best and actual B post-training candidate comparison; never hardcoded warm",
+      "dependencies": {
+        "A0-initial-parent": "terminal/action fixes + finite existing-asset integration",
+        "B_block1": "A0-initial-parent",
+        "D_starter": "A0-initial-parent",
+        "A1-main-low": "B_block1 family selection + actual integration comparison",
+        "D_main": "A1-main-low"
+      },
+      "B_block1_family_selection": "Choose one BC/PPO family across three seeds using the same 40-case rule, then 24 full-task cases versus current base; no per-seed family cherry-picking",
+      "later_low_handoff": "One B block2 family and one GPU family, each 3 seeds x 4 tasks; reuse base evidence, total <=24"
+    },
+    "B": {
+      "methods": [
+        "L05-BC",
+        "L05-PPO"
+      ],
+      "blocks": 2,
+      "student_decisions_per_method_seed_block": 1048576,
+      "bc_updates_per_method_seed_block": 1024,
+      "ppo_rollout_decisions": 8192,
+      "ppo_epochs": 4,
+      "ppo_minibatches": 8,
+      "ppo_updates_per_seed_block_max": 4096,
+      "ppo_total_updates_max": 24576,
+      "residual": "zero initialization; per-channel P95 training action discrepancy clipped to normalized [0.01,0.10]",
+      "new_training_reference_episodes_max": 32,
+      "development_cases_per_package_block": 40,
+      "development_cases_max": 480,
+      "high_task_handoff_after_first_block": true
+    },
+    "C": {
+      "variants": [
+        "base",
+        "memory_adapter",
+        "oracle_diagnostic"
+      ],
+      "sequence_updates_per_variant_seed": 4000,
+      "sequence_updates_total": 36000,
+      "development_cases": 72,
+      "confirmation_cases_max": 36,
+      "oracle_deploy_candidate": false,
+      "additional_full_task_branch": "M05-CUR-MEM only after confirmed public benefit"
+    },
+    "D": {
+      "methods": [
+        "M05-BC",
+        "M05-RL",
+        "M05-CUR"
+      ],
+      "initial_blocks": 2,
+      "blocks_max": 4,
+      "student_decisions_per_method_seed_block": 524288,
+      "bc_updates_per_method_seed_block": 2048,
+      "new_student_decisions_per_credit": 256,
+      "Q_updates_per_credit": 8,
+      "Actor_updates_per_credit": 4,
+      "Q_updates_per_RL_seed_block_max": 16384,
+      "Actor_updates_per_RL_seed_block_max": 8192,
+      "initial_student_prefill_per_chain": 32768,
+      "prefill_counts_inside_student_quota": true,
+      "critic_warm_updates_per_RL_chain": 2048,
+      "legacy_teacher_Q_warm": false,
+      "starter_per_seed_max": 262144,
+      "starter_identity_changes_must_be_accounted_separately": true,
+      "curriculum_frame0_decision_fraction": 0.5,
+      "curriculum_restored_decision_fraction": 0.5,
+      "curriculum_grid": {
+        "tasks": 4,
+        "phase_groups": 6,
+        "train_scenes": 3
+      },
+      "new_teacher_construction_episodes_max": 12,
+      "initial_snapshot_bank_max": 144,
+      "student_frame0_success_identity_only": true,
+      "development_cases_per_chain_block": 8,
+      "public_regression_cases_per_chain_at_blocks_2_4": 20,
+      "confirmation_cases_max": 36,
+      "starter_merge_requires": [
+        "identical high/low/encoder",
+        "same start distribution",
+        "same reward/terminal/Q semantics",
+        "same inference protocol",
+        "same BC member/update contract",
+        "compatible parent optimizer",
+        "complete paid ledger"
+      ]
+    },
+    "E": {
+      "anchor_target_per_seed": 256,
+      "mode_targets_per_seed": {
+        "no_contact": 64,
+        "first_contact": 64,
+        "bilateral_loaded": 64,
+        "support_loss": 32,
+        "release_retreat": 32
+      },
+      "coverage_is_actual_not_fabricated": true,
+      "student_probe_substeps_max": 245760,
+      "teacher_recovery_substeps_max": 245760,
+      "WM_updates_per_seed": 4000,
+      "bridge_updates_per_seed": 600,
+      "direction_states_total": 96,
+      "direction_alternatives": 3,
+      "direction_horizon": 8,
+      "direction_substeps_max": 23040,
+      "small_pair": [
+        "no-WM",
+        "H8"
+      ],
+      "small_pair_BC_updates_per_branch_seed": 256,
+      "small_pair_dev_cases_total": 48,
+      "extra_model_update_budget_rule": "H8 model-derived Actor updates <=256 per seed, separately counted; no screening Actor/Q carried into full branches",
+      "admission": "At least two seeds with positive contact/support direction evidence and confirmed non-regressing public task improvement"
+    },
+    "optional_full_task": {
+      "methods": [
+        "M05-CUR-MEM",
+        "M05-CUR-WM"
+      ],
+      "parent": "Same actual M05-CUR block2 full checkpoint; base CUR block3-4 is paired control",
+      "blocks_per_method_seed_max": 2,
+      "student_decisions_per_method_seed_block": 524288,
+      "bc_updates_per_method_seed_block": 2048,
+      "Q_and_Actor_credit_same_as_D": true,
+      "if_Q_representation_changes": "All paired members rebuild legal prefill and warm, separately counted",
+      "parent_saved_at_CUR_block2_even_if_modules_late": true,
+      "late_start_from_saved_same_parent_allowed": true,
+      "unqualified_branch": "NA only if not admitted within package budget; late readiness alone is not disqualification",
+      "no_screening_Actor_or_Q_weights_in_full_branch": true,
+      "memory_encoder_default_frozen": true,
+      "Q_rebuild_prefill_per_chain": 32768,
+      "Q_rebuild_prefill_counts_inside_block": true,
+      "Q_rebuild_warm_per_chain_max": 2048,
+      "Q_rebuild_warm_max_occurrences_per_merge": 1,
+      "paired_control_blocks_3_4_authorized_on_any_enhancement_admission": true,
+      "already_paid_identical_control_not_repeated": true
+    },
+    "F": {
+      "job": "elastic multi-environment native, grouped fixed inference, isolated GPU low training and delivery",
+      "GPU_method": "L05-PPO-GPU",
+      "GPU_parent": "same B full parent and frozen reward/BC/data/update/temporal-segment contract",
+      "GPU_blocks_per_seed": 2,
+      "GPU_student_decisions_per_seed_block": 1048576,
+      "GPU_ppo_updates_total_max": 24576,
+      "GPU_bc_updates_total_max": 6144,
+      "GPU_probe_batch_shapes": [
+        64,
+        256,
+        512
+      ],
+      "GPU_calibration_decisions_per_shape_max": 8192,
+      "GPU_calibration_total_max": 24576,
+      "backend_pair_states": 48,
+      "backend_pair_ticks": 32,
+      "backend_pair_substeps_per_backend_max": 15360,
+      "GPU_native_local_evaluation_cases_max": 120,
+      "unsupported_backend": "close this branch with evidence; native learning continues",
+      "auto_diff_claim": false,
+      "GPU_world_count_is_not_Actor_batch_width": true,
+      "GPU_behavior_inference_batch": 16
+    }
+  },
+  "resources": {
+    "vCPU_budget": 25,
+    "GPU_count": 1,
+    "GPU_capacity_GB": 96,
+    "RAM_GB_reference": 120,
+    "native_workers_default": 18,
+    "other_CPU_roles": {
+      "learner_loader": 3,
+      "inference_render_coordination": 2,
+      "supervisor_IO": 2
+    },
+    "initial_native_allocation": {
+      "B": 6,
+      "D": 9,
+      "E_reference_evaluation": 3
+    },
+    "D_when_B_finishes": 15,
+    "D_when_auxiliary_idle": 18,
+    "active_D_cohort": "same seed, BC/RL/CUR, each initially 3 environments; rotate seeds at 8192 new decisions per method",
+    "native_environments_per_active_D_learner_initial": 3,
+    "native_environments_per_active_D_learner_when_auxiliary_idle": 6,
+    "heavy_GPU_jobs_default": 2,
+    "heavy_GPU_jobs_max_if_admitted": 3,
+    "per_env_pending_chunks_max": 2,
+    "learner_input_rows_initial_max": 16384,
+    "offpolicy_actor_refresh_student_decisions": 256,
+    "PPO_single_version_batch_required": true,
+    "initial_GPU_admission_envelope_GiB": {
+      "GPU_physics_and_PPO": 40,
+      "native_learner_inference_cache": 32,
+      "minimum_transient_headroom": 12
+    },
+    "GPU_envelope_adjustable_by_measurements": true,
+    "primary_metric": "valid real student transitions/s and native task progress per paid physical budget; not utilization percent"
+  },
+  "progress": {
+    "minimum_D_blocks_before_progress_stop": 2,
+    "maximum_D_blocks": 4,
+    "consecutive_no_historical_best_blocks_to_close_recipe": 2,
+    "confirmation_not_single_peak": true,
+    "continue": "at least two seeds confirmed ordered-event improvement, or prespecified continuous improvement retaining old best skills",
+    "continuous_default": {
+      "P95_error_relative_decrease": 0.2,
+      "first_failure_rate_absolute_decrease": 0.1
+    },
+    "fixing_a_new_bug_does_not_reset_paid_budget": true,
+    "first_full_success": "save original full trajectory + 1080p25fps video immediately, reload 3 times, then same package 4 nominal tasks"
+  },
+  "formal": {
+    "baseline_method": "old H9 current fixed-protocol reference, 3 seeds",
+    "main_methods": [
+      "M05-BC",
+      "M05-RL",
+      "M05-CUR"
+    ],
+    "optional_methods": [
+      "M05-CUR-MEM",
+      "M05-CUR-WM"
+    ],
+    "base_packages_max": 12,
+    "all_packages_max": 18,
+    "public_conditions_per_package": 20,
+    "public_scene_ids": [
+      "tr_nominal",
+      "va_pose",
+      "te_combination",
+      "te_mm02_combo_a",
+      "te_mm02_combo_b"
+    ],
+    "heldout_conditions_per_package": 16,
+    "base_case_limit": 432,
+    "all_case_limit": 648,
+    "heldout_file": "results/planning/multimodal_mm05_20261202/heldout_split.json",
+    "heldout_sha256": "801ce66cc556599215413f60f67a9dd36cfa19946b3c2c517bb030d951ea9b85",
+    "MM04_old_heldout_now_public": true,
+    "open_if": "at least one new student completes frame0 full task and repeats success in >=2/3 independent reloads on the same public condition",
+    "all_candidates_frozen_before_open": true,
+    "openings_max": 1,
+    "not_opened_outcome": "NA/not executed; never 0/planned denominator",
+    "test_in_training": false,
+    "teacher_feasibility": "separate after candidate freeze; never swap hard scenes based on scores"
+  },
+  "budgets": {
+    "student_training_decisions_by_package_max": {
+      "B_native": 12582912,
+      "D_main": 18874368,
+      "GPU_low": 6291456,
+      "C_E_optional": 6291456,
+      "D_starter_separate_ceiling": 786432
+    },
+    "student_training_decisions_total_max": 44826624,
+    "student_training_physics_substeps_upper_bound": 448266240,
+    "GPU_batch_calibration_decisions_additional_max": 24576,
+    "teacher_reference_restore_E_and_evaluation_costs": "separate bounded case/probe ledgers, not included in student quota",
+    "invalid_transition_costs": "paid but excluded only with recorded data corruption cause; true short terminals are always valid",
+    "paid_retained_rolledback_separate": true,
+    "actual_physical_budget_axis_also_reported": true,
+    "public_evaluation_case_limits": {
+      "A0_cross": 72,
+      "A0_reload": 3,
+      "A1_handoff": 24,
+      "later_low_handoff": 24,
+      "B_dev": 480,
+      "C_dev": 72,
+      "C_confirmation": 36,
+      "D_starter": 12,
+      "D_main_dev": 288,
+      "D_main_regression": 360,
+      "optional_dev": 96,
+      "optional_regression": 120,
+      "E_small_pair": 48,
+      "GPU_final_native_local": 120,
+      "shared_D_E_optional_confirmation_including_first_success": 36
+    },
+    "public_evaluation_cases_max": 1791,
+    "new_heldout_teacher_feasibility_after_freeze_cases_max": 16
+  }
+}

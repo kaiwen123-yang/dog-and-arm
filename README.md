@@ -1,5 +1,19 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+<!-- mm05-plan-20261202-start -->
+## 2026-12-02 · MM04已审查，下一执行轮为MM05
+
+**最新MM04正式0/540；新增M-BC/M-RL各0/108且均未完成驶近。** 本次完整复算34,330条逐案记录、核对540正式案并查看5部视频的代表时刻。原r59的10事件轨迹真实，但固定推理复演只有1–2事件。源码反例证实不足10子步的真实失败会被replay入口丢弃；主任务还绑定B暖启，未接入后训练低层。不能把这些结果直接当作对正确PPO/TD3或记忆的否定。
+
+MM05六包并行：A纠正转移/动作/版本接口；B保留技能的低层BC/PPO；C增量几何与因果记忆；D同有效学生预算的BC、frame0 RL、合法起点课程RL；E接触支撑WM；F每学习器多环境、共享固定推理、隔离GPU低层实训及原判交付。A0→B首块→A1→D主段明确合流，C/E可从保存的CUR块2父点异步分叉。主训练全上限44,826,624有效学生决策，按阶段/进展条件执行，并非已付成本。
+
+[MM04详细审查](reports/MULTIMODAL_MM04_REVIEW_20261202.md) · [MM05执行计划](docs/MULTIMODAL_MM05_EXECUTION_20261202.md) · [论文依据](docs/MM05_RESEARCH_BASIS_20261202.md) · [机器登记](results/planning/multimodal_mm05_20261202/registration.json) · [启动词](prompts/MM05_START.txt)
+
+保持native3.3.0和原12事件；新保留集只在公开完整成功达到2/3独立重载保持后开启，未执行记NA。后台不设固定完成时刻/墙钟强杀，原回合物理时限保留；GitHub推送后不在用户电脑额外归档。NX和其他作业独立保护，真实硬件由用户择时。
+
+**本次只完成审查、论文研究、计划/提示词和发布，新增训练、物理积分、硬件动作均0。MM05尚未启动，实际launcher/start/resume命令由执行轮实现并写回。** 下方旧“当前/下一轮”按其历史日期阅读，以本节为当前入口。
+<!-- mm05-plan-20261202-end -->
+
 <!-- mm04-plan-20261201-start -->
 ## 2026-12-01 · MM03 r104已暂停审查，下一执行轮为MM04
 
@@ -104,9 +118,9 @@ MM-01正式监督/H32各0/12，24案无门接触；首次失败合计自碰12、
 
 ## 用户现在需要做什么
 
-在开发平台保留已有修改并正常 fetch/pull 最新 main，将 [MM03_START.txt](prompts/MM03_START.txt) 交给 Codex 执行。按 [MM03 集中计划](docs/MULTIMODAL_MM03_EXECUTION_20261126.md) 同时推进轮腿稳定层、完整多模态任务和模型优化三路，完成真实训练与原判评测。NEXT_RUN、MULTIMODAL_START、B0_START 是同文入口。
+在开发平台保留已有修改并正常同步最新main，将 [MM05_START.txt](prompts/MM05_START.txt) 交给Codex执行。按 [MM05集中计划](docs/MULTIMODAL_MM05_EXECUTION_20261202.md) 实施修正后的真实PPO/TD3、多环境采样与并行支线，完成原判评测及GitHub发布；NEXT_RUN、MULTIMODAL_START、B0_START为同文入口。
 
-MM02 原完整训练资产位于 AutoDL `/root/autodl-tmp/mm02-20261125`，按 [原 manifest](results/multimodal/mm02_20261125/manifest.json) 恢复；MM03 使用独立目录。首次纯学习完整成功立即交同回合1080p原速视频，代表失败也发布。后台不加墙钟强杀，GitHub推送后不再在用户电脑归档。[桌面 Piper 专用入口](prompts/PIPER_DESKTOP_START.txt) 由用户择时。
+MM04完整资产按 [原manifest](results/multimodal/mm04_20261201/manifest.json) 只读恢复，MM05使用独立工作树和输出。当前计划已发布，训练尚未启动。首次纯学生完整成功立即交原速视频，代表失败也如实发布；后台无固定完成时刻，推送后无用户电脑归档。[桌面Piper专用入口](prompts/PIPER_DESKTOP_START.txt) 与NX部署由用户另行安排。
 
 ## H0：相机和机械臂联合运行
 
