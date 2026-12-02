@@ -44,7 +44,10 @@ def compiled(root):
     obs=library.mm04_b_observe
     obs.argtypes=[P,P,ct.POINTER(Config),ct.POINTER(I),P,ct.POINTER(I)]
     obs.restype=I
-    return fn,obs
+    traced=library.mm05_b_advance
+    traced.argtypes=fn.argtypes+[P]
+    traced.restype=I
+    return fn,obs,traced
 
 
 class LocalStep:
@@ -52,7 +55,7 @@ class LocalStep:
     supports=tuple(np.array([bool(i & (1<<w)) for w in range(4)]) for i in range(16))
     def __init__(self,root,model,d,m,judge,drive,cfg,age):
         if model.nu!=23 or age.dtype!=np.int64 or len(age)!=23: raise ValueError("Unexpected native actuator ABI")
-        self.fn,self.observe=compiled(root)
+        self.fn,self.observe,self.traced=compiled(root)
         self.model,self.data=model._address,d._address
         self.age=age
         self.map=judge.meter.indices
@@ -61,9 +64,10 @@ class LocalStep:
             judge.meter.wheel_threshold_n,cfg["unloaded_limit_s"],cfg["sat_limit_s"],np.deg2rad(cfg["tilt_limit_deg"]))
         self.status=(I*4)()
 
-    def advance(self,n,servo,unloaded):
+    def advance(self,n,servo,unloaded,samples=None):
         self.status[0]=unloaded
         if servo.dtype!=np.float64 or not servo.flags.c_contiguous: raise ValueError("Unexpected native servo layout")
-        count=self.fn(self.model,self.data,ct.byref(self.config),self.map,servo.ctypes.data,n,self.age.ctypes.data,self.status)
+        args=(self.model,self.data,ct.byref(self.config),self.map,servo.ctypes.data,n,self.age.ctypes.data,self.status)
+        count=self.fn(*args) if samples is None else self.traced(*args,samples.ctypes.data)
         unloaded,pending,mask,reason=self.status
         return count,unloaded,bool(pending),self.supports[mask],self.reasons[reason]

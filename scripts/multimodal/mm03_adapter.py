@@ -97,8 +97,8 @@ class CommandTeacher(P6CorrectionTeacher):
         return ExpertLabel(raw, target, self.mapping.offset+self.mapping.scale*target,
                            reason == "valid", reason, label.phase)
 
-    def snapshot(self):
-        state = super().snapshot()
+    def snapshot(self, *, pending_boundary=False):
+        state = super().snapshot(pending_boundary=pending_boundary)
         state["mm03_local"] = dict(request=self.request.copy(), integral=self.local.integral,
                                    stance_yaw=self.local.stance_yaw)
         return state

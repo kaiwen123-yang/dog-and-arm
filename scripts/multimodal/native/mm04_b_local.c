@@ -56,3 +56,22 @@ int mm04_b_advance(const mjModel *m,mjData *d,const LocalConfig *c,
     }
     return n;
 }
+
+/* MM05 retains each actual solved wheel load, including a partial last decision. */
+int mm05_b_advance(const mjModel *m,mjData *d,const LocalConfig *c,
+                   const int *map,const double *servo,int n,int64_t *age,int *status,
+                   double *samples) {
+    status[1]=status[2]=status[3]=0;
+    for (int step=0;step<n;step++) {
+        for (int j=0;j<23;j++)
+            d->ctrl[c->actuator[j]]=servo[j]+d->qfrc_bias[c->dof[j]]*c->bias[j];
+        mj_step(m,d);
+        if (!mm04_b_observe(m,d,c,map,age,status)) {
+            status[1]=1;
+            return step;
+        }
+        mm03_wheel_normals(m,d,c->floor,map,m->ngeom,samples+4*step);
+        if (status[3]) return step+1;
+    }
+    return n;
+}

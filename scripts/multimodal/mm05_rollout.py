@@ -1,0 +1,147 @@
+"""A learner owns multiple native worlds; only real successor decisions earn update credit."""
+from copy import deepcopy
+import os
+from pathlib import Path
+import numpy as np
+import torch
+from scripts.multimodal.mm04_de import instruction
+from scripts.multimodal.mm05_common import *
+from scripts.multimodal.mm05_data import raw_obs
+from scripts.multimodal.mm05_q import row
+from scripts.multimodal.mm05_cases import on_success
+from scripts.multimodal.mm05_replay import shard
+
+
+def prefix(group,k,point):
+    """Reconstruct recurrent state from the identical raw causal prefix, without integrating physics."""
+    ep=Path(point["path"]).parent/"episode"
+    n=point["tick"]
+    if n==0:return
+    if point.get("raw_snapshot_prefix"):
+        from scripts.multimodal.mm05_native import read_snapshot
+        a=read_snapshot(point["path"])["arrays"]
+        args={x:a[x] for x in "proprio t image_index image_t rgb depth depth_valid".split()}
+        args["previous_action"]=[np.zeros(23,np.float32),*a["action_clipped"]]
+    else:
+        args={x:np.load(ep/(x+".npy"),mmap_mode="r") for x in
+              "proprio previous_action t image_index image_t rgb depth depth_valid".split()}
+    # A feed-forward ten-frame model has no earlier state except its cached exposure.
+    begin=0 if group.adapter or group.belief else max(n-10,0)
+    for j in range(begin,n):
+        o=raw_obs(args,j)
+        if j==begin and o["image"] is None:
+            ix=args["image_index"][j];o["image"]=tuple(args[x][ix] for x in ("rgb","depth","depth_valid"))
+        group.observe({k:o})
+
+
+@torch.no_grad()
+def act(group,features,keys,rng,explore,actor):
+    n=np.zeros((16,9),np.float32);s=np.zeros((16,group.dim),np.float32);b=np.zeros((16,9),np.float32)
+    for k in keys:
+        s[k]=features[k]["state"];b[k]=features[k]["base"]
+        if explore:n[k]=rng.normal(0,.035,size=9)
+    dev=group.device
+    base=torch.as_tensor(b,device=dev);state=torch.as_tensor(s,device=dev)
+    correction=actor(state) if actor is not None else torch.zeros_like(base)
+    raw=base+(correction+torch.as_tensor(n,device=dev)).clamp(-.25,.25)
+    a=raw.clamp(-1,1);hi=a*group.scale
+    h,p=torch.as_tensor(group.hist,device=dev),torch.as_tensor(group.prev,device=dev)
+    phys=torch.cat((group.low(h,p,hi[:,:2]),hi[:,2:]),1).clamp(-1,1)
+    v=torch.cat((raw*group.scale,a,phys),1).cpu().numpy()
+    return {k:features[k]|dict(high_request_raw=v[k,:9],act=v[k,9:18],action=v[k,18:]) for k in keys}
+
+
+class Sampler:
+    def __init__(self,group,pool,method,seed,folder,course,previous=None):
+        self.group,self.pool,self.method,self.seed,self.folder,self.course=group,pool,method,seed,Path(folder),course
+        self.rng=np.random.default_rng(seed+534)
+        self.serial=0;self.starts=[0,0];self.obs={};self.feat={};self.jobs={};self.paths={}
+        self.points=read(ROOT/"D/bank/ready.json")["points"] if course else []
+        if course and (ROOT/"E/withdrawal/ready.json").exists():
+            self.points.extend(p for p in read(ROOT/"E/withdrawal/ready.json")["points"] if p["seed"]==seed)
+        self.width=len(pool.procs)
+        if previous:self.restore(previous)
+
+    def clear(self,k,restored):
+        count=self.starts[int(restored)];self.starts[int(restored)]+=1
+        if restored:
+            points=sorted(self.points,key=lambda p:(p["tick"]%25!=0,p["phase_group"],p["scene"],p["side"],p["goal"]))
+            # Each successive circuit visits all 4 x 6 x 3 registered cells.
+            cells=sorted({(p["scene"],p["side"],p["goal"],p["phase_group"]) for p in points})
+            key=cells[(count+(self.seed-1701)*17)%len(cells)]
+            same=[p for p in points if (p["scene"],p["side"],p["goal"],p["phase_group"])==key]
+            if key[3]==5 and count//len(cells)%2==0:
+                same=[p for p in same if p.get("source")=="restored_student_start"] or same
+            point=same[(count//len(cells))%len(same)]
+            scene,side,goal=key[:3]
+        else:
+            side,goal=TASKS[count%4];scene=TRAIN[(count//4+self.seed-1701)%3];point=None
+        name=f"ep{self.serial:08d}";self.serial+=1
+        job=dict(id=name,scene=scene,side=side,goal=goal,method=self.method,role="train",
+             origin=point["source"] if restored else "frame0",prefix_ticks=point["tick"] if point else 0,
+             checkpoint=str(self.behavior),sha=self.sha,rng_seed=self.seed+self.serial)
+        self.group.reset({k:instruction(side,goal)})
+        if point:prefix(self.group,k,point)
+        msg=("reset",job,point["path"]) if point else ("reset",job)
+        self.obs[k]=self.pool.rpc({k:msg})[k]
+        self.feat[k]=self.group.observe({k:self.obs[k]})[k]
+        self.jobs[k]=dict(job=job,case=str(self.folder/"episodes"/name),versions=[],point=point)
+        self.paths.pop(k,None)
+
+    def chunk(self,dest,behavior,actor,credits,terminal_block=False):
+        self.behavior=behavior;self.sha=digest(behavior)
+        width=self.width
+        if self.course:
+            frame=list(range(0,width,2));late=list(range(1,width,2))
+            quotas={}
+            for members,total in ((frame,credits//2),(late,credits-credits//2)):
+                for j,k in enumerate(members):quotas[k]=total//len(members)+int(j<total%len(members))
+        else:quotas={k:credits//width+int(k<credits%width) for k in range(width)}
+        rows=[];kinds=[]; completions=[]
+        while any(quotas.values()):
+            keys=[k for k in quotas if quotas[k]]
+            for k in keys:
+                if k not in self.obs:self.clear(k,self.course and k%2==1)
+            a=act(self.group,self.feat,keys,self.rng,self.method!="M05-BC",actor)
+            succ=self.pool.rpc({k:("step",v["action"]) for k,v in a.items()})
+            next_feat=self.group.observe(succ)
+            for k in keys:
+                run=self.jobs[k];j=run["job"];o=succ[k];quotas[k]-=1
+                trunc=terminal_block and quotas[k]==0 and not o["done"]
+                r=row(self.group.id,run["case"],"student",a[k],next_feat[k],self.obs[k],o,j["goal"],trunc)
+                r.update(teacher_start=run["point"]["path"] if run.get("point") else "",origin=j["origin"],behavior_sha=self.sha,side=j["side"],goal=j["goal"],scene=j["scene"],
+                         absolute_tick=o["steps"],first_contact=bool(np.any(o["force"]>.01) and not np.any(self.obs[k]["force"]>.01)))
+                rows.append(r);kinds.append(j["origin"])
+                if not run["versions"] or run["versions"][-1][1]!=str(behavior):run["versions"].append((self.obs[k]["steps"],str(behavior)))
+                if o["done"] or trunc:
+                    path=Path(run["case"]);keep=(j["origin"]=="frame0")
+                    result=self.pool.rpc({k:("finish",str(path),keep,trunc)})[k]
+                    write(path/"behavior.json",dict(versions=run["versions"],exploration=self.method!="M05-BC",seed=self.seed))
+                    if result["success"] and j["origin"]=="frame0":on_success(result,path,behavior)
+                    completions.append(str(path/"result.json"))
+                    for container in (self.jobs,self.obs,self.feat,self.paths):container.pop(k,None)
+                else:self.obs[k]=o;self.feat[k]=next_feat[k]
+        path=shard(dest,rows,self.group.id,self.sha)
+        if self.method=="M05-BC":
+            valid=[r for r in rows if r["valid"]]
+            if valid:np.savez_compressed(Path(dest)/"common_labels.npz",**{k:np.stack([r[k] for r in valid]) for k in ("state","base","label")})
+        self.paths.update({k:str(Path(dest)/f"native-{k}.pkl") for k in self.obs})
+        self.pool.rpc({k:("capture",self.paths[k]) for k in self.obs})
+        return path,dict(students=len(rows),substeps=sum(r["substeps"] for r in rows),frame0=kinds.count("frame0"),
+           restored=len(rows)-kinds.count("frame0"),terminal=sum(r["terminated"] for r in rows),
+           short_terminals=sum(r["terminated"] and r["substeps"]<10 for r in rows),truncated=sum(r["truncated"] for r in rows),
+           cases=completions)
+
+    def pack(self):
+        return dict(rng=self.rng.bit_generator.state,group=self.group.capture(),serial=self.serial,starts=self.starts,
+             feat=deepcopy(self.feat),jobs=deepcopy(self.jobs),paths=self.paths.copy(),width=self.width,obs=deepcopy(self.obs))
+
+    def restore(self,p):
+        self.rng.bit_generator.state=p["rng"];self.group.restore(p["group"])
+        self.serial,self.starts=p["serial"],p["starts"]
+        self.feat=p["feat"];self.jobs=p["jobs"];self.paths=p["paths"]
+        if any(k>=self.width for k in self.paths):raise ValueError("Cannot shrink an unclosed world")
+        self.obs=self.pool.rpc({k:("resume",path) for k,path in self.paths.items()})
+        for k,v in self.obs.items():
+            if not np.array_equal(v["p"],p["obs"][k]["p"]):raise ValueError("Restored native observation mismatch")
+            self.obs[k]=p["obs"][k]

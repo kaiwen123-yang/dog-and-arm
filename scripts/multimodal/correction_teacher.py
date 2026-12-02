@@ -272,8 +272,8 @@ class P6CorrectionTeacher:
         elif elapsed >= cfg["phase_timeout_s"][phase]:
             self.failure = "timeout:" + phase
 
-    def snapshot(self):
-        if self._pending or self.step % 10:
+    def snapshot(self, *, pending_boundary=False):
+        if (self._pending and not pending_boundary) or self.step % 10:
             raise ValueError("Capture before a 20 ms boundary query")
         state = {k: getattr(self, k) for k in (
             "index", "step", "arm_queries", "last_phase", "phase_start", "good_time", "lost",
@@ -281,7 +281,11 @@ class P6CorrectionTeacher:
             "ref_yaw", "q_arm", "q_finger", "failure", "events")}
         drive = {k: v for k, v in vars(self.drive).items() if k not in ("model", "cfg")}
         arm = {k: v for k, v in vars(self.arm).items() if k not in ("ik", "cfg")}
-        return deepcopy(dict(state=state, drive=drive, arm=arm, ik_qpos=self.arm.ik.d.qpos))
+        snapshot = deepcopy(dict(state=state, drive=drive, arm=arm, ik_qpos=self.arm.ik.d.qpos))
+        if self._pending:
+            snapshot["pending_context"] = deepcopy(self._context)
+            snapshot["scratch"] = capture_physics(self.model, self.scratch)
+        return snapshot
 
     def restore(self, snapshot):
         if self._pending:
@@ -291,4 +295,8 @@ class P6CorrectionTeacher:
         self.drive.__dict__.update(restored["drive"])
         self.arm.__dict__.update(restored["arm"])
         self.arm.ik.d.qpos[:] = restored["ik_qpos"]
+        if "pending_context" in restored:
+            self._context = restored["pending_context"]
+            self.scratch = restore_physics(self.model, restored["scratch"])
+            self._pending = True
         # Next arm.update fills its scratch qpos from the actual branch state.

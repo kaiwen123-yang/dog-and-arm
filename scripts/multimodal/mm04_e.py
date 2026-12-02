@@ -146,8 +146,8 @@ def data(a,base):
                 p=(base.h[0,-1].cpu().numpy()-base.belief.enc.proprio_mean.cpu().numpy())/base.belief.enc.proprio_std.cpu().numpy()
                 p=np.clip(p,-10,10)
                 visual=base.belief.visual[0].cpu().numpy()
-                if t and substeps[t-1]==10 and not sources[t-1]:
-                    features=np.r_[vel[t,:3],wheels[t-1],fingers[t-1],obj[t],int(t==len(raw) and not meta["success"]),float((abs(raw[t-1])>=.999).any())]/EXTRA_SCALE
+                if t and 1<=substeps[t-1]<=10 and not sources[t-1]:
+                    features=np.r_[vel[t,:3],wheels[t-1],fingers[t-1],obj[t],int(t==len(raw) and bool(meta.get("failure"))),float((abs(raw[t-1])>=.999).any())]/EXTRA_SCALE
                     for k,x in zip(("h","p","v","act","np","nv","target","heldout"),(*old,raw[t-1],p,visual,features,ep_scene==hold),strict=True): arrays[k].append(x)
                 old=(s,p,visual)
                 if t not in where: continue

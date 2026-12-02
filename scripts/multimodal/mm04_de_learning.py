@@ -137,8 +137,9 @@ def payoff(a,b,action,goal):
     phase=a["phase"]
     def phi(o): return potential(phase,o["xy"],o["station"],o["parking"],o["velocity"],o["object"],goal)
     r=2.*(b["phase"]-phase)+.2*(phi(b)-phi(a))
-    r-=.002*float(np.maximum(np.asarray(b["force"])-20.,0).sum()/20)
-    r-=.002*np.mean(np.abs(action)>=.999)
+    duration=(b["time"]-a["time"])/.02 if "time" in a and "time" in b else 1.
+    r-=duration*.002*float(np.maximum(np.asarray(b["force"])-20.,0).sum()/20)
+    r-=duration*.002*np.mean(np.abs(action)>=.999)
     if b["failure"]: r-=1.+float("support" in str(b["failure"]) or "contact" in str(b["failure"]))
     return r
 
@@ -197,15 +198,23 @@ def transitions(rows):
     keys=("state","base","act","reward","discount","next","next_base","label","valid")
     out={k:[] for k in keys}
     for i,row in enumerate(rows):
-        horizon=[]
+        cumulative=0.
+        discount=1.
+        end=row
         for nxt in rows[i:i+3]:
-            if nxt["source"]!=row["source"] or not nxt["complete"]: break
-            horizon.append(nxt)
-            if nxt["terminal"]: break
-        if not horizon: continue
-        end=horizon[-1]
-        data=(row["s"],row["b"],row["act"],sum(x["r"]*GAMMA**j for j,x in enumerate(horizon)),
-              0. if end["terminal"] else GAMMA**len(horizon),end["s1"],end["b1"],row["label"],row["valid"])
+            if nxt["source"]!=row["source"] or nxt.get("episode_id")!=row.get("episode_id"):break
+            n=nxt.get("substeps",10 if nxt.get("complete") else None)
+            terminal=nxt.get("terminated",nxt.get("terminal",False))
+            if n is None and not terminal:raise ValueError("Missing duration of a nonterminal partial transition")
+            if n is not None and not 1<=int(n)<=10:raise ValueError(("substeps",n))
+            cumulative+=discount*nxt["r"]
+            end=nxt
+            if terminal:
+                discount=0.
+                break
+            discount*=GAMMA**(n/10.)
+            if nxt.get("truncated",False):break
+        data=(row["s"],row["b"],row["act"],cumulative,discount,end["s1"],end["b1"],row["label"],row["valid"])
         for k,x in zip(keys,data,strict=True): out[k].append(x)
     return {k:np.asarray(v,np.float32) for k,v in out.items()}
 

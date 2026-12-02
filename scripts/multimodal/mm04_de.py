@@ -79,7 +79,7 @@ def historical(a,base):
                 rows.append(dict(s=old_s,b=old_b,s1=s,b1=b,source="historical_teacher",
                     r=payoff(old_obs,obs,table["action_clipped"][i-1],goal),label=high.clip(-1,1),
                     valid=bool(table["expert_label_valid"][i-1]),act=high.clip(-1,1),terminal=i==n,
-                    complete=table["substeps"][i-1]==10))
+                    substeps=int(table["substeps"][i-1]),episode_id=str(meta_path),complete=table["substeps"][i-1]==10))
             old_obs,old_s,old_b,last_frame=obs,s,b,image_idx
         banks.append(transitions(rows))
         print("Built real teacher replay",meta_path,len(rows),flush=True)
@@ -151,7 +151,7 @@ class Lane:
             if not obs["teacher"] and not job["evaluation"]:
                 rows.append(dict(s=s,b=b,s1=s1,b1=b1,act=high,label=np.asarray(obs["expert"])/SCALE,
                     valid=obs["expert_valid"],r=payoff(obs,nxt,raw,job["goal"]),source="student",terminal=nxt["done"],
-                    complete=nxt["steps"]-obs["steps"]==10))
+                    substeps=nxt["steps"]-obs["steps"],truncated=nxt["truncated"],episode_id=job["path"],complete=nxt["steps"]-obs["steps"]==10))
             s,b,high,raw,obs=s1,b1,next_high,next_raw,nxt
         return receive(self.p.stdout),transitions(rows)
 

@@ -1,0 +1,354 @@
+{
+  "as_of": "2026-12-02T13:55:41+08:00",
+  "status": {
+    "at": "2026-12-02T13:55:38+08:00",
+    "supervisor": 11360,
+    "states": {
+      "terminal": "settled",
+      "starts": "settled",
+      "parent": "settled",
+      "B-L05-BC-1701-1": "running",
+      "B-L05-PPO-1701-1": "running",
+      "B-L05-BC-1702-1": "running",
+      "B-L05-PPO-1702-1": "running",
+      "B-L05-BC-1703-1": "running",
+      "D-starter": "running",
+      "F-GPU": "running",
+      "B-L05-PPO-1703-1": "ready",
+      "A-handoff-1": "waiting",
+      "B-L05-BC-1701-2": "waiting",
+      "B-L05-PPO-1701-2": "waiting",
+      "B-L05-BC-1702-2": "waiting",
+      "B-L05-PPO-1702-2": "waiting",
+      "B-L05-BC-1703-2": "waiting",
+      "B-L05-PPO-1703-2": "waiting",
+      "A-handoff-2": "waiting",
+      "F-gpu-starts": "settled",
+      "F-backend": "settled",
+      "C-1701": "settled",
+      "C-1702": "settled",
+      "C-1703": "settled",
+      "D-main": "waiting",
+      "E-contact": "settled",
+      "C-review": "settled",
+      "E-first-contact": "settled",
+      "E-withdrawal": "ready",
+      "E-pair": "waiting",
+      "D-enhance-MEM": "waiting",
+      "D-enhance-WM": "waiting",
+      "D-control": "waiting",
+      "F-success-first": "waiting",
+      "F-success-first-new-public": "waiting",
+      "F-final": "waiting"
+    },
+    "running": {
+      "B-L05-BC-1701-1": {
+        "pid": 12303,
+        "native": 3,
+        "gpu": 0
+      },
+      "B-L05-PPO-1701-1": {
+        "pid": 12304,
+        "native": 3,
+        "gpu": 1
+      },
+      "B-L05-BC-1702-1": {
+        "pid": 16775,
+        "native": 3,
+        "gpu": 0
+      },
+      "B-L05-PPO-1702-1": {
+        "pid": 16776,
+        "native": 3,
+        "gpu": 0
+      },
+      "B-L05-BC-1703-1": {
+        "pid": 17228,
+        "native": 3,
+        "gpu": 0
+      },
+      "D-starter": {
+        "pid": 13993,
+        "native": 3,
+        "gpu": 1
+      },
+      "F-GPU": {
+        "pid": 15691,
+        "native": 0,
+        "gpu": 1
+      }
+    },
+    "hardware": {
+      "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "busy_pct": 38,
+      "used_MiB": 10521,
+      "free_MiB": 86732,
+      "power_W": 111.14
+    }
+  },
+  "chains": [
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/B/L05-BC/1701/block1/progress.json",
+      "group": "B",
+      "method": "L05-BC",
+      "seed": 1701,
+      "block": "block1",
+      "paid": {
+        "student": 262144,
+        "physics": 3473396,
+        "student_substeps": 2621396,
+        "teacher_prefix": 85200,
+        "short_terminals": 7,
+        "terminated": 7,
+        "truncated": 203,
+        "episodes": 210,
+        "bc": 256,
+        "ppo": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/B/L05-BC/1702/block1/progress.json",
+      "group": "B",
+      "method": "L05-BC",
+      "seed": 1702,
+      "block": "block1",
+      "paid": {
+        "student": 32768,
+        "physics": 445350,
+        "student_substeps": 327680,
+        "teacher_prefix": 11767,
+        "short_terminals": 0,
+        "terminated": 0,
+        "truncated": 24,
+        "episodes": 24,
+        "bc": 32,
+        "ppo": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/B/L05-PPO/1701/block1/progress.json",
+      "group": "B",
+      "method": "L05-PPO",
+      "seed": 1701,
+      "block": "block1",
+      "paid": {
+        "student": 262144,
+        "physics": 3460420,
+        "student_substeps": 2621400,
+        "teacher_prefix": 83902,
+        "short_terminals": 9,
+        "terminated": 10,
+        "truncated": 194,
+        "episodes": 204,
+        "bc": 256,
+        "ppo": 1024
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/B/L05-PPO/1702/block1/progress.json",
+      "group": "B",
+      "method": "L05-PPO",
+      "seed": 1702,
+      "block": "block1",
+      "paid": {
+        "student": 32768,
+        "physics": 445350,
+        "student_substeps": 327680,
+        "teacher_prefix": 11767,
+        "short_terminals": 0,
+        "terminated": 0,
+        "truncated": 24,
+        "episodes": 24,
+        "bc": 32,
+        "ppo": 128
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/starter/M05-starter/1701/block1/progress.json",
+      "group": "D",
+      "stage": "starter",
+      "method": "M05-starter",
+      "seed": "1701",
+      "block": "block1",
+      "paid": {
+        "students": 34560,
+        "substeps": 343003,
+        "frame0": 34560,
+        "restored": 0,
+        "terminal": 353,
+        "short_terminals": 314,
+        "truncated": 0
+      },
+      "updates": {
+        "critic_warm": 2048,
+        "critic": 1080,
+        "actor_td3": 540,
+        "bc": 135,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/starter/M05-starter/1702/block1/progress.json",
+      "group": "D",
+      "stage": "starter",
+      "method": "M05-starter",
+      "seed": "1702",
+      "block": "block1",
+      "paid": {
+        "students": 32768,
+        "substeps": 327554,
+        "frame0": 32768,
+        "restored": 0,
+        "terminal": 32,
+        "short_terminals": 20,
+        "truncated": 0
+      },
+      "updates": {
+        "critic_warm": 2048,
+        "critic": 1024,
+        "actor_td3": 512,
+        "bc": 128,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/D/starter/M05-starter/1703/block1/progress.json",
+      "group": "D",
+      "stage": "starter",
+      "method": "M05-starter",
+      "seed": "1703",
+      "block": "block1",
+      "paid": {
+        "students": 32768,
+        "substeps": 327499,
+        "frame0": 32768,
+        "restored": 0,
+        "terminal": 37,
+        "short_terminals": 30,
+        "truncated": 0
+      },
+      "updates": {
+        "critic_warm": 2048,
+        "critic": 1024,
+        "actor_td3": 512,
+        "bc": 128,
+        "model_joint": 0
+      }
+    },
+    {
+      "path": "/root/autodl-tmp/mm05-20261202/F/GPU/1701/block1/progress.json",
+      "group": "GPU",
+      "method": "L05-PPO-GPU",
+      "seed": "1701",
+      "block": "block1",
+      "paid": {
+        "students": 40960,
+        "student_substeps": 409600,
+        "all_solver_substeps": 409600,
+        "masked_post_terminal_substeps": 0,
+        "terminated": 0,
+        "truncated": 1280,
+        "short_terminal": 0,
+        "ppo": 160,
+        "bc": 40
+      }
+    },
+    {
+      "group": "E",
+      "path": "/root/autodl-tmp/mm05-20261202/E/1701/fit.json",
+      "seed": "1701",
+      "updates": {
+        "WM_updates": 4000,
+        "bridge_updates": 600
+      }
+    },
+    {
+      "group": "E",
+      "path": "/root/autodl-tmp/mm05-20261202/E/1702/fit.json",
+      "seed": "1702",
+      "updates": {
+        "WM_updates": 4000,
+        "bridge_updates": 600
+      }
+    },
+    {
+      "group": "E",
+      "path": "/root/autodl-tmp/mm05-20261202/E/1703/fit.json",
+      "seed": "1703",
+      "updates": {
+        "WM_updates": 4000,
+        "bridge_updates": 600
+      }
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1701/base/progress.json",
+      "seed": "1701",
+      "variant": "base",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1701/memory/progress.json",
+      "seed": "1701",
+      "variant": "memory",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1701/oracle/progress.json",
+      "seed": "1701",
+      "variant": "oracle",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1702/base/progress.json",
+      "seed": "1702",
+      "variant": "base",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1702/memory/progress.json",
+      "seed": "1702",
+      "variant": "memory",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1702/oracle/progress.json",
+      "seed": "1702",
+      "variant": "oracle",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1703/base/progress.json",
+      "seed": "1703",
+      "variant": "base",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1703/memory/progress.json",
+      "seed": "1703",
+      "variant": "memory",
+      "updates": 4000
+    },
+    {
+      "group": "C",
+      "path": "/root/autodl-tmp/mm05-20261202/C/1703/oracle/progress.json",
+      "seed": "1703",
+      "variant": "oracle",
+      "updates": 4000
+    }
+  ],
+  "resource_windows": {
+    "samples": 175,
+    "interval_s": 15,
+    "gpu_busy_p50": 44.0,
+    "gpu_busy_p95": 76.0,
+    "max_vram_MiB": 12341
+  }
+}

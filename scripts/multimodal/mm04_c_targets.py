@@ -24,7 +24,7 @@ def target_file(root, ep):
     return root/"C"/"labels"/(ep.parent.name+".npz")
 
 
-def labels(root,ep):
+def labels(root,ep,*,public_evaluation=False):
     out=target_file(root,ep)
     out.parent.mkdir(parents=True,exist_ok=True)
     if out.is_file():
@@ -33,14 +33,17 @@ def labels(root,ep):
                 raise ValueError(f"Episode identity collision: {ep}")
         return
     meta=json.loads((ep/"metadata.json").read_text())
-    if meta["split"]!="train" or meta.get("parent_clock_start_s",0.)!=0 or meta["scene_id"] not in ("tr_nominal","tr_offset","tr_load"):
+    scope_ok=(meta["split"]=="train" and meta["scene_id"] in ("tr_nominal","tr_offset","tr_load"))
+    if public_evaluation:
+        scope_ok=meta["scene_id"] in ("tr_nominal","va_pose") and meta.get("case_result",{}).get("role")=="dev"
+    if not scope_ok or meta.get("parent_clock_start_s",0.)!=0:
         raise ValueError(f"Only continuous frame-zero train trajectories are admitted: {ep}")
     def arr(key):
         return np.load(ep/(key+".npy"),mmap_mode="r")
     q,v=arr("qpos"),arr("qvel")
     idx,depth,valid=arr("image_index"),arr("depth"),arr("depth_valid")
     tm,stamp=arr("t"),arr("image_t")
-    n=len(arr("expert_request"))
+    n=len(arr("substeps" if public_evaluation else "expert_request"))
     if tm[0] > 1.e-7 or len(q)!=n+1 or not np.all(np.diff(tm)>0):
         raise ValueError(f"Missing physical prefix: {ep}")
     scene=dict(id=meta["scene_id"],perturbation=meta["perturbation"])

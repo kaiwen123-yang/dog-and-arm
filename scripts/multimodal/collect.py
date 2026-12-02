@@ -139,11 +139,18 @@ class EpisodeWriter:
         if len(a["t"]) != n + 1 or n < 1 or not np.allclose(
                 np.diff(a["t"]), self.dt*a["substeps"], rtol=0, atol=1e-8):
             raise ValueError("State/action/substep times disagree")
-        a["valid_transition"] = a["substeps"] == DECIMATION
+        mm05 = bool(extra and extra.get("mm05"))
+        a["valid_transition"] = (a["substeps"] >= 1) & (a["substeps"] <= DECIMATION) if mm05 else a["substeps"] == DECIMATION
         a["action_supervision_mask"] = self.supervision_mask(a, success)
         a["previous_action"] = np.vstack((self.previous_at_start(), a["action_clipped"]))
         a["both_contact_fraction"] = (a["both_contact_fraction"] / a["substeps"]).astype(np.float32)
         a["terminated"] = np.arange(n) == n-1
+        if mm05:
+            a["complete_20ms"] = a["substeps"] == DECIMATION
+            a["actual_dt"] = a["substeps"] * self.dt
+            a["truncated"] = a["terminated"] & bool(extra["case_result"]["truncated"])
+            a["terminated"] &= bool(success or failure)
+            if not a["valid_transition"].all(): raise ValueError("Invalid native integration count")
         if not np.all(np.isfinite(a["action_clipped"])) or not np.allclose(
                 a["action_clipped"], np.clip(a["action_raw"], -1, 1), atol=1e-6):
             raise ValueError("Action clipping does not reproduce the issued command")

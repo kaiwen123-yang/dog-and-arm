@@ -123,7 +123,7 @@ def run(job, policy=None, rng=None, *, collector_root=None):
     filtered_trim = 0.
     active_start = group not in ("contact_hold","arm_excursion")
     for tick in range(6000):
-        if active >= 1500 or failure:
+        if active >= job.get("decision_limit",1500) or failure:
             break
         if not active_start and prefix >= 4500:
             failure = "prefix_timeout"
@@ -182,14 +182,21 @@ def run(job, policy=None, rng=None, *, collector_root=None):
             first_stop = 22 if group == "turn_recenter" else 12 if group == "approach_stop" else 0
             if stop_xy is None and active*.02 >= first_stop:
                 stop_xy, stop_yaw = state["xy"].copy(), state["yaw"]
+            if job.get("export_gpu_start") and active==0:
+                from scripts.multimodal.mm05_gpu_starts import export_start
+                export_start(job,model,d,judge,teacher,m,arm,prev,hist,past,force_age,unloaded,home,prefix)
+                if job.get("capture_start_only"):
+                    sensors.close()
+                    return {},dict(**job,prefix=prefix,active=0,physics_steps=substeps,failure=None),home[:12]
             low, latent = (ref,ref) if policy is None else policy(x,cmd,rng)
             actual = np.r_[low, arm].clip(-1.,1.)
             active += 1
         servo = (m.offset + m.scale*actual)*m.finger_factor
         count=0
         pending=False
+        interval_loads=np.empty((10,4)) if job.get("mm05") else None
         if fast is not None:
-            count,unloaded,pending,supported,failure=fast.advance(10,servo,unloaded)
+            count,unloaded,pending,supported,failure=fast.advance(10,servo,unloaded,interval_loads)
             substeps+=count
             fast_steps+=count
             mixed_steps+=int(pending)
@@ -211,6 +218,7 @@ def run(job, policy=None, rng=None, *, collector_root=None):
                 (not active_start and judge.phase in ("grasp","open","hold","release")))
             c=judge.meter.measure(d,wheel_slip=need_slip)
             supported=c.supported
+            if interval_loads is not None: interval_loads[count-1]=c.normal
             if not active_start:
                 judge.observe(d,q,vel,contact=c)
                 failure = (judge.failure or {}).get("reason")
@@ -241,17 +249,34 @@ def run(job, policy=None, rng=None, *, collector_root=None):
             reward = (1.-.35*min(error.sum(),10.)-.4*(1.-supported.mean())
                       -.20*min(drift/.04+heading/.1,5.)-.10*(abs(next_state["roll"])+abs(next_state["pitch"]))/.15
                       -.05*np.mean(force_age>0)-.05*np.mean(np.abs(actual[:16]-prev[:16]))-2.*bool(failure))
+            if job.get("mm05"):
+                reward=(reward+2.*bool(failure))*(count/10.)-2.*bool(failure)
             rows.append((x,cmd.copy(),ref,v,last_load.copy(),actual[:16].copy(),latent,float(reward),
                          count,float(drift),float(heading),float(error.sum()),float(np.mean(supported))))
+            if interval_loads is not None:
+                rows[-1]+= (interval_loads[:count].min(0),interval_loads[:count].max(0),
+                            (interval_loads[:count]<judge.meter.wheel_threshold_n).sum(0)*.002,)
             last_drift,last_heading=drift,heading
         last_load = supported.astype("f")
         prev = actual
     sensors.close()
     fields = ("features","command","teacher","velocity","load","actual","latent","reward","substeps","drift","heading","trackerr","support")
+    if job.get("mm05"): fields+=("wheel_min","wheel_max","unloaded_s")
     arrays = {name:np.asarray(values,dtype="f") for name,values in zip(fields,zip(*rows))}
     if rows:
         arrays["load_mask"]=np.ones(len(rows),dtype=bool)
         if not prefix: arrays["load_mask"][0]=False
+    if rows and job.get("mm05"):
+        final_p=sensors.proprio(d.qpos,d.qvel)
+        hist.append(final_p);past.append(prev.copy())
+        final_x=np.r_[hist[-1],np.mean(hist,0),past[-1],np.mean(past,0)].astype("f")
+        final_cmd=request(job,active*.02,start_yaw or 0.,drive.state(d)["yaw"],cfg).astype("f")
+        arrays["next_features"]=np.vstack((arrays["features"][1:],final_x))
+        arrays["next_command"]=np.vstack((arrays["command"][1:],final_cmd))
+        # The 30 s local exercise is a sampling window. True physical faults terminate.
+        arrays["terminated"]=np.zeros(len(rows),bool);arrays["terminated"][-1]=bool(failure)
+        arrays["truncated"]=np.zeros(len(rows),bool);arrays["truncated"][-1]=not bool(failure)
+        arrays["actual_dt"]=arrays["substeps"]*.002
     stats = dict(**job,prefix=prefix,active=active,physics_steps=substeps,failure=failure,
                  stop_drift_m=last_drift,stop_heading_rad=last_heading,
                  mean_tracking_mse=float(arrays["trackerr"].mean()) if rows else None,
