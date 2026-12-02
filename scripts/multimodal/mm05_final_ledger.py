@@ -111,15 +111,20 @@ def build(frozen):
     if max(student,teacher)>245760 or direction>23040:raise ValueError(("E reference or directional quota",student,teacher,direction))
     gpu=[read(ROOT/f"F/GPU/shape{n}/calibration.json") for n in (64,256,512) if (ROOT/f"F/GPU/shape{n}/calibration.json").exists()]
     import torch
+    lost_receipt=ROOT/"E/screen-recovery/original-attempt.json"
+    lost_bc=read(lost_receipt)["paid_BC_unretained"] if lost_receipt.exists() else 0
+    decision=ROOT/"E/screen-recovery/decision.json"
+    opt_out=decision.exists() and read(decision)["choice"]=="retain_original_cap"
     screening=[torch.load(ROOT/f"E/{s}/pair/{method}/deploy.pt",map_location="cpu",weights_only=False)
-               for s in SEEDS for method in ("no-WM","H8")]
+               for s in SEEDS for method in ("no-WM","H8") if not (opt_out and s==1701 and method=="no-WM")]
     ledger=dict(chains=rows,enhancements=branches,formal_physics=formal_physics(frozen),heldout_opened=report["heldout_opened"],
         total_retained_student_decisions=sum(r["student_decisions"] for r in rows),student_substeps=sum(r["student_substeps"] for r in rows),
         separate_costs=dict(training_teacher_substeps=prefixes["teacher_substeps"],snapshot_check_new_native_substeps=prefixes["new_validation_substeps"],
             local_GPU_start_native_prefix_substeps=read(ROOT/"F/low-starts/ready.json")["paid_native_substeps"],
             E_raw_student_probe_substeps=student,E_teacher_recovery_substeps=teacher,E_direction_substeps=direction,
             E_WM_updates=sum(read(ROOT/f"E/{s}/fit.json")["WM_updates"] for s in SEEDS),E_bridge_updates=sum(read(ROOT/f"E/{s}/fit.json")["bridge_updates"] for s in SEEDS),
-            E_matched_screen_BC=sum(p["BC"] for p in screening),E_H8_screen_actor_updates=sum(p["model_derived_updates"] for p in screening),
+            E_matched_screen_BC=sum(p["BC"] for p in screening)+lost_bc,E_screen_BC_retained=sum(p["BC"] for p in screening),
+            E_screen_BC_unretained=lost_bc,E_screen_budget_decision=read(decision) if decision.exists() else None,E_H8_screen_actor_updates=sum(p["model_derived_updates"] for p in screening),
             C_supervised_updates=sum(read(ROOT/f"C/{s}/ready.json")["supervised_updates"] for s in SEEDS),GPU_shape_calibration=gpu,
             GPU_backend_pair_substeps=read(ROOT/"F/backend-comparison.json")["GPU_paid_substeps"]),
         old_uncommitted_partial_physics_at_initial_D_error=None,raw_retention=read(ROOT/"F/early-retention.json")["native_missing_episodes"],

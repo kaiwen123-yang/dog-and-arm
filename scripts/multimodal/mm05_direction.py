@@ -76,7 +76,11 @@ def directions(seed,common,actor,wm):
 def screen():
     parent=read(ROOT/"D/CUR-block2.json")
     result={}
-    for seed in SEEDS:
+    loss=ROOT/"E/screen-recovery/original-attempt.json"
+    decision=ROOT/"E/screen-recovery/decision.json"
+    # Unaffected registered arms run first. Only the lost matched clone needs a budget decision.
+    order=(*SEEDS[1:],SEEDS[0]) if loss.exists() else SEEDS
+    for seed in order:
         src=parent["parents"][str(seed)]
         if digest(src["checkpoint"])!=src["sha256"]:raise ValueError("Changed CUR block 2")
         cp=torch.load(src["checkpoint"],map_location="cpu",weights_only=False)
@@ -84,12 +88,32 @@ def screen():
         a=Residual(dim).cuda();a.load_state_dict(cp["actor_weights"]);a.yaw_limit=1
         direc=directions(seed,cp,a,wm)
         common,membership=bc_pool(cp["identity"],seed,2);four={}
-        for branch in ("no-WM","H8"):
-            loc=ROOT/f"E/{seed}/pair/{branch}";file=loc/"deploy.pt";a0=deepcopy(a)
+        branches=("H8","no-WM") if loss.exists() and seed==1701 else ("no-WM","H8")
+        for branch in branches:
+            loc=ROOT/f"E/{seed}/pair/{branch}";loc.mkdir(parents=True,exist_ok=True)
+            file=loc/"deploy.pt";a0=deepcopy(a)
+            if seed==1701 and branch=="no-WM" and loss.exists() and not file.exists():
+                import time
+                while not decision.is_file():time.sleep(3)
+                recovery=read(decision)
+                if recovery["choice"]=="retain_original_cap":
+                    four[branch]=None
+                    break
+                if recovery["choice"]!="replace_lost_clone" or recovery["extra_BC_max"]!=256:
+                    raise ValueError("Invalid replacement allowance")
             opt=torch.optim.Adam(a0.parameters(),lr=.0001);opt.load_state_dict(cp["learner"]["a_opt"])
             g=torch.Generator(device="cuda").manual_seed(seed+55)
             if not file.exists():
-                for _ in range(256):
+                full=loc/"screen-progress.pt";intent=loc/"screen-intent.json"
+                if not full.exists():
+                    save(full,dict(updates=0,actor=a0.state_dict(),optimizer=opt.state_dict(),draw=g.get_state(),
+                                   parent_sha=src["sha256"],members=membership))
+                state=torch.load(full,map_location="cpu",weights_only=False)
+                if state["parent_sha"]!=src["sha256"] or state["members"]!=membership:raise ValueError("Screen parent/members changed")
+                a0.load_state_dict(state["actor"]);opt.load_state_dict(state["optimizer"]);g.set_state(state["draw"])
+                if intent.exists() and read(intent)["step"]>state["updates"]:raise RuntimeError("Unacknowledged screening optimizer step")
+                for step in range(state["updates"]+1,257):
+                    write(intent,dict(step=step))
                     i=torch.randint(len(common["state"]),(256,),device="cuda",generator=g)
                     s,b,l=[common[k][i] for k in ("state","base","label")]
                     loss=F.smooth_l1_loss(a0.compose(s,b),l,beta=.05);opt.zero_grad(set_to_none=True);loss.backward()
@@ -97,10 +121,15 @@ def screen():
                     if branch=="H8":
                         term=-.05*wm.returns(a0,s,b).mean();opt.zero_grad(set_to_none=True);term.backward()
                         torch.nn.utils.clip_grad_norm_(a0.parameters(),10);opt.step()
+                    save(full,dict(updates=step,actor=a0.state_dict(),optimizer=opt.state_dict(),draw=g.get_state(),
+                                   parent_sha=src["sha256"],members=membership))
                 save(file,dict(identity=cp["identity"],actor_weights=a0.state_dict(),optimizer=opt.state_dict(),parent=src,BC=256,
                       model_derived_updates=256*int(branch=="H8"),same_BC_members=membership))
             rs=evaluate(file,loc/"development",conditions(DEV),"dev","E-"+branch,3,"all")
             four[branch]=score(rs)
+        if four.get("no-WM") is None:
+            result[str(seed)]=dict(positive=None,direction=direc,pair=four,reason="Matched control unavailable; original cap retained")
+            continue
         b,m=four["no-WM"],four["H8"]
         qualified=direc["critical_positive"] and m["success"]>=b["success"] and m["ordered_events"]>=b["ordered_events"] and (
             m["ordered_events"]>b["ordered_events"] or m["p95_station_m"]<=.8*b["p95_station_m"])
@@ -112,4 +141,4 @@ def screen():
             qualified=rep["events"]==first[best]["events"] and rep["physics_steps"]==first[best]["physics_steps"]
         else:qualified=False
         result[str(seed)]=dict(positive=qualified,direction=direc,pair=four)
-    write(ROOT/"E/admission.json",dict(seeds=result,admitted=sum(x["positive"] for x in result.values())>=2))
+    write(ROOT/"E/admission.json",dict(seeds=result,admitted=sum(x["positive"] is True for x in result.values())>=2))
