@@ -16,7 +16,8 @@ def row(identity,episode,source,a,b,start,end,goal,truncated=False):
     terminal=bool(end["done"])
     boot,_=masks(steps,terminal,truncated)
     rt=terms(start,end,a["action"],goal)
-    return dict(state=a["state"],base=a["base"],act=a["act"],next=b["state"],next_base=b["base"],
+    solved=np.zeros((10,23),np.float32);solved[:steps]=end["applied_ctrl"]
+    return dict(solved_actuator_ctrl=solved,state=a["state"],base=a["base"],act=a["act"],next=b["state"],next_base=b["base"],
       low_features150=a["low_features150"],next_low_features150=b["low_features150"],
       high_request_raw=a["high_request_raw"],high_request_applied=a["act"]*SCALE,
       physical_action_applied=end["physical_action_applied"],normalized_physical=a["action"],
@@ -41,7 +42,9 @@ class Q9(Learner):
 
     def critic_step(self,batch,warm=False):
         keys=("state","low_features150","act","next","next_low_features150","next_base","reward","discount")
-        values=tuple(batch[k] for k in keys)+(torch.randn_like(batch["act"]),)
+        action=batch["act"]
+        noise=torch.randn(action.shape,device=action.device,dtype=action.dtype,generator=getattr(self,"noise_draw",None))
+        values=tuple(batch[k] for k in keys)+(noise,)
         def objective(s,low,act,ns,nlow,nb,r,d,noise):
             with torch.no_grad():
                 target_action=self.a_target.compose(ns,nb,(noise*.05).clamp(-.10,.10))

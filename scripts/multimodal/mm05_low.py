@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import os
+import select
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,7 @@ BATCHES=128
 
 class LowPool:
     def __init__(self,count):
+        self.graph=None
         self.children=[subprocess.Popen([str(REPO/".venv/bin/python"),"-u","-m","scripts.multimodal.mm05_low_native"],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,cwd=REPO) for _ in range(count)]
 
@@ -41,7 +43,10 @@ class LowPool:
         rng={k:np.random.default_rng(j["seed"]) for k,j in jobs.items()}
         while pending:
             queries={}
-            for k in sorted(pending):
+            # A native world constructing a contact prefix does not stall its neighbors.
+            streams={self.children[k].stdout:k for k in pending}
+            ready=select.select(list(streams),[],[])[0]
+            for k in sorted(streams[f] for f in ready):
                 code,*args=receive(self.children[k].stdout)
                 if code=="action":queries[k]=args
                 else:
@@ -54,14 +59,12 @@ class LowPool:
                     pending.remove(k)
                     yield k,data,stat
             if not queries:continue
-            base,mu,value=pad_parts(model,queries)
             noise=np.zeros((16,16),np.float32)
             if sample:
                 for k in queries:noise[k]=rng[k].standard_normal(16)
-            latent=mu+torch.as_tensor(noise,device=mu.device)*model.log_std.exp()
-            phys=(base+model.bound*latent.tanh()).clamp(-1,1)
-            logp=Normal(mu,model.log_std.exp()).log_prob(latent).sum(1)
-            flat=torch.cat((phys,latent,logp[:,None],value[:,None]),1).cpu().numpy()
+            from scripts.multimodal.mm05_low_graph import FixedLow
+            if self.graph is None or self.graph.model is not model:self.graph=FixedLow(model)
+            flat=self.graph(queries,noise)
             for k in queries:
                 send(self.children[k].stdin,(flat[k,:16],flat[k,16:32]))
                 values[k].append(flat[k,32:34].copy())
@@ -215,8 +218,7 @@ def train(seed,method,block):
             checkpoint(full,m,opt,rng,parent,seed,method,block,iteration+1,totals)
             write(folder/"progress.json",dict(iteration=iteration+1,seed=seed,method=method,paid=totals,workers=3))
             write(dest/"consumed.json",dict(version=iteration,students=8192,bc=8,ppo=32*int(sample)))
-            # Retain per-episode receipts. PPO arrays can be retired after optimizer and RNG are durably acknowledged.
-            for f in dest.glob("episode*/data.npz"):f.unlink()
+            # Keep every native sample, same-version log probability and terminal observation on D54.
         for begin in range(0,40,3):
             jobs={k:dict(index=i,seed=seed+i,limit=1500,split="dev") for k,i in enumerate(range(begin,min(begin+3,40)))
                   if not (folder/f"development/{i:02d}/result.json").exists()}

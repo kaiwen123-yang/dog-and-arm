@@ -40,6 +40,7 @@ class Chain:
             adapter=load_adapter(self.adapter)
         self.group=Group(self.ident,adapter=adapter)
         self.learner=Q9(self.group.dim,"cuda")
+        self.learner.noise_draw=torch.Generator(device="cuda").manual_seed(seed+4211)
         self.behavior=deepcopy(self.learner.actor).eval().requires_grad_(False)
         self.replay=Replay(self.ident)
         self.rng=torch.Generator(device="cuda").manual_seed(seed+191)
@@ -79,14 +80,16 @@ class Chain:
         # and actual high/low actions remain identical. Recompute current/next from the full causal prefix.
         from scripts.multimodal.mm05_reencode import reencode
         paths=reencode(self.replay.paths,self.group,self.folder)
-        self.replay=Replay(self.ident);self.replay.load(paths)
+        cursor=self.replay.pos
+        self.replay=Replay(self.ident);self.replay.load(paths,cursor)
 
     def load(self,path,same):
         p=torch.load(path,map_location="cpu",weights_only=False)
         if p["identity"]!=self.ident:raise ValueError("A different executing low or encoder requires fresh replay and Q")
         self.learner.load(p["learner"]);self.rng.set_state(p["draw"])
         torch.cuda.set_rng_state(p["cuda_rng"]);torch.set_rng_state(p["torch_rng"])
-        self.replay.load(p["replay_shards"])
+        self.replay.load(p["replay_shards"],p.get("replay_pos",p["paid"]["students"]%self.replay.capacity))
+        if "noise_draw" in p:self.learner.noise_draw.set_state(p["noise_draw"])
         self.warmed=p["warmed"]
         self.due_q,self.due_actor=p["credit"]
         if same:
@@ -97,7 +100,7 @@ class Chain:
     def pack(self,sampler):
         return dict(schema="MM05-Q9-v1",method=self.method,identity=self.ident,adapter=self.adapter,
              learner=self.learner.pack(),actor_weights=self.learner.actor.state_dict(),replay_shards=self.replay.paths.copy(),
-             draw=self.rng.get_state(),bc_draw=self.bc_rng.get_state(),cuda_rng=torch.cuda.get_rng_state(),
+             replay_pos=self.replay.pos,noise_draw=self.learner.noise_draw.get_state(),draw=self.rng.get_state(),bc_draw=self.bc_rng.get_state(),cuda_rng=torch.cuda.get_rng_state(),
              torch_rng=torch.get_rng_state(),BC_members=self.members,chunk=self.chunk,paid=self.totals.copy(),
              retained=self.totals.copy(),rolled_back=0,start_counts=self.start_counts,warmed=self.warmed,
              credit=(self.due_q,self.due_actor),sampler=sampler,unconsumed_queue_ids=[],

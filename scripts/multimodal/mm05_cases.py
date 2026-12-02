@@ -62,7 +62,7 @@ def on_success(row,folder,policy):
             frozen=base/("first"+Path(policy).suffix)
             shutil.copy2(policy,frozen)
             write(base/"first.json",dict(case=str(folder/"result.json"),episode=str(folder/"episode"),checkpoint=str(frozen),
-                sha256=digest(frozen),role=row["role"],method=row["source_policy"],scene=row["scene"],side=row["side"],goal=row["goal"]))
+                sha256=digest(frozen),behavior_history=str(folder/"behavior.json") if (folder/"behavior.json").exists() else None,role=row["role"],method=row["source_policy"],scene=row["scene"],side=row["side"],goal=row["goal"]))
     if row["role"] in ("dev","public","reload","formal") and row["source_policy"].startswith(("M05-","C-memory","C-base")):
         rec=base/"first-new-public.json"
         with (base/"public.lock").open("a") as lock:
@@ -121,7 +121,10 @@ def score(rows):
         ordered_events=sum(r["ordered_event_count"] for r in rows),settled=sum(r["ordered_event_count"]>=2 for r in rows),
         support_collision=sum(v for k,v in failures.items() if any(t in k for t in ("support","contact","collision"))),
         p95_station_m=float(np.quantile(distances,.95)),failures=dict(failures),
-        physics_substeps=sum(r["paid_substeps"] for r in rows))
+        physics_substeps=sum(r["paid_substeps"] for r in rows),
+        event_reach_counts=[sum(r["ordered_event_count"]>=i for r in rows) for i in range(1,13)],
+        failure_phases=dict(Counter((r["first_failure"] or {}).get("phase","success") for r in rows)),
+        max_continuous_settle_s=max((r.get("peak_continuous_settle_s",0.) for r in rows),default=0.))
 
 
 def rank(s):

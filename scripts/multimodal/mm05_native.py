@@ -53,6 +53,7 @@ class World:
         self.visible_time=None
         self.visible=False
         self.origin_steps=0
+        self.peak_continuous_settle_s=0.
         self.last_label=None
         self.ticks=0
         self.obs=None
@@ -119,6 +120,8 @@ class World:
             d.ctrl[m.actuator_ids]=servo+d.qfrc_bias[m.dof]*m.bias_gain
             mj.mj_step(self.m,d)
             c=j.observe(d,q,v,return_wheel_slip=bool(self.teacher and self.teacher.needs_wheel_slip))
+            if j.last.get("phase")=="settle":
+                self.peak_continuous_settle_s=max(self.peak_continuous_settle_s,j.last.get("continuous_ready_s",0.))
             if self.teacher:self.teacher.after(d,c)
             w.substep(d.ctrl[m.actuator_ids],c.finger_normal)
             loads[sub]=c.normal;forces[sub]=c.finger_normal;unsupported[sub]=~c.supported
@@ -143,7 +146,7 @@ class World:
              original_label=self.teacher.original_boundary_label if self.teacher else None,
              arrays=self.writer.arrays,phases=self.writer.phases,last_image=self.writer.last_image,
              prev=self.prev,force=self.force,wheel=self.wheel,obs=self.obs,ticks=self.ticks,
-             origin_steps=self.origin_steps,rng=self.rng.bit_generator.state)
+             origin_steps=self.origin_steps,peak_continuous_settle_s=self.peak_continuous_settle_s,rng=self.rng.bit_generator.state)
 
     def restore(self,s,as_start=False):
         if (self.job["scene"],self.job["side"],self.job["goal"])!=tuple(s["job"][k] for k in ("scene","side","goal")):
@@ -156,6 +159,7 @@ class World:
         self.last_label=s["label"]
         self.writer.arrays=s["arrays"];self.writer.phases=s["phases"];self.writer.last_image=s["last_image"]
         for k in ("prev","force","wheel","obs","ticks","origin_steps"): setattr(self,k,s[k])
+        self.peak_continuous_settle_s=s.get("peak_continuous_settle_s",0.)
         if as_start: self.origin_steps=self.j.steps
         self.rng.bit_generator.state=s["rng"]
         return self.obs
@@ -166,10 +170,10 @@ class World:
         a=self.writer.arrays
         cut=int(np.sum(a["substeps"]))-self.origin_steps
         row=dict(**j.result(),id=self.job["id"],scene=self.job["scene"],side=self.job["side"],goal=self.job["goal"],
-            origin=self.job.get("origin","frame0"),role=self.job["role"],source_policy=self.job["method"],
+            origin=self.job.get("origin","frame0"),starting_group=self.job.get("starting_group"),starting_event_count=self.job.get("starting_event_count",0),role=self.job["role"],source_policy=self.job["method"],
             checkpoint=self.job.get("checkpoint"),sha=self.job.get("sha"),ordered_event_count=len(j.events),
             teacher_steps=int(np.sum(a["execution_source"])),student_intervals=int(len(a["execution_source"])-np.sum(a["execution_source"])),
-            paid_substeps=cut,terminated=bool(j.failure or j.passed),truncated=bool(truncated and not (j.failure or j.passed)),
+            paid_substeps=cut,peak_continuous_settle_s=self.peak_continuous_settle_s,terminated=bool(j.failure or j.passed),truncated=bool(truncated and not (j.failure or j.passed)),
             paid_decisions=len(a["substeps"])-int(self.job.get("prefix_ticks",0)))
         loc=Path(path)
         if retain or j.passed:

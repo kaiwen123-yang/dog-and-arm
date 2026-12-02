@@ -10,8 +10,9 @@ export PYTHONUNBUFFERED=1 MUJOCO_GL=egl PYOPENGL_PLATFORM=egl CUBLAS_WORKSPACE_C
 export PATH=/root/miniconda3/bin:$PATH
 mkdir -p "$run/logs"
 case "${1:-start}" in
-  status) "$py" -m scripts.multimodal.mm05_dispatch status; exit;;
+  status) "$py" -m scripts.multimodal.mm05_recovery status; exit;;
   start|resume)
+    if [[ ${1:-start} == resume ]]; then "$py" -m scripts.multimodal.mm05_recovery resume; fi
     if ! tmux has-session -t "=$session" 2>/dev/null; then
       printf -v line 'cd %q && exec bash %q worker >>%q 2>&1' "$PWD" "$PWD/scripts/multimodal/mm05_session.sh" "$run/logs/coordinator.log"
       tmux new-session -d -s "$session" -n supervisor "$line"

@@ -43,8 +43,12 @@ class Replay:
             self.paths.append(str(p))
             if len(self.paths)>self.capacity//256:self.paths.pop(0)
 
-    def load(self,paths):
+    def load(self,paths,end_pos=None):
+        if end_pos is not None:
+            stored=sum(read(Path(p).parent/"identity.json")["rows"] for p in paths)
+            self.pos=(end_pos-stored)%self.capacity
         for p in paths:self.append(p)
+        if end_pos is not None and self.pos!=end_pos:raise ValueError("Replay position mismatch")
 
     def batch(self,generator):
         i=torch.randint(self.size,(256,),generator=generator,device="cuda")

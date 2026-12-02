@@ -2,6 +2,7 @@
 from scripts.multimodal.mm05_common import ROOT,SEEDS
 
 def catalog():
+    yield "F-raw-retention","mm05_retain",[],[],"F/retention-complete.json",0,0
     a0="A/A0-initial-parent.json";bank="D/bank/ready.json"
     a1="A/A1-main-low.json"
     b=lambda method,seed,block:f"B/{method}/{seed}/block{block}/result.json"
@@ -24,14 +25,18 @@ def catalog():
     yield "E-first-contact","mm05_touch",[],["E/model-ready.json"],"E/touch-complete.json",1,0
     yield "E-withdrawal","mm05_withdrawal",[],["E/touch-complete.json"],"E/withdrawal/ready.json",1,0
     yield "E-pair","mm05_world",["pair"],["E/model-ready.json","E/touch-complete.json","D/CUR-block2.json"],"E/admission.json",3,1
-    for method,receipt in (("MEM","C/admission.json"),("WM","E/admission.json")):
+    yield "C-handoff","mm05_memory_handoff",[],[a1,"C/admission.json"],"C/handoff.json",3,0
+    for method,receipt in (("MEM","C/handoff.json"),("WM","E/admission.json")):
         yield "D-enhance-"+method,"mm05_task",[method],[receipt,"D/CUR-block2.json"],f"D/{method}/complete.json",3,1
-    yield "D-control","mm05_task",["control"],["D/main/complete.json","C/admission.json","E/admission.json"],"D/control/complete.json",3,1
-    yield "F-GPU","mm05_warp",["train"],["F/backend-comparison.json","F/low-starts/ready.json",a0],"F/GPU-result.json",0,1
+    yield "D-control","mm05_task",["control"],["D/main/complete.json","C/handoff.json","E/admission.json"],"D/control/complete.json",3,1
+    yield "F-GPU","mm05_warp",["train"],["F/backend-comparison.json","F/low-starts/ready.json",a0],"F/GPU-train.json",0,1
+    yield "F-GPU-native","mm05_gpu_local",["native"],[a1,"F/GPU-train.json"],"F/GPU-result.json",4,1
     for success in ("first","first-new-public"):
-        yield "F-success-"+success,"mm05_delivery",["first",success],[f"F/success/{success}.json"],f"F/success/{success}-checks/result.json",1,0
+        yield "F-success-"+success,"mm05_delivery",["first",success],[f"F/success/{success}.json"],f"F/success/{success}-checks/published.json",1,0
+    for key,dependency in (("A1","A/A1-main-low.json"),("CUR-block2","D/CUR-block2.json")):
+        yield "publish-"+key,"mm05_delivery",["milestone",key],[dependency],f"F/published-{key}.json",0,0
     yield "F-final","mm05_delivery",["final"],["D/main/complete.json","D/MEM/complete.json","D/WM/complete.json","D/control/complete.json",
-        "D/starter/complete.json","A/B2-handoff.json","F/GPU-result.json"],"F/published-final.json",12,1
+        "D/starter/complete.json","A/B2-handoff.json","F/GPU-result.json","F/retention-complete.json","E/withdrawal/ready.json"],"F/published-final.json",12,1
 
 
 def jobs():
@@ -56,10 +61,14 @@ def jobs():
     if after_b:
         remaining=[j for j in entries if j[0] in ("C-review","E-contact","F-GPU","A-handoff-2") and not completed(j[4])]
         width=5 if remaining else 6
-    if completed("D/CUR-block2.json") and not all(completed("D/"+x+"/complete.json") for x in ("MEM","WM")):
+    if not all(completed("D/"+x+"/complete.json") for x in ("MEM","WM")):
         width=min(width,5)
     last=ROOT/"F/d-width.json"
     if last.exists():width=max(width,read(last)["environments_per_learner"])
     if not last.exists() or read(last)["environments_per_learner"]!=width:write(last,dict(environments_per_learner=width))
     entries=[(*j[:5],3*width,j[6]) if j[0]=="D-main" else j for j in entries]
-    yield from sorted(entries,key=lambda j:not live(j))
+    def order(job):
+        name=job[0]
+        priority=0 if name.startswith(("F-success-","E-withdrawal","D-main")) else 1
+        return (not live(job),priority)
+    yield from sorted(entries,key=order)

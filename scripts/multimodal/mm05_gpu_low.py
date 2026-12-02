@@ -62,7 +62,13 @@ def fixed(m,x,c):
 def rollout(pool,m,rng,dest):
     start=time.monotonic();n=pool.n;steps=8192//n
     records={k:[] for k in ("features","command","latent","old_logp","value","reward","next_value","substeps","terminated","truncated")}
-    for tick in range(steps):
+    begin=0;elapsed=0.
+    journal=dest/"ongoing.pt" if dest else None
+    if journal and journal.exists():
+        saved=torch.load(journal,map_location="cpu",weights_only=False)
+        pool.restore(saved["environment"]);rng.set_state(saved["draw"])
+        begin=saved["next_tick"];records=saved["records"];elapsed=saved["elapsed_s"]
+    for tick in range(begin,steps):
         with torch.no_grad():
             obs=[w.features() for w in pool.worlds]
             x,c=[torch.cat(v) for v in zip(*obs)]
@@ -81,6 +87,8 @@ def rollout(pool,m,rng,dest):
             if tick==steps-1:trunc=~terminal
             for k,v in zip(records,(x,c,z,logp,val,r,nv,count,terminal,trunc),strict=True):records[k].append(v.detach().cpu().numpy())
         if dest and (tick%8==0 or tick+1==steps):
+            save(journal,dict(next_tick=tick+1,environment=pool.pack(),draw=rng.get_state(),records=records,
+                    elapsed_s=elapsed+time.monotonic()-start))
             write(dest/"collecting.json",dict(valid=(tick+1)*n,solver_substeps=(tick+1)*n*10,worlds=n))
     rec={k:np.stack(v) for k,v in records.items()}
     if dest:
@@ -95,7 +103,7 @@ def rollout(pool,m,rng,dest):
     metrics=dict(students=8192,student_substeps=int(rec["substeps"].sum()),all_solver_substeps=81920,
          masked_post_terminal_substeps=int(81920-rec["substeps"].sum()),terminated=int(rec["terminated"].sum()),
          truncated=int(rec["truncated"].sum()),short_terminal=int(((rec["substeps"]<10)&rec["terminated"]).sum()),
-         wall_s=time.monotonic()-start)
+         wall_s=elapsed+time.monotonic()-start)
     return {k:v.reshape((-1,*v.shape[2:])) for k,v in rec.items()},metrics
 
 
@@ -109,7 +117,7 @@ def main():
         p=root/f"shape{n}";receipt=p/"calibration.json"
         if not receipt.exists():
             p.mkdir(exist_ok=True)
-            if (p/"collecting.json").exists():
+            if (p/"collecting.json").exists() and not (p/"ongoing.pt").exists():
                 # Charge an interrupted shape against its own fixed allowance. Never replay a paid prefix to tune a shape.
                 old=read(p/"collecting.json")
                 write(receipt,dict(admitted=False,valid=old["valid"],all_solver_substeps=old["solver_substeps"],reason="interrupted partial calibration"))
@@ -121,6 +129,7 @@ def main():
                 except (OverflowError,torch.OutOfMemoryError) as err:
                     spent=read(p/"collecting.json") if (p/"collecting.json").exists() else dict(valid=0,solver_substeps=0)
                     write(receipt,dict(admitted=False,reason=str(err),**spent))
+                if receipt.exists() and (p/"ongoing.pt").exists():(p/"ongoing.pt").unlink()
                 torch.cuda.empty_cache()
         j=read(receipt)
         if j["admitted"]:rates[n]=j["rate"]
@@ -162,7 +171,8 @@ def main():
                     draw=draw.get_state(),torch_rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state(),environment=pool.pack(),
                     paid=paid,retained=paid,rolled_back=0,iteration=it+1,unconsumed_queue_ids=[],remaining_UTD_credit=0,
                     seed=seed,method="L05-PPO-GPU",block=block,members=members,behavior_protocol=PROTOCOL))
-                write(dst/"consumed.json",dict(version=it,actual=v,ppo=32,bc=8));raw.unlink()
+                write(dst/"consumed.json",dict(version=it,actual=v,ppo=32,bc=8))
+                if (dst/"ongoing.pt").exists():(dst/"ongoing.pt").unlink()
                 write(p/"progress.json",dict(iteration=it+1,paid=paid,worlds=width))
             write(p/"result.json",dict(checkpoint=str(full),sha256=digest(full),paid=paid,worlds=width))
 

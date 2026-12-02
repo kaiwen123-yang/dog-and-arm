@@ -51,14 +51,37 @@ def act(group,features,keys,rng,explore,actor):
     return {k:features[k]|dict(high_request_raw=v[k,:9],act=v[k,9:18],action=v[k,18:]) for k in keys}
 
 
+def curriculum(seed,block):
+    import fcntl
+    base=ROOT/f"D/shared-curriculum/{seed}";base.mkdir(exist_ok=True,parents=True)
+    path=base/f"block{block}.json"
+    with (base/"selection.lock").open("a") as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        if path.exists():return read(path)
+        points=read(ROOT/"D/bank/ready.json")["points"]
+        extra=ROOT/"E/withdrawal/ready.json"
+        if extra.exists():points.extend(p for p in read(extra)["points"] if p["seed"]==seed)
+        # Both late forks use the same observed control outcomes and immutable start queue.
+        rates={}
+        if block>1:
+            parent=ROOT/f"D/main/M05-CUR/{seed}/block{min(block-1,2)}/episodes"
+            for case in parent.glob("*/result.json"):
+                row=read(case);key=str(row.get("starting_group"))
+                if row["origin"]=="frame0" or row["truncated"] or key=="None":continue
+                done,total=rates.get(key,(0,0))
+                rates[key]=(done+int(row["ordered_event_count"]>row["starting_event_count"]),total+1)
+        record=dict(points=points,outcomes=rates,
+            schedule="Every physical cell rotates. After observed next-event progress in >= half its suffixes, favor its earlier, longer continuation on two of three visits; otherwise favor its later point.")
+        write(path,record);return record
+
+
 class Sampler:
     def __init__(self,group,pool,method,seed,folder,course,previous=None):
         self.group,self.pool,self.method,self.seed,self.folder,self.course=group,pool,method,seed,Path(folder),course
         self.rng=np.random.default_rng(seed+534)
         self.serial=0;self.starts=[0,0];self.obs={};self.feat={};self.jobs={};self.paths={}
-        self.points=read(ROOT/"D/bank/ready.json")["points"] if course else []
-        if course and (ROOT/"E/withdrawal/ready.json").exists():
-            self.points.extend(p for p in read(ROOT/"E/withdrawal/ready.json")["points"] if p["seed"]==seed)
+        registered=curriculum(seed,int(self.folder.name.removeprefix("block"))) if course else {"points":[],"outcomes":{}}
+        self.points,self.outcomes=registered["points"],registered["outcomes"]
         self.width=len(pool.procs)
         if previous:self.restore(previous)
 
@@ -72,13 +95,18 @@ class Sampler:
             same=[p for p in points if (p["scene"],p["side"],p["goal"],p["phase_group"])==key]
             if key[3]==5 and count//len(cells)%2==0:
                 same=[p for p in same if p.get("source")=="restored_student_start"] or same
-            point=same[(count//len(cells))%len(same)]
+            visit=count//len(cells)
+            result=self.outcomes.get(str(key[3]))
+            if result and visit%3!=2:
+                point=min(same,key=lambda p:p["tick"]) if result[0]>=result[1]*.5 else max(same,key=lambda p:p["tick"])
+            else:point=same[visit%len(same)]
             scene,side,goal=key[:3]
         else:
             side,goal=TASKS[count%4];scene=TRAIN[(count//4+self.seed-1701)%3];point=None
         name=f"ep{self.serial:08d}";self.serial+=1
         job=dict(id=name,scene=scene,side=side,goal=goal,method=self.method,role="train",
              origin=point["source"] if restored else "frame0",prefix_ticks=point["tick"] if point else 0,
+             starting_group=point["phase_group"] if point else None,starting_event_count=point["actual_phase"] if point else 0,
              checkpoint=str(self.behavior),sha=self.sha,rng_seed=self.seed+self.serial)
         self.group.reset({k:instruction(side,goal)})
         if point:prefix(self.group,k,point)

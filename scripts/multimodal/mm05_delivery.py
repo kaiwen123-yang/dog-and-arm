@@ -77,13 +77,21 @@ def meter():
     perf=dict(samples=len(gpu))
     if gpu:perf.update(interval_s=15,gpu_busy_p50=float(np.median([x["busy_pct"] for x in gpu])),
               gpu_busy_p95=float(np.percentile([x["busy_pct"] for x in gpu],95)),max_vram_MiB=max(x["used_MiB"] for x in gpu))
+    measured=ROOT/"F/throughput.jsonl"
+    if measured.exists():
+        windows=[json.loads(x) for x in measured.read_text().splitlines() if x.strip()]
+        if len(windows)>1:
+            a,b=windows[0],windows[-1];seconds=b["sample_epoch"]-a["sample_epoch"]
+            perf.update(measured_window_s=seconds,valid_students_per_s=(b["students"]-a["students"])/seconds,
+                actual_student_substeps_per_s=(b["student_substeps"]-a["student_substeps"])/seconds,
+                CPU_busy_cores=(b["cpu_s"]-a["cpu_s"])/seconds,window_gpu_median=float(np.median([w["gpu_busy_pct"] for w in windows])))
     return dict(as_of=now(),status=stats,chains=parts,resource_windows=perf)
 
 
 def milestones():
     out={}
     for name,f in {"online_Q9":"A/online-Q9-loss.json","terminal":"A/terminal-check.json","A0":"A/A0-initial-parent.json","A1":"A/A1-main-low.json","restore":"D/bank/verification.json",
-        "bank":"D/bank/ready.json","backend":"F/backend-comparison.json","GPU_shape":"F/GPU/shape.json","GPU":"F/GPU-result.json",
+        "bank":"D/bank/ready.json","E_first_contact":"E/touch-complete.json","early_sample_retention":"F/early-retention.json","backend":"F/backend-comparison.json","GPU_shape":"F/GPU/shape.json","GPU":"F/GPU-result.json",
         "C":"C/admission.json","E":"E/admission.json","CUR_block2":"D/CUR-block2.json","formal":"F/formal.json"}.items():
         p=ROOT/f
         if p.exists():out[name]=dict(path=str(p),sha256=digest(p))
@@ -108,6 +116,7 @@ def state_files(final=False):
     manifest=read(PUB/"manifest.json")
     manifest.update(state="complete" if final else "running",last_verified=now(),source_registration_commit="0e850da1ee2222c900678b6dab92b6df02019b35",
         code_base_at_snapshot=git("rev-parse","HEAD"),physics_version="3.3.0",student_decision_quota_max=44826624,
+        isolated_warp_setup="bash scripts/multimodal/mm05_warp_setup.sh",GPU_versions={"mujoco":"3.17.0","mujoco-warp":"3.17.0","warp-lang":"1.20.0"},
         resource_config=dict(vcpu=25,gpu_MiB=97887,native_reference_workers=18,behavior_batch=16),progress=str(ROOT/"F/status.json"),
         milestone_receipts=milestones(),heldout_open=(ROOT/"F/heldout-open.json").exists(),hardware_motion_commands=0,
         large_assets=dict(root=str(ROOT),native_trajectories="D/<stage>/<method>/<seed>/block*/episodes",
@@ -116,6 +125,13 @@ def state_files(final=False):
         execution_committed_by="git history of this manifest",session="dog-arm-mm05-20261202")
     write(PUB/"manifest.json",manifest)
     paths=[PUB/"status.json",PUB/"manifest.json"]
+    limitations=ROOT/"F/early-retention.json"
+    native_missing=GPU_missing=0
+    if limitations.exists():
+        missing=read(limitations);native_missing=missing["native_missing_episodes"];GPU_missing=missing["GPU_early_consumed_batches"]
+        write(PUB/"retention.json",dict(native_early_episode_arrays_unavailable=native_missing,native_early_rows_unavailable=missing.get("native_missing_rows"),GPU_early_consumed_rollouts_without_pending_arrays=GPU_missing,
+            retained_receipts_and_latest_checkpoints=True,full_index=str(limitations),current_raw_store=str(ROOT/"retained")))
+        paths.append(PUB/"retention.json")
     for name,file in milestones().items():
         if name in ("online_Q9","A0","A1","terminal","restore","backend","C","E","GPU_shape","CUR_block2","formal"):
             dest=PUB/(name+".json");shutil.copy2(file["path"],dest);paths.append(dest)
@@ -144,12 +160,28 @@ def state_files(final=False):
         paid=x.get("paid",{});updates=x.get("updates",{k:v for k,v in paid.items() if k in ("bc","ppo")})
         lines.append(f"|{x['group']}|{x.get('method',x.get('variant','接触世界模型'))}|{x['seed']}|{x.get('block','—')}|{paid.get('students',paid.get('student','—'))}|{paid.get('student_substeps',paid.get('substeps','—'))}|{json.dumps(updates,ensure_ascii=False)}|")
     if final:
-        lines+=["## 冻结候选原判评测","|方法|种子|公开完整成功|保留集完整成功|各顺序事件总数|首败分布|","|---|---:|---:|---:|---:|---|"]
+        lines+=["","## 冻结候选原判评测","","|方法|种子|公开完整成功|保留集完整成功|各顺序事件总数|首败分布|","|---|---:|---:|---:|---:|---|"]
         for rr in j["packages"]:
             a=rr["public"];h=rr["heldout"]
             lines.append(f"|{rr['method']}|{rr['seed']}|{a['success']}/{a['denominator']}|"+(f"{h['success']}/{h['denominator']}" if isinstance(h,dict) else "NA")+f"|{a['ordered_events']}|{json.dumps(a['failures'],ensure_ascii=False)}|")
-    lines+=["## 视频与恢复","代表影片、轨迹与模型身份见视频索引。完整模型、优化器、采样队列、原生状态和原始数据保存在 d54 的 /root/autodl-tmp/mm05-20261202。",
+    lines+=["","## 视频与恢复","","代表影片、轨迹与模型身份见视频索引。完整模型、优化器、采样队列、原生状态和原始数据保存在 d54 的 /root/autodl-tmp/mm05-20261202。",
             f"GPU 每 15 秒采样，本次截至统计点共有 {current['resource_windows']['samples']} 个资源样本。"]
+    if (ROOT/"C/admission.json").exists():
+        c=read(ROOT/"C/admission.json")
+        ctext="，".join(f"{k} 为 {v['results']['base']['score']['ordered_events']}→{v['results']['memory']['score']['ordered_events']}" for k,v in c["seeds"].items())
+        lines.extend(["", "## 因果记忆与世界模型","",f"C 每个方法和种子完成 4,000 次监督更新。8 案开发条件的顺序事件总数按 base→memory 计，{ctext}。"])
+    if (ROOT/"E/touch-complete.json").exists():
+        first_data=read(ROOT/"E/touch-complete.json")
+        lines.extend(["","接触模型每种子完成 4,000 次 WM 和 600 次 bridge 更新。补采后得到 "+
+            "、".join(str(len(q["anchors"])) for q in first_data["by_seed"])+" 个独立列账的学生首触锚点，供 H8 原生方向复核。补采发生在本次模型拟合之后。"])
+    lines.extend(["","## 计算与数据保留","",f"首轮 64 环境形状用完 8,192 次决策尝试后未通过末步账目核验。大资产存于 d54。早期低层 {native_missing} 个回合的逐行数组和 GPU {GPU_missing} 个已消费批次的完整临时样本未保留，逐案回执与最新恢复包仍可用。"])
+    if "valid_students_per_s" in current["resource_windows"]:
+        perf=current["resource_windows"]
+        lines.append(f"在连续 {perf['measured_window_s']:.0f} s 的已提交计数窗口，学生吞吐为 {perf['valid_students_per_s']:.1f} 决策/s，实际学生物理吞吐为 {perf['actual_student_substeps_per_s']:.1f} 子步/s，CPU 平均使用 {perf['CPU_busy_cores']:.1f} 核。")
+    sample=PUB/"videos/handoff-selection.json"
+    if sample.exists():
+        example=read(sample)
+        lines.extend(["","[先行训练原速视频](../"+example["video"]+")取自首轮三个种子的真实失败回合。首败为 "+example["reason"]+"，物理时长 "+f"{example['render']['physical_duration_s']:.2f} s。"])
     REPORT.write_text("\n\n".join(lines[:6])+"\n\n"+"\n".join(lines[6:])+"\n")
     paths.append(REPORT)
     return paths
@@ -176,6 +208,14 @@ def freeze():
 
 
 def first(which="first"):
+    folder=ROOT/f"F/success/{which}-checks";folder.mkdir(parents=True,exist_ok=True)
+    with (folder/"execution.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if (folder/"published.json").exists():return
+        return first_locked(which)
+
+
+def first_locked(which):
     source=read(ROOT/f"F/success/{which}.json")
     dest=ROOT/f"F/success/{which}-checks";dest.mkdir(parents=True,exist_ok=True)
     policy=Path(source["checkpoint"]);original=Path(source["case"])
@@ -184,7 +224,10 @@ def first(which="first"):
     render(original,Path(source["episode"]),video,source["method"],False)
     same=ROOT/"F/success/first-checks/result.json"
     if which!="first" and same.exists() and read(same)["case"]==source["case"]:
-        result=read(same);write(dest/"result.json",result);return
+        result=read(same);write(dest/"result.json",result)
+        if (same.parent/"published.json").exists():write(dest/"published.json",read(same.parent/"published.json"))
+        else:push("Publish independently verified MM05 public success",[video,video.with_suffix(".json")],dest/"published.json")
+        return
     if not reservation(which+"-success",7,first=True):raise ValueError("Shared first-success confirmation budget exhausted")
     rows=[]
     for k in range(3):
@@ -255,6 +298,8 @@ def final():
     for pattern in ("B/L05-*/*/block*/full.pt","C/*/*/full.pt","D/*/*/*/block*/full.pt","E/*/model.pt","F/GPU/*/block*/full.pt","D/bank/*/*.pkl"):
         for p in ROOT.glob(pattern):assets.append(dict(path=str(p),bytes=p.stat().st_size,sha256=digest(p)))
     write(PUB/"recovery.json",assets);paths.append(PUB/"recovery.json")
+    from scripts.multimodal.mm05_inventory import build
+    inventory=build();write(PUB/"assets-inventory.json",inventory);paths.append(PUB/"assets-inventory.json")
     push("Publish MM05 native outcomes, original videos and restore identities",paths,ROOT/"F/published-final.json")
 
 
@@ -262,3 +307,6 @@ if __name__=="__main__":
     if sys.argv[1]=="final":final()
     elif sys.argv[1]=="first":first(sys.argv[2] if len(sys.argv)>2 else "first")
     elif sys.argv[1]=="snapshot":state_files()
+    elif sys.argv[1]=="milestone":
+        key=sys.argv[2]
+        push("Publish MM05 "+key+" native training handoff",state_files(),ROOT/f"F/published-{key}.json")

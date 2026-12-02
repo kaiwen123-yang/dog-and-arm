@@ -113,14 +113,14 @@ def run(which):
                 active=[m for m in active if any(read(ROOT/f"D/review/{m}/block{b}.json")["confirmed_improvement"] for b in (block-1,block))]
         write(ROOT/"D/main/complete.json",dict(methods=list(METHODS),blocks={m:len(list((ROOT/f"D/review/{m}").glob("block*.json"))) for m in METHODS}))
     elif which=="control":
-        admitted=any(read(ROOT/f"{m}/admission.json")["admitted"] for m in ("C","E"))
+        admitted=any(read(ROOT/m)["admitted"] for m in ("C/handoff.json","E/admission.json"))
         if admitted:
             for block in (3,4):
                 if not all((destination("main","M05-CUR",s,block)/"result.json").exists() for s in SEEDS):
                     run_group("main",["M05-CUR"],block,3);review("M05-CUR",block)
         write(ROOT/"D/control/complete.json",dict(required=admitted,status="complete" if admitted else "NA"))
     else:
-        gate=read(ROOT/f"{'C' if which=='MEM' else 'E'}/admission.json")
+        gate=read(ROOT/("C/handoff.json" if which=="MEM" else "E/admission.json"))
         if gate["admitted"]:
             for block in (3,4):run_group(which,["M05-CUR-"+which],block,3)
         write(ROOT/f"D/{which}/complete.json",dict(status="complete" if gate["admitted"] else "NA",admission=gate))
