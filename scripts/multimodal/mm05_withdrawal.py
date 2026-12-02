@@ -8,6 +8,8 @@ from scripts.multimodal.mm04_de import instruction
 
 
 def run():
+    from scripts.multimodal.mm05_cpu import bind
+    bind()
     loc=ROOT/"E/withdrawal";loc.mkdir(parents=True,exist_ok=True)
     report=read(ROOT/"E/touch-complete.json")
     teacher_remaining=245760-report["teacher_substeps"]-sum(read(ROOT/f"E/{s}/probes/index.json")["teacher_recovery_substeps"] for s in SEEDS)

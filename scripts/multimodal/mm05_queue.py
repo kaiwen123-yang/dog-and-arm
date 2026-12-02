@@ -9,8 +9,9 @@ def catalog():
     methods=("L05-BC","L05-PPO")
     for block in (1,2):
         for i,seed in enumerate(SEEDS):
-            deps=([a0] if block==1 else [a1])+([b(m,SEEDS[i-1],block) for m in methods] if i and block==2 else [])
             for m in methods:
+                # Block 2 continues its own block 1. Seed 1701 can overlap the remaining first blocks.
+                deps=[a0] if block==1 else [b(m,seed,1)]+([a1] if i else [])
                 yield f"B-{m}-{seed}-{block}","mm05_low",[seed,m,block],deps,b(m,seed,block),3,1 if m=="L05-PPO" and i==0 else 0
         dest=a1 if block==1 else "A/B2-handoff.json"
         yield f"A-handoff-{block}","mm05_handoff",[block],[b(m,s,block) for m in methods for s in SEEDS],dest,4,1
@@ -36,7 +37,7 @@ def catalog():
     for key,dependency in (("A1","A/A1-main-low.json"),("CUR-block2","D/CUR-block2.json")):
         yield "publish-"+key,"mm05_delivery",["milestone",key],[dependency],f"F/published-{key}.json",0,0
     yield "F-final","mm05_delivery",["final"],["D/main/complete.json","D/MEM/complete.json","D/WM/complete.json","D/control/complete.json",
-        "D/starter/complete.json","A/B2-handoff.json","F/GPU-result.json","F/retention-complete.json","E/withdrawal/ready.json"],"F/published-final.json",12,1
+        "D/starter/complete.json","A/B2-handoff.json","F/GPU-result.json","F/retention-complete.json","E/withdrawal/ready.json"],"F/published-final.json",16,1
 
 
 def jobs():
@@ -54,21 +55,10 @@ def jobs():
             return proc.status()!=psutil.STATUS_ZOMBIE and abs(proc.create_time()-r["process_start"])<.01
         except psutil.NoSuchProcess:return False
     entries=list(catalog())
-    # Count all existing processes before granting any newly ready task, including later DAG entries.
-    completed=lambda key: (ROOT/key).is_file()
-    after_b=all(completed(f"B/{m}/{s}/block2/result.json") for m in ("L05-BC","L05-PPO") for s in SEEDS)
-    width=3
-    if after_b:
-        remaining=[j for j in entries if j[0] in ("C-review","E-contact","F-GPU","A-handoff-2") and not completed(j[4])]
-        width=5 if remaining else 6
-    if not all(completed("D/"+x+"/complete.json") for x in ("MEM","WM")):
-        width=min(width,5)
-    last=ROOT/"F/d-width.json"
-    if last.exists():width=max(width,read(last)["environments_per_learner"])
-    if not last.exists() or read(last)["environments_per_learner"]!=width:write(last,dict(environments_per_learner=width))
-    entries=[(*j[:5],3*width,j[6]) if j[0]=="D-main" else j for j in entries]
+    from scripts.multimodal.mm05_allocation import reservations
+    entries=reservations(entries)
     def order(job):
         name=job[0]
-        priority=0 if name.startswith(("F-success-","E-withdrawal","D-main")) else 1
+        priority=0 if name.startswith(("F-success-","A-handoff-1","E-withdrawal","D-main")) else 1
         return (not live(job),priority)
     yield from sorted(entries,key=order)

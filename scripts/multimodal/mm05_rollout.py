@@ -13,6 +13,11 @@ from scripts.multimodal.mm05_replay import shard
 
 
 def prefix(group,k,point):
+    from scripts.multimodal.mm05_prefix_cache import cached_prefix
+    return cached_prefix(group,k,point,_uncached_prefix)
+
+
+def _uncached_prefix(group,k,point):
     """Reconstruct recurrent state from the identical raw causal prefix, without integrating physics."""
     ep=Path(point["path"]).parent/"episode"
     n=point["tick"]
@@ -26,7 +31,7 @@ def prefix(group,k,point):
         args={x:np.load(ep/(x+".npy"),mmap_mode="r") for x in
               "proprio previous_action t image_index image_t rgb depth depth_valid".split()}
     # A feed-forward ten-frame model has no earlier state except its cached exposure.
-    begin=0 if group.adapter or group.belief else max(n-10,0)
+    begin=0 if group.adapter or group.belief or group.observer is not None else max(n-10,0)
     for j in range(begin,n):
         o=raw_obs(args,j)
         if j==begin and o["image"] is None:
@@ -36,6 +41,8 @@ def prefix(group,k,point):
 
 @torch.no_grad()
 def act(group,features,keys,rng,explore,actor):
+    if group.fixed is not None and actor is not None:
+        return group.fixed.act(features,keys,rng,explore,actor)
     n=np.zeros((16,9),np.float32);s=np.zeros((16,group.dim),np.float32);b=np.zeros((16,9),np.float32)
     for k in keys:
         s[k]=features[k]["state"];b[k]=features[k]["base"]
@@ -112,7 +119,7 @@ class Sampler:
         if point:prefix(self.group,k,point)
         msg=("reset",job,point["path"]) if point else ("reset",job)
         self.obs[k]=self.pool.rpc({k:msg})[k]
-        self.feat[k]=self.group.observe({k:self.obs[k]})[k]
+        self.feat[k]=self.group.collect_features({k:self.obs[k]})[k]
         self.jobs[k]=dict(job=job,case=str(self.folder/"episodes"/name),versions=[],point=point)
         self.paths.pop(k,None)
 
@@ -132,13 +139,17 @@ class Sampler:
                 if k not in self.obs:self.clear(k,self.course and k%2==1)
             a=act(self.group,self.feat,keys,self.rng,self.method!="M05-BC",actor)
             succ=self.pool.rpc({k:("step",v["action"]) for k,v in a.items()})
-            next_feat=self.group.observe(succ)
+            next_feat=self.group.collect_features(succ)
             for k in keys:
                 run=self.jobs[k];j=run["job"];o=succ[k];quotas[k]-=1
                 trunc=terminal_block and quotas[k]==0 and not o["done"]
                 r=row(self.group.id,run["case"],"student",a[k],next_feat[k],self.obs[k],o,j["goal"],trunc)
                 r.update(teacher_start=run["point"]["path"] if run.get("point") else "",origin=j["origin"],behavior_sha=self.sha,side=j["side"],goal=j["goal"],scene=j["scene"],
                          absolute_tick=o["steps"],first_contact=bool(np.any(o["force"]>.01) and not np.any(self.obs[k]["force"]>.01)))
+                r["lane"]=k
+                if self.group.observer is not None:
+                    r.update(observed_base=a[k]["observed_base"],observed_next_base=next_feat[k]["observed_base"],
+                             observed_valid=bool(self.group.observer_valid[k]))
                 rows.append(r);kinds.append(j["origin"])
                 if not run["versions"] or run["versions"][-1][1]!=str(behavior):run["versions"].append((self.obs[k]["steps"],str(behavior)))
                 if o["done"] or trunc:
@@ -149,10 +160,13 @@ class Sampler:
                     completions.append(str(path/"result.json"))
                     for container in (self.jobs,self.obs,self.feat,self.paths):container.pop(k,None)
                 else:self.obs[k]=o;self.feat[k]=next_feat[k]
-        path=shard(dest,rows,self.group.id,self.sha)
+        path=shard(dest,rows,self.group.id,self.sha,
+             observer_sha=getattr(self.group.observer,"source_sha",None),adapter_sha=getattr(self.group.adapter,"source_sha",None))
         if self.method=="M05-BC":
             valid=[r for r in rows if r["valid"]]
-            if valid:np.savez_compressed(Path(dest)/"common_labels.npz",**{k:np.stack([r[k] for r in valid]) for k in ("state","base","label")})
+            if valid:
+                fields=("state","base","label")+(("observed_base",) if self.group.observer is not None else ())
+                np.savez_compressed(Path(dest)/"common_labels.npz",**{k:np.stack([r[k] for r in valid]) for k in fields})
         self.paths.update({k:str(Path(dest)/f"native-{k}.pkl") for k in self.obs})
         self.pool.rpc({k:("capture",self.paths[k]) for k in self.obs})
         return path,dict(students=len(rows),substeps=sum(r["substeps"] for r in rows),frame0=kinds.count("frame0"),

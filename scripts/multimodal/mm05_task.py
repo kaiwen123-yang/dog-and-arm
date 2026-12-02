@@ -63,8 +63,9 @@ def worker(stage,method,block,quota_width):
                         else:parent=destination(stage if method not in METHODS else "main",method,seed,block-1)/"full.pt"
                     chains[seed]=Chain(stage,method,seed,block,parent)
                 chain=chains[seed];width=quota_width
-                if stage=="main" and (ROOT/"F/d-width.json").exists():
-                    width=max(width,read(ROOT/"F/d-width.json")["environments_per_learner"])
+                from scripts.multimodal.mm05_allocation import width as cohort_width
+                width=cohort_width(stage,block,seed,slice_num,width)
+                if chain.sampler_pack:width=max(width,chain.sampler_pack.get("width",width))
                 if pool is None or width!=len(pool.procs):
                     if pool:pool.close()
                     pool=Pool(width)

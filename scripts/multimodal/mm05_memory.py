@@ -39,6 +39,7 @@ class Adapter(nn.Module):
 def load_adapter(path):
     cp=torch.load(path,map_location="cpu",weights_only=False)
     m=Adapter(cp["kind"]).cuda();m.load_state_dict(cp["model"])
+    m.source_sha=digest(path)
     return m.eval().requires_grad_(False)
 
 

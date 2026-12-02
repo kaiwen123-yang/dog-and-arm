@@ -38,11 +38,17 @@ class World:
         if not compiled: compiled=evaluation_file(ROOT,scene,job["side"],job["goal"],self.cfg)
         color=tuple(scene["panel_rgb"]) if scene.get("panel_rgb") is not None else None
         self.m=compiled_model(compiled,color)
+        self.exposure_identity=(str(compiled),color,job["side"],self.cfg["handle_site"])
         if self.m.opt.timestep!=.002: raise ValueError(self.m.opt.timestep)
         self.d,_,_=continuous_initial(self.m,self.cfg,None)
         self.j=DoorTaskJudge(self.m,self.cfg,job["side"],job["goal"])
         from scripts.multimodal.mm03_wheel_contacts import wrap
         self.j.meter=wrap(self.j.meter,ROOT)
+        if job["role"] in ("train","probe"):
+            from scripts.multimodal import mm04_d_judge
+            previous=ROOT/"D/judge-performance"/mm04_d_judge.version()/"approved.json"
+            if previous.is_file():
+                self.j=mm04_d_judge.attach_training_judge(self.j,ROOT,ROOT/"D"/job["id"],job["side"])
         self.teacher=CommandTeacher(self.m,self.d,self.cfg) if job["role"] in ("teacher","train","probe") else None
         sensor,_=episode_sensors(self.m,self.cfg,color,True)
         self.writer=BWriter(self.m,self.cfg,scene,job["side"],job["goal"],job["id"],"MM05",sensors=sensor)
@@ -64,7 +70,10 @@ class World:
     def observe(self):
         w,d,j=self.writer,self.d,self.j
         t=float(d.time)
-        p,image=w.boundary(t,d.qpos,d.qvel)
+        if self.ticks==0 and t==0. and self.job["role"]=="train":
+            from scripts.multimodal.mm05_native_cache import frame_zero
+            p,image=frame_zero(w,d,self.exposure_identity)
+        else:p,image=w.boundary(t,d.qpos,d.qvel)
         stamp=w.arrays["image_t"][-1]
         obj=w.arrays["object_state"][-1]
         terminal=bool(j.failure or j.passed)
@@ -184,6 +193,9 @@ class World:
 
 
 def serve():
+    os.environ["MM04_CONTACT_ROOT"]=str(ROOT)
+    from scripts.multimodal.mm05_cpu import bind
+    bind()
     src,dst=sys.stdin.buffer,sys.stdout.buffer
     sys.stdout=sys.stderr
     world=None
@@ -197,7 +209,8 @@ def serve():
         if op=="reset":
             world=World(args[0])
             if len(args)>1:
-                snap=read_snapshot(args[1]); out=world.restore(snap,True)
+                from scripts.multimodal.mm05_native_cache import start
+                snap=start(args[1],read_snapshot); out=world.restore(snap,True)
                 world.prior_snapshot=str(args[1]);world.prior_lengths={k:len(v) for k,v in world.writer.arrays.items()}
             else:out=world.observe()
         elif op=="step": out=world.step(*args)

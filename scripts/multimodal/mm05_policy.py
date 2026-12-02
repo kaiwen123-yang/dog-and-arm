@@ -82,6 +82,22 @@ class Group:
         self.aug_hidden=torch.zeros(1,16,96,device=device)
         self.timing=np.zeros((16,3),np.float32)
         self.raw_context=None
+        self.fixed=None
+        self.observer=None
+        self.observer_hidden=torch.zeros_like(self.aug_hidden)
+        self.observer_valid=np.zeros(16,bool)
+
+    def enable_fixed_collection(self):
+        from scripts.multimodal.mm05_common import ROOT,REPO,read
+        from scripts.multimodal.mm05_task_graph import FixedTask
+        receipt=ROOT/"F/performance/mm05-fixed-task.json"
+        if self.belief or (self.adapter and self.adapter.kind=="oracle") or not receipt.is_file():return
+        r=read(receipt)
+        if r["source"]==digest(REPO/"scripts/multimodal/mm05_task_graph.py") and all(x["exact"] for x in r["cases"]):
+            self.fixed=FixedTask(self)
+
+    def collect_features(self,obs):
+        return self.fixed.observe(obs) if self.fixed is not None else self.observe(obs)
 
     @torch.no_grad()
     def reset(self,slot_text):
@@ -92,6 +108,7 @@ class Group:
         word=self.enc.encode_text(torch.tensor(tokens,device=self.device))
         self.text[keys]=word[keys]
         self.hidden[:,keys]=0;self.aug_hidden[:,keys]=0;self.visual[keys]=0;self.fresh[keys]=True
+        self.observer_hidden[:,keys]=0;self.observer_valid[keys]=True
         self.timing[keys]=0
 
     @torch.no_grad()
@@ -143,16 +160,23 @@ class Group:
         applied=raw.clamp(-1,1)
         high_applied=applied*self.scale
         physical=torch.cat((self.low(h,p,high_applied[:,:2]),high_applied[:,2:]),1).clamp(-1,1)
-        packed=torch.cat((s,base,raw*self.scale,applied,physical,low,causal),1).cpu().numpy()
+        parts=(s,base,raw*self.scale,applied,physical,low,causal)
         keys_out=("state","base","high_request_raw","act","action","low_features150","causal")
         widths=(self.dim,9,9,9,23,150,157)
+        if self.observer is not None:
+            delta,hidden,_,_=self.observer(causal[:,None],self.observer_hidden)
+            self.observer_hidden[:,keys]=hidden[:,keys]
+            parts+=(base+delta[:,0],);keys_out+=("observed_base",);widths+=(9,)
+        packed=torch.cat(parts,1).cpu().numpy()
         return {k:dict(zip(keys_out,np.split(packed[k],np.cumsum(widths)[:-1]),strict=True)) for k in keys}
 
     def capture(self):
-        return {k:(v.detach().cpu() if torch.is_tensor(v) else v.copy()) for k in
-                ("hist","prev","fresh","visual","text","hidden","aug_hidden","timing") for v in [getattr(self,k)]}
+        fields=("hist","prev","fresh","visual","text","hidden","aug_hidden","timing")
+        if self.observer is not None:fields+=("observer_hidden","observer_valid")
+        return {k:(v.detach().cpu() if torch.is_tensor(v) else v.copy()) for k in fields for v in [getattr(self,k)]}
 
     def restore(self,pack):
+        if self.observer is not None and "observer_hidden" not in pack:self.observer_valid[:]=False
         for k,v in pack.items():
             target=getattr(self,k)
             if torch.is_tensor(target):target.copy_(v)

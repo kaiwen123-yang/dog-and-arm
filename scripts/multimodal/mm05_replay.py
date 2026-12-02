@@ -7,7 +7,7 @@ from scripts.multimodal.mm05_common import *
 FIELDS=("state","base","act","next","next_base","reward","discount","low_features150","next_low_features150")
 
 
-def shard(dest,rows,ident,version):
+def shard(dest,rows,ident,version,*,observer_sha=None,adapter_sha=None):
     dest=Path(dest);dest.mkdir(exist_ok=True,parents=True)
     if not rows or any(x["source"]!="student" or x["actuation_low_sha"]!=ident["actuation_low_sha"] for x in rows):
         raise ValueError("Q9 cannot admit a different actuation source")
@@ -17,13 +17,15 @@ def shard(dest,rows,ident,version):
     with (dest/"rows.part").open("wb") as f:np.savez_compressed(f,**data)
     (dest/"rows.part").replace(path)
     write(dest/"identity.json",dict(identity=ident,source="student",behavior_sha=version,rows=len(rows),
+         observer_sha=observer_sha if all(r.get("observed_valid",False) for r in rows) else None,adapter_sha=adapter_sha,
          terminal=int(data["terminated"].sum()),truncated=int(data["truncated"].sum()),substeps=int(data["substeps"].sum()),
          short_terminal=int(((data["substeps"]<10)&data["terminated"]).sum())))
     return path
 
 
 class Replay:
-    def __init__(self,identity,capacity=131072):
+    def __init__(self,identity,capacity=131072,adapter_sha=None):
+        self.adapter_sha=adapter_sha
         self.ident=identity
         self.capacity=capacity;self.buffers={};self.paths=[];self.size=self.pos=0
 
@@ -35,7 +37,11 @@ class Replay:
             n=len(f["state"])
             ix=(torch.arange(n,device="cuda")+self.pos)%self.capacity
             for k in FIELDS:
-                a=torch.as_tensor(f[k],device="cuda",dtype=torch.float32)
+                source=k
+                if self.adapter_sha is not None and k in ("base","next_base"):
+                    if meta.get("observer_sha")==self.adapter_sha:source={"base":"observed_base","next_base":"observed_next_base"}[k]
+                    elif meta.get("adapter_sha")!=self.adapter_sha:raise ValueError(f"Unverified memory representation in {path}")
+                a=torch.as_tensor(f[source],device="cuda",dtype=torch.float32)
                 if k not in self.buffers:self.buffers[k]=torch.empty((self.capacity,*a.shape[1:]),device="cuda")
                 self.buffers[k][ix]=a
         self.pos=(self.pos+n)%self.capacity;self.size=min(self.size+n,self.capacity)

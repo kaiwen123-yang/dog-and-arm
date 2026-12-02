@@ -39,10 +39,17 @@ class Chain:
             from scripts.multimodal.mm05_memory import load_adapter
             adapter=load_adapter(self.adapter)
         self.group=Group(self.ident,adapter=adapter)
+        # Anticipate an admitted MEM fork without changing the base behavior or its critic inputs.
+        # Only derived centers are saved; no labels, oracle values, actions or gradients return to the base.
+        screen=ROOT/"C/admission.json"
+        if stage=="main" and method in ("M05-BC","M05-CUR") and block<=2 and screen.exists() and read(screen)["admitted"]:
+            from scripts.multimodal.mm05_memory import load_adapter
+            self.group.observer=load_adapter(ROOT/f"C/{seed}/memory/full.pt")
+        self.group.enable_fixed_collection()
         self.learner=Q9(self.group.dim,"cuda")
         self.learner.noise_draw=torch.Generator(device="cuda").manual_seed(seed+4211)
         self.behavior=deepcopy(self.learner.actor).eval().requires_grad_(False)
-        self.replay=Replay(self.ident)
+        self.replay=Replay(self.ident,adapter_sha=getattr(adapter,"source_sha",None))
         self.rng=torch.Generator(device="cuda").manual_seed(seed+191)
         self.bc_rng=torch.Generator(device="cuda").manual_seed(seed+813*block)
         self.bc,self.members=bc_pool(self.ident,seed,block)
@@ -62,8 +69,6 @@ class Chain:
             self.load(parent,False)
             # Boundaries close all original worlds. Continuations use the identical paid parent RNG.
             self.start_counts=self.learner.counts.copy()
-            if self.adapter:
-                self.reencode_parent()
         self.initial_sampler_rng=None
         if parent and not self.full.exists():
             pack=torch.load(parent,map_location="cpu",weights_only=False)
@@ -75,20 +80,23 @@ class Chain:
             failure_rate_gain=.10,actor_refresh="at most once per 256 total student decisions",max_collected_pending=1,
             training_physics="MuJoCo 3.3.0",policy_protocol=PROTOCOL))
 
-    def reencode_parent(self):
-        # Change only the frozen adapter's contribution to the base action. Q representation
-        # and actual high/low actions remain identical. Recompute current/next from the full causal prefix.
-        from scripts.multimodal.mm05_reencode import reencode
-        paths=reencode(self.replay.paths,self.group,self.folder)
-        cursor=self.replay.pos
-        self.replay=Replay(self.ident);self.replay.load(paths,cursor)
-
     def load(self,path,same):
         p=torch.load(path,map_location="cpu",weights_only=False)
         if p["identity"]!=self.ident:raise ValueError("A different executing low or encoder requires fresh replay and Q")
         self.learner.load(p["learner"]);self.rng.set_state(p["draw"])
         torch.cuda.set_rng_state(p["cuda_rng"]);torch.set_rng_state(p["torch_rng"])
-        self.replay.load(p["replay_shards"],p.get("replay_pos",p["paid"]["students"]%self.replay.capacity))
+        paths=p["replay_shards"]
+        if self.adapter and paths:
+            target=self.replay.adapter_sha
+            unencoded=[]
+            for q in paths:
+                meta=read(Path(q).parent/"identity.json")
+                if target not in (meta.get("observer_sha"),meta.get("adapter_sha")):unencoded.append(q)
+            if unencoded:
+                from scripts.multimodal.mm05_reencode import reencode
+                rebuilt=dict(zip(unencoded,reencode(unencoded,self.group,self.folder),strict=True))
+                paths=[rebuilt.get(q,q) for q in paths]
+        self.replay.load(paths,p.get("replay_pos",p["paid"]["students"]%self.replay.capacity))
         if "noise_draw" in p:self.learner.noise_draw.set_state(p["noise_draw"])
         self.warmed=p["warmed"]
         self.due_q,self.due_actor=p["credit"]

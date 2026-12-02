@@ -85,6 +85,14 @@ class Worlds:
         self.sources={i:dict(np.load(ROOT/f"F/low-starts/{i:02d}.npz")) for i in self.eligible}
         self.armids=set()
         self.series={};self.graph=None
+        self.teacher_readback=None
+        from scripts.multimodal.mm05_common import REPO,read,digest
+        receipt=ROOT/"F/performance/mm05-warp-readback.json"
+        if receipt.is_file():
+            verified=read(receipt)
+            if verified["exact"] and verified["source"]==digest(REPO/"scripts/multimodal/mm05_warp_teacher.py"):
+                from scripts.multimodal.mm05_warp_teacher import TeacherReadback
+                self.teacher_readback=TeacherReadback(self.m,self.d)
         self.reset(range(self.n))
 
     def pose(self):
@@ -182,13 +190,18 @@ class Worlds:
             count+=live.long();support[live]=ok[live];fails[live]=reason[live]
             measured[live]=torch.stack((v,w,roll,pitch,yaw,q[:,0],q[:,1],(self.age>0).float().mean(1)),1)[live]
             p_final[live]=self.proprio()[live]
-            for k in self.armids:
-                if not bool(live[k]):continue
-                mw.get_data_into(self.cpu,self.m,self.d,k)
+            arm_live=()
+            if self.armids:
+                live_cpu=live.cpu().numpy();reason_cpu=reason.cpu().numpy()
+                arm_live=[k for k in self.armids if live_cpu[k]]
+                if arm_live and self.teacher_readback:self.teacher_readback.capture()
+            for k in arm_live:
+                if self.teacher_readback:self.teacher_readback.fill(self.cpu,k)
+                else:mw.get_data_into(self.cpu,self.m,self.d,k)
                 teacher=self.teachers[k]
                 contact=self.meter.measure(self.cpu,wheel_slip=teacher.needs_wheel_slip)
                 teacher.after(self.cpu,contact)
-                if reason[k]==0:
+                if reason_cpu[k]==0:
                     label=teacher.before(self.cpu)
                     if sub==9 and label:self.arm[k]=tv(label.target[16:],torch.float32)
             live&=reason==0
