@@ -10,8 +10,8 @@ def catalog():
     for block in (1,2):
         for i,seed in enumerate(SEEDS):
             for m in methods:
-                # Block 2 continues its own block 1. Seed 1701 can overlap the remaining first blocks.
-                deps=[a0] if block==1 else [b(m,seed,1)]+([a1] if i else [])
+                # The second local block only consumes its own previous low and the frozen reference pool.
+                deps=[a0] if block==1 else [b(m,seed,1)]
                 yield f"B-{m}-{seed}-{block}","mm05_low",[seed,m,block],deps,b(m,seed,block),3,1 if m=="L05-PPO" and i==0 else 0
         dest=a1 if block==1 else "A/B2-handoff.json"
         yield f"A-handoff-{block}","mm05_handoff",[block],[b(m,s,block) for m in methods for s in SEEDS],dest,4,1
@@ -25,6 +25,7 @@ def catalog():
     yield "C-review","mm05_memory",["review"],[f"C/{s}/ready.json" for s in SEEDS],"C/admission.json",3,0
     yield "E-first-contact","mm05_touch",[],["E/model-ready.json"],"E/touch-complete.json",1,0
     yield "E-withdrawal","mm05_withdrawal",[],["E/touch-complete.json"],"E/withdrawal/ready.json",1,0
+    yield "F-memory-prefix","mm05_warm_prefix",[],["C/admission.json","E/withdrawal/ready.json"],"F/performance/prefix-index/complete.json",0,0
     yield "E-pair","mm05_world",["pair"],["E/model-ready.json","E/touch-complete.json","D/CUR-block2.json"],"E/admission.json",3,1
     yield "C-handoff","mm05_memory_handoff",[],[a1,"C/admission.json"],"C/handoff.json",3,0
     for method,receipt in (("MEM","C/handoff.json"),("WM","E/admission.json")):
@@ -55,8 +56,9 @@ def jobs():
             return proc.status()!=psutil.STATUS_ZOMBIE and abs(proc.create_time()-r["process_start"])<.01
         except psutil.NoSuchProcess:return False
     entries=list(catalog())
-    from scripts.multimodal.mm05_allocation import reservations
-    entries=reservations(entries)
+    import importlib
+    from scripts.multimodal import mm05_allocation
+    entries=importlib.reload(mm05_allocation).reservations(entries)
     def order(job):
         name=job[0]
         priority=0 if name.startswith(("F-success-","A-handoff-1","E-withdrawal","D-main")) else 1

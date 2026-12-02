@@ -97,7 +97,8 @@ class Chain:
                 rebuilt=dict(zip(unencoded,reencode(unencoded,self.group,self.folder),strict=True))
                 paths=[rebuilt.get(q,q) for q in paths]
         self.replay.load(paths,p.get("replay_pos",p["paid"]["students"]%self.replay.capacity))
-        if "noise_draw" in p:self.learner.noise_draw.set_state(p["noise_draw"])
+        # Older pilots drew TD3 noise from the CUDA default generator.
+        self.learner.noise_draw.set_state(p.get("noise_draw",p["cuda_rng"]))
         self.warmed=p["warmed"]
         self.due_q,self.due_actor=p["credit"]
         if same:

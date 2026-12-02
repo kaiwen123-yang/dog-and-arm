@@ -1,5 +1,6 @@
 """Assign resident environments at shared paid cohort boundaries, separately from busy-core reservations."""
 import fcntl
+import time
 from pathlib import Path
 import psutil
 
@@ -49,14 +50,48 @@ def main_methods():
     except psutil.NoSuchProcess:return 3
 
 
+def measured_native():
+    """Observe only the CPU time of native processes owned by the live MM05 leases."""
+    from scripts.multimodal.mm05_cpu import WORKERS
+    file=ROOT/"F/native-cpu-usage.json"
+    old=read(file) if file.exists() else {}
+    now=time.time();elapsed=now-old.get("epoch",now)
+    if old and elapsed<20:return old
+    state=ROOT/"F/status.json"
+    active=read(state)["running"] if state.exists() else {}
+    ticks={};jobs={}
+    for name,v in active.items():
+        try:
+            parent=psutil.Process(v["pid"]);total=0.;count=0
+            lease=ROOT/"F/leases"/(name+".json")
+            if not lease.exists() or abs(parent.create_time()-read(lease)["process_start"])>=.01:continue
+            for p in [parent,*parent.children(recursive=True)]:
+                args=p.cmdline()
+                if not any(a in WORKERS for a in args):continue
+                identity=f"{p.pid}-{p.create_time()}"
+                cpu=sum(p.cpu_times()[:2]);ticks[identity]=cpu;count+=1
+                if elapsed>0 and identity in old.get("ticks",{}):total+=(cpu-old["ticks"][identity])/elapsed
+            previous=old.get("jobs",{}).get(name,{}).get("busy")
+            smoothed=total if previous is None else .75*previous+.25*total
+            jobs[name]=dict(resident=count,busy=max(0.,smoothed),window_cores=total)
+        except (psutil.NoSuchProcess,ProcessLookupError):continue
+    result=dict(epoch=now,ticks=ticks,jobs=jobs,window_s=elapsed)
+    write(file,result);return result
+
+
 def reservations(entries):
     if not (ROOT/"F/cpu-pool.json").is_file():return entries
+    usage=measured_native().get("jobs",{})
     out=[]
     for name,module,args,deps,product,cpu,gpu in entries:
-        # CPU quantum admission only. All actual integrations run on the 18-core native affinity set.
-        # A block can retain idle worlds and all three states share the same recorded width schedule.
-        if name.startswith(("B-L05-BC-","B-L05-PPO-")):cpu=2
-        elif name=="D-main":cpu=3*main_methods()
-        elif name in ("D-starter","D-control","D-enhance-MEM","D-enhance-WM"):cpu=3
+        if name.startswith(("B-L05-BC-","B-L05-PPO-")):minimum,maximum,initial=1.5,3.,1.8
+        elif name=="D-main":
+            n=main_methods();minimum,maximum,initial=1.4*n,5.*n,1.8*n
+        elif name in ("D-starter","D-control","D-enhance-MEM","D-enhance-WM"):minimum,maximum,initial=1.7,5.,2.4
+        else:out.append((name,module,args,deps,product,cpu,gpu));continue
+        measured=usage.get(name,{})
+        if measured.get("resident",0):
+            cpu=round(max(minimum,min(maximum,measured["busy"]+.2)),2)
+        else:cpu=initial
         out.append((name,module,args,deps,product,cpu,gpu))
     return out
