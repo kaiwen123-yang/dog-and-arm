@@ -1,0 +1,187 @@
+{
+  "task": "PiperH-Desk-Air-Demo-v1 short execution entry",
+  "checked_beijing": "2026-12-02T12:01:37+08:00",
+  "nx": "NVIDIA@192.168.137.4:/home/NVIDIA/projects/nx-piper-fixed-20261201",
+  "python": "/home/NVIDIA/.local/share/robot-deploy/envs/io/bin/python",
+  "same_dev2_windows_nx_source": {
+    "source_receipt_matches_dev2": true,
+    "nx_files": {
+      "results/piper_desktop/air_demo_20261202/initial.json": "6cbad0b20f7ef54c768c28b2dd4d0b8a5e48af4041f8d5c09b689467bbd26276",
+      "results/piper_desktop/air_demo_20261202/scene.xml": "347b2a9955500569a15467bfc69a8fe62ed277e165eb3fa49106359cc6cbe822",
+      "results/piper_desktop/air_demo_20261202/short/admission.json": "44931f9c5f64216e5663fc60c22415fdd9c526dcfd9b113d311984f7fc1d0bdf",
+      "results/piper_desktop/air_demo_20261202/short/plan.npz": "a405d7e76573cfeec71a3b5890cece74ffb81327b23a492d28e19d1afc546230",
+      "results/piper_desktop/air_demo_20261202/short/simulation.json": "dbe8539e89d1fb3388e0147ca211ffc2bc10a4d45fbda85e9291556a72d90866",
+      "results/piper_desktop/air_demo_20261202/full/admission.json": "9176f43d538921a486bc918617e5a11d934e756b854d02dfe5ec99a45accd26d",
+      "results/piper_desktop/air_demo_20261202/full/plan.npz": "079af502cfdbc0cc8b7e300190b9959ff4b0e33a4d5cb14c1d2e739e78660972",
+      "results/piper_desktop/air_demo_20261202/full/simulation.json": "119141006bd0a36137e2a701036877d6f86246a61bc7f425e50e0b9da2fc9ca8",
+      "results/piper_desktop/air_demo_20261202/air_field_release.json": "1cacedde7f676a8ded66069294b1f9415cf8df0cd09b2e7374f6b318b912f068",
+      "deployment/piper_desktop/test_air_demo_field.py": "44f1fee0ddbbcffc6e21b3da1eb4b366aa02b8baca9e4fa9d7720b08b916d85c",
+      "deployment/piper_desktop/air_demo_field.py": "45b9c0eef4396a6a8d20c4a02aa3534e73fc69bf417c39edef40ffa94b110184"
+    }
+  },
+  "sdk_checks": {
+    "current_panel": "/home/NVIDIA/projects/pi-piper/panel_motion.py",
+    "shared_lock": "/tmp/dog_and_arm_piper_motion.lock",
+    "contending_sender_seen_at_precheck": false,
+    "controller_mode_evidence": "~/projects/pi-piper/field/panel_20261202_034133_356504_pi0_blue/tx.csv: historical 5% MOVE_J 0x151 (0101050000000000), followed by 0x155, 0x156 and 0x157 host submissions. These frames predate this deployment validation.",
+    "stop_method": "Single fresh measured joint hold on healthy path; H0 validates joint and motor feedback and arrival. On feedback loss the software stops submitting motion. No physical abort or recovery test performed.",
+    "hardware_services_started_or_stopped": false
+  },
+  "offline": {
+    "release_sha256": "1cacedde7f676a8ded66069294b1f9415cf8df0cd09b2e7374f6b318b912f068",
+    "short_sha256": "a405d7e76573cfeec71a3b5890cece74ffb81327b23a492d28e19d1afc546230",
+    "full_simulation_passed": true,
+    "short_simulation_passed": true,
+    "short_seconds": 43.74,
+    "short_samples": 2188,
+    "anchor_rad_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0395
+    ],
+    "motion_submitted": false
+  },
+  "passive_initial_check": {
+    "release_sha256": "1cacedde7f676a8ded66069294b1f9415cf8df0cd09b2e7374f6b318b912f068",
+    "short_sha256": "a405d7e76573cfeec71a3b5890cece74ffb81327b23a492d28e19d1afc546230",
+    "full_simulation_passed": true,
+    "short_simulation_passed": true,
+    "short_seconds": 43.74,
+    "short_samples": 2188,
+    "anchor_rad_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0395
+    ],
+    "motion_submitted": false,
+    "passive_q_and_width": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0395
+    ]
+  },
+  "mock_transport_tests": {
+    "count": 11,
+    "passed": [
+      "test_cancel_stops_targets (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_changed_start_rejected (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_complete_verified_short (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_controller_limits_rejected (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_delayed_tick_does_not_compress_the_next_tick (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_digest_rejects_substituted_full_plan (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_measured_first_step_acceleration_rejected_before_mode (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_stale_no_replacement_target (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_stream_refuses_even_verified_full_series (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_timing_overrun (deployment.piper_desktop.test_air_demo_field.Guards) ... ok",
+      "test_tracking_fault (deployment.piper_desktop.test_air_demo_field.Guards) ... ok"
+    ],
+    "real_sender_constructed": false,
+    "complete_short_dispatch_with_fake_clock": true
+  },
+  "live_passive_rehearsal": {
+    "release_sha256": "1cacedde7f676a8ded66069294b1f9415cf8df0cd09b2e7374f6b318b912f068",
+    "short_sha256": "a405d7e76573cfeec71a3b5890cece74ffb81327b23a492d28e19d1afc546230",
+    "full_simulation_passed": true,
+    "short_simulation_passed": true,
+    "short_seconds": 43.74,
+    "short_samples": 2188,
+    "anchor_rad_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0395
+    ],
+    "motion_submitted": false,
+    "rehearsal": {
+      "source": "sealed short plan and passive SocketCAN reads; no SDK sender",
+      "tracking_demonstrated": false,
+      "planned_slots": 2188,
+      "read_attempts": 2188,
+      "fresh_samples": 2188,
+      "stale_or_invalid_samples": 0,
+      "duration_s": 43.74012796799798,
+      "begin_monotonic_s": 54148.417065984,
+      "end_monotonic_s": 54192.157193952,
+      "first_feedback7": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0395
+      ],
+      "last_feedback7": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0395
+      ],
+      "complete_joint_groups": 8748,
+      "width_frames": 8748,
+      "decision_interval_ms": {
+        "p50": 19.99974399950588,
+        "p95": 20.003072000690736,
+        "p99": 20.01820800069254,
+        "max": 20.068416000867728
+      },
+      "feedback_age_ms": {
+        "p50": 2.955152,
+        "p95": 3.3224592,
+        "p99": 3.3613929600000003,
+        "max": 3.387104
+      },
+      "deadline_elapsed_ms": {
+        "p50": 0.09052799578057602,
+        "p95": 0.10157119540963326,
+        "p99": 0.1259881591249723,
+        "max": 0.14217599527910352
+      },
+      "late_by_full_period": 0,
+      "can_before": {
+        "tx_packets": 15083,
+        "rx_packets": 127576721,
+        "rx_errors": 0,
+        "rx_dropped": 3399,
+        "tx_errors": 0
+      },
+      "can_after": {
+        "tx_packets": 15083,
+        "rx_packets": 127683887,
+        "rx_errors": 0,
+        "rx_dropped": 3399,
+        "tx_errors": 0
+      },
+      "can_delta": {
+        "tx_packets": 0,
+        "rx_packets": 107166,
+        "rx_errors": 0,
+        "rx_dropped": 0,
+        "tx_errors": 0
+      }
+    }
+  },
+  "execution_mode_invoked": false,
+  "hardware_sdk_motion_calls": 0,
+  "tracking_verified_on_robot": false,
+  "physical_normal_abort_and_loss_behavior_verified": false,
+  "first_diagnostic_attempt": "The first passive 43.74 s loop completed but its summary could not be encoded because a count was a NumPy integer. The counter serialization was fixed. The recorded rehearsal here is the successful rerun on the final deployed code."
+}
