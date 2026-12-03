@@ -90,7 +90,7 @@ def auxiliary():
         yield job('world-admission','mm06_world',['admission'],R/'E/admission.json')
     ext=extension()
     if ext is not None and all(suite('dev',m,s,b).exists() for m in ext for s in SEEDS for b in (3,4)):
-        yield job('final-physics','mm06_eval',['final'],F/'formal.json',5,0,5)
+        yield job('final-physics','mm06_eval',['final'],F/'formal.json',12,0,12)
 
 def prep():
     # A/B collection and interface validation have their own atomic receipts.
@@ -134,7 +134,8 @@ def quantum_group(inflight):
         b,q,s,methods=min(matches)
         if any(not j.key.endswith(f'q{q:02d}') for j in main_active):return []
     else:
-        b,q,s,methods=min(candidates)
+        previous=get(F/'cohort.json',{}).get('seed',SEEDS[-1])
+        b,q,s,methods=min(candidates,key=lambda c:(c[0],c[1],(SEEDS.index(c[2])-SEEDS.index(previous)-1)%len(SEEDS)))
     result=[]
     for m in methods:
         prefix=f'train-{m}-{s}-b{b}-q{q:02d}'
@@ -177,8 +178,20 @@ def dispatcher():
             jobs={k:v[1] for k,v in active.items()}
             candidates=list(auxiliary())
             quanta=quantum_group(jobs)
-            # Priority for a first success, then the scheduled main cohort, then ready auxiliaries.
-            candidates=[j for j in candidates if j.key=='first-success']+quanta+[j for j in candidates if j.key!='first-success']
+            # Reserve up to three free native slots and one optimizer for a ready
+            # auxiliary. Restrict main to the selected seed during a mixed quantum.
+            auxiliaries=[j for j in candidates if j.key!='first-success']
+            reserve=[];native_used=sum(x.native for x in jobs.values() if not x.key.startswith('train-'))
+            heavy_used=sum(x.heavy for x in jobs.values() if not x.key.startswith('train-'))
+            if quanta:
+                for j in auxiliaries:
+                    if j.key in jobs or Path(j.output).is_file() or (F/f'faults/{j.key}.json').exists():continue
+                    if native_used+j.native<=3 and heavy_used+j.heavy<=1:
+                        reserve.append(j);native_used+=j.native;heavy_used+=j.heavy
+                if native_used:
+                    for j in quanta:
+                        j.native=5;j.command[j.command.index('--worlds')+1]='5'
+            candidates=[j for j in candidates if j.key=='first-success']+reserve+quanta+[j for j in auxiliaries if j not in reserve]
             waits={}
             for j in candidates:
                 if Path(j.output).is_file() or j.key in jobs or (RECEIPTS/j.key/'done.json').exists():continue
@@ -199,6 +212,9 @@ def dispatcher():
                 write(base/'command.json',asdict(j))
                 write(base/'admit.json',dict(at=now(),ready_wait_s=max(0.,time.monotonic()-pending.pop(j.key,time.monotonic()))))
                 p=subprocess.Popen([sys.executable,'-m','scripts.multimodal.mm06_queue','worker',str(base/'command.json')])
+                if j.key.startswith('train-'):
+                    seed=int(j.command[j.command.index('--seed')+1])
+                    write(F/'cohort.json',dict(seed=seed,at=now(),job=j.key))
                 children[j.key]=p; active[j.key]=(p.pid,j); jobs[j.key]=j
             write(F/'queue.json',dict(at=now(),pid=os.getpid(),running={k:dict(pid=v[0],job=asdict(v[1])) for k,v in active.items()},
                 queued=waits,ready_wait_s={k:time.monotonic()-v for k,v in pending.items()},max_native=18,max_heavy_gpu=3,wall_clock_stop=False))
