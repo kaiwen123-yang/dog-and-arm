@@ -1,0 +1,36 @@
+{
+  "method": "O-ANA",
+  "display": "特权几何与阶段的学习高层＋解析低层",
+  "seed": 1702,
+  "round": 3,
+  "updates": 2048,
+  "valid_sampled_decisions": 524288,
+  "deploy": "/root/autodl-tmp/mm06-obs-20261203/C/O-ANA/1702/r3/deploy.pt",
+  "sha256": "43a71f85eedca8eb83f0d850e40542daab83c08debc9f378384e18ac2ccc7086",
+  "full": "/root/autodl-tmp/mm06-obs-20261203/C/O-ANA/1702/r3/resume.pt",
+  "dataset_sha": "4ee6e1e95200aed80a1bb935b81e231f3c1bbfae93d02af32d7fe5140b2815cf",
+  "train_source_counts": {
+    "teacher": 512,
+    "student": 384
+  },
+  "sensor": {
+    "kind": "declared_privileged_relative_geometry",
+    "width": 25
+  },
+  "normalization": "/root/autodl-tmp/mm06-obs-20261203/C/normalization/O-ANA.pt",
+  "head_initialization": "new seed-specific GRU and high9 head; prior round continued with optimizer",
+  "sampling_recipe": "stratified teacher + student source alternation, then task/stage/pose/command error",
+  "action_loss_recipe": "equal total group weights for normalized vx/wz, arm6 and jaw",
+  "allowed_input": [
+    "language",
+    "proprio52",
+    "previous_actual23",
+    "executor_previous_command_and_integrators4",
+    "exposure_age",
+    "real_dt",
+    "privileged_geometry_and_progress25"
+  ],
+  "phase_supervision": "auxiliary target",
+  "forbidden_action_answer_inputs": false,
+  "RL_Q_IQL_WM_updates": 0
+}
