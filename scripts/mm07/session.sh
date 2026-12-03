@@ -32,6 +32,6 @@ ensure(){
  fi
 }
 ensure inference "$(component native1)" inference "" ""
-ensure publication "$(component corrected)" publish watch "source /etc/network_turbo >/dev/null 2>&1;"
+ensure publication "$(component publisher-live)" publish watch "source /etc/network_turbo >/dev/null 2>&1;"
 ensure coordinator "$(component production)" controller "" ""
 tmux list-windows -t "$S" -F '#W pid=#{pane_pid} dead=#{pane_dead}'

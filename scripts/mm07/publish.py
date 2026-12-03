@@ -84,7 +84,16 @@ def publish(force=False):
         if ancestors(remote,head):base=head;parents=[head]
         elif ancestors(head,remote):base=remote;parents=[remote]
         else:
-            base=val("merge-tree","--write-tree",remote,head).splitlines()[0];parents=[remote,head]
+            ancestor=val("merge-base",remote,head)
+            names=git("diff","--no-renames","--name-only","-z",ancestor,head).stdout.split(b"\0")
+            additions={}
+            for raw in names:
+                if not raw:continue
+                path=raw.decode();before=val("ls-tree",ancestor,"--",path);after=val("ls-tree",head,"--",path);current=val("ls-tree",remote,"--",path)
+                if current not in (before,after):raise RuntimeError("Concurrent source change needs a true merge: "+path)
+                if not after:raise RuntimeError("Unexpected scientific source deletion: "+path)
+                additions[path]=after.split()[2]
+            base=splice_tree(val("rev-parse",remote+"^{tree}"),additions);parents=[remote,head]
         always=read(ROOT/"identity.json")
         public_id={k:always[k] for k in ("run_id","hostname","owner","at","plan_commit","registration_sha256","formal","worktree","root","session","old_publisher","obs_publisher","legacy_tests","legacy_conditional","cpu_max","gpu_before","hardware_commands")}
         stamp=now();manifest=dict(identity=public_id,at=stamp,code=head,tmux=SESSION,launcher="bash scripts/mm07/session.sh" if (W/"scripts/mm07/session.sh").exists() else None,
