@@ -32,7 +32,7 @@ ensure(){
  fi
 }
 ensure inference "$(component native1)" inference "" ""
-ensure publication "$(component publisher-live)" publish watch "source /etc/network_turbo >/dev/null 2>&1;"
+ensure publication "$(component publisher-mode)" publish watch "source /etc/network_turbo >/dev/null 2>&1;"
 ensure coordinator "$(component production)" controller "" ""
 ensure assets "$(component assets)" assets "" ""
 if [[ ! -f "$R/F/functional-service-finished" ]]; then
