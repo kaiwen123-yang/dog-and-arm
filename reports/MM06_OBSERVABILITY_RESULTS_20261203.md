@@ -33,3 +33,5 @@
 O-ANA 使用相对几何与进度真值。V-ANA 单列为“视觉学习高层＋解析低层、无教师接管”。教师与两种学生采用相同实际低层，影子教师随实际轨迹积分并提供标签。
 
 [现场交接](../results/multimodal/mm06_observability_20261203/handoff/handoff.json) · [逐案记录](../results/multimodal/mm06_observability_20261203/cases.jsonl) · [预算](../results/multimodal/mm06_observability_20261203/budget.json)
+
+冻结新域 V-ANA 完整成功数 None，分母 None。旧保留集开启情况见 F/complete.json。
