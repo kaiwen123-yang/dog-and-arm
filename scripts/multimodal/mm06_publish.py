@@ -25,7 +25,7 @@ PATTERNS=['A/clock.json','F/prewarm/*/*.json','A/teacher-observation.json','C/st
  'B/interface/*.json','B/interface/anchors/*.json','B/action-map-v1.json','C/reward-v2.json','C/IQL/*/complete.json',
  'H06-common/*/*.json','D/teacher/ready.json','D/teacher/*/look.json','D/main/*/*/block*/complete.json',
  'D/main/*/*/block*/progress.json','D/main/*/*/block*/fault.json','D/main/*/*/block*/quanta/*.json',
- 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/performance/graph-readback.json','F/authorizations/*.json','F/budget-gate-abi.json','F/funded-blocks.json','F/paid-reservations/*.json','F/resources/*.json','F/performance/transfer-*.json','F/performance/quantum-runtime/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
+ 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/handoff.json','F/performance/graph-readback.json','F/authorizations/*.json','F/budget-gate-abi.json','F/funded-blocks.json','F/paid-reservations/*.json','F/resources/*.json','F/performance/transfer-*.json','F/performance/quantum-runtime/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
  'F/*same*block*.json','F/continuation.json','F/formal.json','F/heldout*.json','F/videos.json','F/first-success/*.json',
  'F/first-success/*.mp4','F/videos/*.json','F/videos/*.mp4','F/eval/*/*/*/block*/cases.json','F/resolved/*.json','F/faults/*.json',
  'F/workflow-complete.json','F/*selection*.json','F/confirmations/*.json','F/wm-confirmations/*.json']
@@ -236,6 +236,43 @@ def artifacts(m,label):
     old=nxt.read_text()
     marker='MM06 运行入口（d54）'
     if not old.startswith(marker):nxt.write_text(marker+'\n'+START+'status\n'+START+'resume\n先核对 F/queue.json、预算和故障回执。\n\n'+old)
+def merge_concurrent_docs(args,env,temp):
+    import re
+    entries=collections.defaultdict(dict)
+    staged=subprocess.check_output(args+['ls-files','-u','-z'],env=env).split(b'\0')
+    for entry in filter(None,staged):
+        meta,path=entry.split(b'\t',1)
+        mode,blob,stage=meta.decode().split()
+        entries[path.decode()][int(stage)]=(mode,blob)
+    sections=re.compile(r'<!-- (mm06-(?:execution-live|actual-entry|node-[0-9a-f]+)) -->.*?<!-- /\1 -->',re.S)
+    def names(text):return {m[1]:m[0] for m in sections.finditer(text)}
+    for path,stages in entries.items():
+        if path not in DOCS or set(stages)!={1,2,3} or {m for m,_ in stages.values()}!={'100644'}:
+            raise RuntimeError('Concurrent edits need manual reconciliation in '+path)
+        contents=[subprocess.check_output(args+['cat-file','blob',stages[i][1]],env=env) for i in (1,2,3)]
+        files=[]
+        for i,content in enumerate(contents):
+            file=Path(temp)/str(i);file.write_bytes(content);files.append(str(file))
+        merged=subprocess.run(['git','merge-file','-p',files[1],files[0],files[2]],capture_output=True)
+        if merged.returncode==0:output=merged.stdout
+        else:
+            base,upstream,local=[c.decode('utf8') for c in contents]
+            baseline=[line for line in sections.sub('',base).splitlines() if line.strip()]
+            same=[line for line in sections.sub('',local).splitlines() if line.strip()]
+            if baseline!=same:
+                raise RuntimeError('Overlapping main edits in '+path)
+            old,other=names(base),names(upstream)
+            for key,block in reversed(list(names(local).items())):
+                if block==old.get(key):continue
+                if key in other:
+                    if other[key] not in (old.get(key),block):raise RuntimeError('Concurrent edit of '+key)
+                    upstream=upstream.replace(other[key],block,1)
+                else:
+                    first,_,rest=upstream.partition('\n');upstream=first+'\n\n'+block+'\n'+rest
+            output=upstream.encode()
+        sha=subprocess.check_output(args+['hash-object','-w','--stdin'],input=output,env=env).decode().strip()
+        subprocess.run(args+['update-index','--add','--cacheinfo','100644,'+sha+','+path],env=env,check=True)
+
 def remote_readback(local):
     # Preserve concurrent histories. Build a normal two-parent merge only when
     # every tree entry merges trivially; never check out another project's files.
@@ -252,8 +289,7 @@ def remote_readback(local):
             env['GIT_INDEX_FILE']=str(Path(temp)/'merge-index')
             args=['git','-C',str(REPO),'-c','core.sparseCheckout=false']
             subprocess.run(args+['read-tree','-i','-m',common,remote,local],env=env,check=True)
-            if subprocess.check_output(args+['ls-files','-u'],env=env):
-                raise RuntimeError('Concurrent main has overlapping edits; see local MM06 commit '+local)
+            merge_concurrent_docs(args,env,temp)
             tree=subprocess.check_output(args+['write-tree'],env=env,text=True).strip()
             outgoing=cmd('commit-tree',tree,'-p',remote,'-p',local,'-m','Merge MM06 milestone with concurrent main')
     if outgoing!=remote:cmd('push',SOURCE,outgoing+':refs/heads/main')
@@ -267,6 +303,7 @@ def remote_readback(local):
 def publish(label):
     with (F/'publication.lock').open('a') as lk:
         fcntl.flock(lk,fcntl.LOCK_EX)
+        os.environ.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='url.ssh://git@ssh.github.com:443/.insteadOf',GIT_CONFIG_VALUE_0='https://github.com/')
         os.environ['GIT_SSH_COMMAND']='ssh -i /root/.ssh/mm04_publish -o IdentitiesOnly=yes -o BatchMode=yes'
         m=milestone()
         artifacts(m,label)

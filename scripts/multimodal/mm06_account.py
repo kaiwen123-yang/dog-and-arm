@@ -78,9 +78,32 @@ def sample(prev=None):
     write(F/'budget-live.json',ledger)
     with (F/'resources.jsonl').open('a') as out:out.write(json.dumps(info)+'\n')
     return info
+def show():
+    a=accounting()
+    print('D54  MM06   '+a['at'])
+    print(f"Teacher {a['teacher_finished']}/48   Common BC "+' / '.join(str(v['updates'] or 0) for v in a['common_BC'].values()))
+    print(f"Retained students {a['main_retained_decisions']:,}   Native student substeps {a['main_retained_substeps']:,}")
+    print("Method          Seed   Block   Decisions   Frame0   Warm Q   Main Q   Joint actor")
+    for key,v in a['main_chains'].items():
+        _,_,m,seed,b=key.split('/')
+        u=v['updates'] or {}
+        print(f"{m:<14} {seed}   {b[-1]:>3}  {v['students']:>10,} {v['frame0']:>8,} {u.get('warm_Q',0):>8,} {u.get('Q',0):>8,} {u.get('joint_actor',0):>10,}")
+    q=get(F/'queue.json',{});g=get(F/'resource.json',{})
+    print('Running: '+', '.join(q.get('running',{})))
+    print(f"GPU busy {g.get('gpu',{}).get('busy_pct')}%   GPU used {g.get('gpu',{}).get('used_MiB')} MiB   Free disk {g.get('disk_free_GiB')} GiB")
+    print('Open faults: '+(', '.join(a['outstanding_faults']) or '0'))
+    pub=get(F/'published.json',{})
+    print('GitHub main: '+str(pub.get('commit','pending'))[:12]+'  '+str(pub.get('at','')))
+    print('Full ledger and queue: '+str(F))
 if __name__=='__main__':
     import sys
-    if 'watch' in sys.argv:
+    if 'screen' in sys.argv or 'show' in sys.argv:
+        while True:
+            if 'screen' in sys.argv:print(chr(27)+'[2J'+chr(27)+'[H',end='')
+            show()
+            if 'screen' not in sys.argv or (F/'published-final.json').exists():break
+            time.sleep(10)
+    elif 'watch' in sys.argv:
         previous=None
         while not (F/'workflow-complete.json').is_file():
             previous=sample(previous)

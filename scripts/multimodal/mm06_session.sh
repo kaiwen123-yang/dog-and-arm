@@ -5,8 +5,7 @@ source scripts/multimodal/mm06_env.sh
 session=dog-arm-mm06-20261203
 case "${1:-status}" in
   status)
-    "$MM06_PY" -m scripts.multimodal.mm06_account
-    if [[ -f "$MM06_RUN/F/queue.json" ]]; then cat "$MM06_RUN/F/queue.json"; fi
+    "$MM06_PY" -m scripts.multimodal.mm06_account show
     tmux list-panes -s -t "$session" -F '#{session_name} #{window_name} pid=#{pane_pid} dead=#{pane_dead}' 2>/dev/null || true
     exit;;
   start|resume) ;;
@@ -23,7 +22,9 @@ mv "$MM06_RUN/F/preparation-jobs.swap" "$MM06_RUN/F/preparation-jobs.json"
 window() {
   local name=$1 module=$2 args=$3
   local line
-  if [[ $name == publication ]]; then
+  if [[ $name == status ]]; then
+    line='source scripts/multimodal/mm06_env.sh && exec "$MM06_PY" -u -m scripts.multimodal.mm06_account screen'
+  elif [[ $name == publication ]]; then
     printf -v line 'source /etc/network_turbo >/dev/null 2>&1; source scripts/multimodal/mm06_env.sh && exec "$MM06_PY" -u -m scripts.multimodal.%s %s >>"$MM06_RUN/logs/%s.log" 2>&1' "$module" "$args" "$name"
   else
   printf -v line 'source scripts/multimodal/mm06_env.sh && exec "$MM06_PY" -u -m scripts.multimodal.%s %s >>"$MM06_RUN/logs/%s.log" 2>&1' "$module" "$args" "$name"
@@ -41,5 +42,9 @@ if [[ ! -e "$MM06_RUN/F/workflow-complete.json" ]]; then
   window resources mm06_account watch
 fi
 if [[ ! -e "$MM06_RUN/F/published-final.json" ]]; then window publication mm06_publish watch; fi
+if [[ ! -e "$MM06_RUN/F/published-final.json" ]]; then
+  window status mm06_account screen
+  if [[ "$(tmux display-message -p -t "$session" '#{pane_dead}')" == 1 ]]; then tmux select-window -t "$session:status"; fi
+fi
 tmux list-windows -t "$session" -F '#{window_name} #{pane_dead}'
 
