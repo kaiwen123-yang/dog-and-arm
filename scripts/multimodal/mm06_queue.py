@@ -99,6 +99,11 @@ def prep():
         if all((R/k).is_file() for k in item['requires']):
             yield job(item['key'],item['module'],item['args'],R/item['output'],item['native'],item['heavy'],item.get('width',1))
 
+def requires_reservation(seed):
+    reserve=F/f'paid-reservations/{seed}-CUR.json'
+    auth=get(F/f'authorizations/{seed}-CUR-replacement.json',{})
+    return reserve.is_file() and not (auth.get('approved') is True and auth.get('decisions')==256 and auth.get('source'))
+
 def quantum_group(inflight):
     main_active=[j for j in inflight.values() if j.key.startswith('train-')]
     candidates=[]
@@ -106,10 +111,12 @@ def quantum_group(inflight):
     for s in SEEDS:
         if not (R/f'H06-common/{s}/best.json').exists() or not (R/'C/reward-v2.json').exists():continue
         for b in (1,2,3,4):
-            methods=METHODS if b<=2 else (extensions or [])
+            methods=list(METHODS if b<=2 else (extensions or []))
+            if b<=2 and requires_reservation(s) and (main_dir('M06-CUR',s,1)/'paid-hold.json').exists():
+                methods=[m for m in methods if m!='M06-CUR']
             if not methods:break
             if all((main_dir(m,s,b)/'complete.json').exists() for m in methods):continue
-            if b==2 and any(not (main_dir(m,s,1)/'complete.json').exists() for m in METHODS):break
+            if b==2 and any(not (main_dir(m,s,1)/'complete.json').exists() for m in methods):break
             if b>1 and 'M06-CUR' in methods and not (main_dir('M06-CUR',s,b-1)/'student-prefixes.json').exists():break
             if b>2 and 'M06-BC' in (extensions or []) and not (main_dir('M06-BC',s,b-1)/'complete.json').exists():break
             counts={}
@@ -125,6 +132,10 @@ def quantum_group(inflight):
             if q>64:
                 raise RuntimeError(f'Missing complete block receipt after the last quantum {s}/{b}')
             missing=[m for m in methods if counts[m]<q]
+            holds=get(F/'method-holds.json',{})
+            runnable=[m for m in missing if m not in holds and not (F/f'faults/train-{m}-{s}-b{b}-q{q:02d}.json').exists()]
+            if not runnable:break
+            missing=runnable
             candidates.append((b,q,s,missing))
             break
     if not candidates:return []
@@ -143,7 +154,9 @@ def quantum_group(inflight):
         aux_native=sum(j.native for j in inflight.values() if not j.key.startswith('train-'))
         width=5 if aux_native or q==1 else 6
         end=main_dir(m,s,b)/('complete.json' if q==64 else f'quantum-{q:02d}.json')
-        result.append(job(prefix,'mm06_main',['quantum','--seed',s,'--method',m,'--block',b,'--worlds',width,'--target',q*QUANTUM],end,width,1))
+        if m=='M06-CUR' and b==1 and q==64 and requires_reservation(s):
+            prefix+='-hold';end=main_dir(m,s,b)/'paid-hold.json'
+        result.append(job(prefix,'mm06_fast_worker',['quantum','--seed',s,'--method',m,'--block',b,'--worlds',width,'--target',q*QUANTUM],end,width,1))
     return result
 
 def process_alive(pid):
@@ -220,7 +233,8 @@ def dispatcher():
                     write(F/'cohort.json',dict(seed=seed,at=now(),job=j.key))
                 children[j.key]=p; active[j.key]=(p.pid,j); jobs[j.key]=j
             write(F/'queue.json',dict(at=now(),pid=os.getpid(),running={k:dict(pid=v[0],job=asdict(v[1])) for k,v in active.items()},
-                queued=waits,ready_wait_s={k:time.monotonic()-v for k,v in pending.items()},max_native=18,max_heavy_gpu=3,wall_clock_stop=False))
+                queued=waits,paid_reservations={str(s):get(F/f'paid-reservations/{s}-CUR.json') for s in SEEDS if requires_reservation(s)},
+                ready_wait_s={k:time.monotonic()-v for k,v in pending.items()},max_native=18,max_heavy_gpu=3,wall_clock_stop=False))
             if (F/'formal.json').exists() and all(suite('iql','M06-IQL',s,1).exists() for s in SEEDS) and all((R/f'A/fixed-histories/{s}.json').exists() for s in SEEDS) and not active:
                 write(F/'workflow-complete.json',dict(at=now(),formal=str(F/'formal.json'),allocation='receipt-driven'))
                 return

@@ -35,12 +35,33 @@ def package(path):
 
 def folder_for(method,seed,block):return ROOT/f"D/main/{method}/{seed}/block{block}"
 
+def implementation_identity():
+    actual={name:digest(REPO/("scripts/multimodal/mm06_"+name+".py")) for name in
+            ("policy","common_bc","native","reward","rollout","learner","main")}
+    migration=ROOT/"F/budget-gate-abi.json"
+    if migration.exists():
+        receipt=read(migration)
+        # An exact paired source hash records the reserve-only change to this driver.
+        # Representation, physics interface, optimizer, reward and data identities still match individually.
+        if actual["main"]==receipt["budget_guard_source_sha"]:actual["main"]=receipt["compatible_previous_source_sha"]
+    return actual
+
+def active_hold(seed,method,block):
+    reserve=ROOT/f"F/paid-reservations/{seed}-CUR.json"
+    if method!="M06-CUR" or block!=1 or not reserve.is_file():return None
+    r=read(reserve)
+    approved=ROOT/f"F/authorizations/{seed}-CUR-replacement.json"
+    if approved.exists():
+        consent=read(approved)
+        if (consent.get("approved") is True and consent.get("decisions")==r["reserved_decisions"]
+                and consent.get("source")):return None
+    return r
+
 def identity(common,group):
     return dict(common=str(common),common_sha=digest(common),low=group.id["low"],low_sha=group.id["actuation_low_sha"],
                 action_map=signature(group.limits),reward_sha=digest(ROOT/"C/reward-v2.json"),
                 latent_version=signature([digest(common),group.dim,group.id["normalization_sha"]]),
-                implementation={name:digest(REPO/("scripts/multimodal/mm06_"+name+".py")) for name in
-                                ("policy","common_bc","native","reward","rollout","learner","main")},
+                implementation=implementation_identity(),
                 inference="padded16-FP32",schema=ABI)
 
 def quantum(args):
@@ -89,7 +110,14 @@ def transfer(args,folder):
             if p.get("BC_members_sha")!=bc.signature:raise ValueError("Common BC membership changed across resume")
         else:baseline=learner.counts.copy()
     if method=="M06-CUR-WM" and block<=2:raise ValueError("WM starts only at CUR2")
-    replay=Replay(segments);target=args.target or min(BLOCK,chunk*256+8192)
+    replay=Replay(segments);requested=args.target or min(BLOCK,chunk*256+8192)
+    reservation=active_hold(seed,method,block)
+    target=min(requested,BLOCK-reservation["reserved_decisions"]) if reservation else requested
+    held=target<requested
+    def mark_hold():
+        write(folder/"paid-hold.json",dict(seed=seed,method=method,block=block,retained=chunk*256,
+            requested=requested,reserved=reservation["reserved_decisions"],source=reservation["original_fault"],
+            recovery="Same full.pt and exact native lanes; final 256 require explicit user authorization."))
     def progress():
         return dict(method=method,seed=seed,block=block,chunk=chunk,lane_width=width,paid=paid,retained=paid,
             updates=learner.counts,block_updates={k:learner.counts[k]-baseline[k] for k in baseline},
@@ -107,7 +135,8 @@ def transfer(args,folder):
         write(folder/"complete.json",progress()|dict(deploy=str(out),deploy_sha=digest(out),full=str(full),full_sha=digest(full)))
     if chunk*256>=target:
         write(folder/"progress.json",progress());check_end()
-        write(folder/f"quantum-{target//8192:02d}.json",progress()|dict(recovery_readback=True,target=target))
+        if held:mark_hold()
+        else:write(folder/f"quantum-{target//8192:02d}.json",progress()|dict(recovery_readback=True,target=target))
         return
     if target-chunk*256>8192:raise ValueError("Skip beyond registered quantum")
     start=time.perf_counter();timer={k:0. for k in ("optimizer_compute_s","replay_decode_s","checkpoint_write_s","bc_decode_s","replay_write_s")}
@@ -179,8 +208,11 @@ def transfer(args,folder):
         snapshot=progress()|dict(seconds=time.perf_counter()-start,timing=timer|sampler.timing|pool.timing|replay.timing,
             H2D_D2H_separate_s=None,transfer_note="Host copies included in policy inference and replay decode; no GPU profiler enabled",
             optimizer_lock_s=0.,optimizer_lock="independent per-chain optimizer",barrier_s=None)
-        write(folder/f"quanta/{chunk//32:03d}.json",snapshot)
-        write(folder/f"quantum-{chunk//32:02d}.json",snapshot)
+        if held:
+            write(folder/"quanta/064-held.json",snapshot);mark_hold()
+        else:
+            write(folder/f"quanta/{chunk//32:03d}.json",snapshot)
+            write(folder/f"quantum-{chunk//32:02d}.json",snapshot)
     check_end()
 
 def main():

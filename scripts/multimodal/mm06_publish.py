@@ -25,7 +25,7 @@ PATTERNS=['A/clock.json','A/teacher-observation.json','C/start-check/*.json','F/
  'B/interface/*.json','B/interface/anchors/*.json','B/action-map-v1.json','C/reward-v2.json','C/IQL/*/complete.json',
  'H06-common/*/*.json','D/teacher/ready.json','D/teacher/*/look.json','D/main/*/*/block*/complete.json',
  'D/main/*/*/block*/progress.json','D/main/*/*/block*/fault.json','D/main/*/*/block*/quanta/*.json',
- 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
+ 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/performance/graph-readback.json','F/authorizations/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
  'F/*same*block*.json','F/continuation.json','F/formal.json','F/heldout*.json','F/videos.json','F/first-success/*.json',
  'F/first-success/*.mp4','F/videos/*.json','F/videos/*.mp4','F/eval/*/*/*/block*/cases.json','F/resolved/*.json','F/faults/*.json',
  'F/workflow-complete.json','F/*selection*.json','F/confirmations/*.json','F/wm-confirmations/*.json']
@@ -82,6 +82,8 @@ def cases():
         p.write_text(json.dumps({'complete_compressed_jsonl':p.name+'.gz'})+'\n')
 
 def copy_receipts():
+    for target in (DEST/'receipts/F/faults').glob('*.json'):
+        if not (F/'faults'/target.name).exists():target.unlink()
     for pattern in PATTERNS:
         for src in R.glob(pattern):
             if not src.is_file():continue
@@ -230,6 +232,7 @@ def publish(label):
         m=milestone()
         artifacts(m,label)
         code=[str(p.relative_to(REPO)) for p in sorted((REPO/'scripts/multimodal').glob('mm06*')) if p.is_file()]
+        code.append('scripts/multimodal/mm05_native.py')
         cmd('add','--sparse','--',*DOCS,*code,str(DEST.relative_to(REPO)))
         staged=cmd('diff','--cached','--name-only').splitlines()
         if any(p not in DOCS+code and not p.startswith(str(DEST.relative_to(REPO))+'/') for p in staged):
