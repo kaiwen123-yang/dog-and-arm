@@ -79,7 +79,8 @@ def specs(kind,tag,opts):
             if opts.get("conditioned"):
                 parent=ROOT/f"runs/parents/{split}/{i:04}"
                 source=read(parent/"spec.json");d=source["draw"];extra["snapshot"]=str(parent/"stage-02.pkl.zst");extra["end_phase"]=4
-            if kind=="dagger":extra.update(role="oracle_rollouts",keep=True,data_source="online_student")
+            if kind=="dagger":extra.update(role=opts.get("role","oracle_rollouts"),keep=True,data_source="online_student")
+            if "end_phase" in opts:extra["end_phase"]=opts["end_phase"]
             if "vision" in opts:extra.update(vision=opts["vision"],camera=True)
             add(j,draw=d,policy=p,sha=opts["sha"],camera=kind=="panel" and not opts.get("conditioned"),
                 **{k:v for k,v in extra.items() if k!="camera"})

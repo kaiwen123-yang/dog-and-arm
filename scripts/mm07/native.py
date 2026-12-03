@@ -100,7 +100,7 @@ def run(spec,dest):
         if spec.get("dart"):
             d=read(ROOT/"data/dart.json");noise=tuple(np.array(d[k]) for k in ("count","mean","covariance"))
         diag=[];noise_log=[];clipped=np.zeros(2,int);nav=None;quality=None
-        if spec.get("navigation") or controller=="engineering-sensors":
+        if spec.get("navigation") or spec.get("vision") or controller=="engineering-sensors":
             from scripts.mm07.sensors import Navigation
             nav=Navigation(w,spec)
         if spec.get("quality"):
@@ -123,12 +123,15 @@ def run(spec,dest):
                 stage_written.add(phase)
             clean=o["expert"].copy();cmd=clean.copy()
             if c:
-                x=raw_feature(o,task,last);c.send(("act",x));pred=c.recv()
+                x=raw_feature(o,task,last)
+                if nav and controller in ("visual","residual"):
+                    nav.estimate(o);x[85:]=nav.feature25
+                c.send(("act",x));pred=c.recv()
                 if isinstance(pred,dict):raise ValueError(pred)
                 cmd=np.asarray(pred).copy()
                 if spec.get("teacher_base"):cmd[:2]=clean[:2]
                 if spec.get("teacher_arm"):cmd[2:]=clean[2:]
-            if nav:cmd=nav.action(o)
+            if nav and controller not in ("visual","residual"):cmd=nav.action(o)
             if spec.get("deadzone"):
                 mask=np.abs(cmd[:2])<np.asarray(spec["deadzone"]);clipped+=(mask & (cmd[:2]!=0));cmd[:2][mask]=0.
             if spec.get("contact_variant")=="slow-reference":
