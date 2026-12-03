@@ -1,5 +1,19 @@
 # dog-and-arm 项目指令
 
+<!-- mm07-live-start -->
+## MM07 精确控制实验正在 D54 运行
+
+北京时间 2026-12-03T22:03:24+08:00。固定登记提交 346df36db0dd，实际原生控制周期 20 ms，MuJoCo 3.3.0 每 2 ms 执行原 12 事件裁判。硬件运动命令为 0。
+
+| 策略和面板 | 案例 | 驶近 | 停稳 | 从头完整 |
+|---|---:|---:|---:|---:|
+| panels/A/1701/u4096/fast | 32 | 15 | 15 | 0 |
+| panels/B/1701/u4096/fast | 32 | 0 | 0 | 0 |
+| panels/C/1701/u4096/fast | 32 | 21 | 0 | 0 |
+
+[MM07 实测报告](reports/MM07_PRECISION_RESULTS_20261203.md) · [后台、冻结组件和检查点](results/multimodal/mm07_20261203/manifest.json)
+<!-- mm07-live-end -->
+
 <!-- mm07-precision-plan-20261203-start -->
 ## 2026-12-03 · MM06-OBS已冻结，下一轮为MM07精确控制与持续流水线
 

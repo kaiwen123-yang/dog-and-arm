@@ -1,0 +1,16 @@
+# MM07 精确控制实验正在 D54 运行
+
+北京时间 2026-12-03T22:03:24+08:00。保留原 12 事件裁判。以下为各策略独立开发面板，从头开始。
+
+| 策略和面板 | 案例 | 驶近 | 停稳 | 从头完整 |
+|---|---:|---:|---:|---:|
+| panels/A/1701/u4096/fast | 32 | 15 | 15 | 0 |
+| panels/B/1701/u4096/fast | 32 | 0 | 0 | 0 |
+| panels/C/1701/u4096/fast | 32 | 21 | 0 | 0 |
+
+[运行清单](../results/multimodal/mm07_20261203/manifest.json) · [预算](../results/multimodal/mm07_20261203/budget.json) · [逐案](../results/multimodal/mm07_20261203/cases.jsonl) · [视频](../results/multimodal/mm07_20261203/videos)
+
+各恢复入口、条件抓持与 2×2 混合控制见逐案的 origin、inherited_events 与 suffix_events 字段。正式新测试、视觉、残差 RL 及世界模型的未执行成绩为 NA。可达域校准前功能评分为 NA。
+
+使用 512 条既有教师、1,536 条既有 DAgger 训练轨迹，注册池 3,559,047 个时间步。新采样及未留存上界见预算，完整数组、策略和优化器保存在 D54。
+
