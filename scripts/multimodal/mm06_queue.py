@@ -199,6 +199,9 @@ def dispatcher():
                     waits[j.key]='fault';continue
                 if j.key=='teacher' and subprocess.run(['pgrep','-f','^.*python .*scripts[.]multimodal[.]mm06_observe_collect$'],stdout=subprocess.DEVNULL).returncode==0:
                     waits[j.key]='native teacher already active';continue
+                hold=F/'method-holds.json'
+                if j.key.startswith('train-') and j.command[j.command.index('--method')+1] in get(hold,{}):
+                    waits[j.key]='native code repair in progress';continue
                 reason=None
                 if sum(x.native for x in jobs.values())+j.native>18:reason='native pool'
                 if sum(x.heavy for x in jobs.values())+j.heavy>3:reason='GPU optimizer slots'
