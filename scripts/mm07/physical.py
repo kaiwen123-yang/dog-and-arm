@@ -9,7 +9,7 @@ from scripts.mm07.common import ROOT,REG,TASKS,digest,draw,now,read,signature,wr
 from scripts.mm07.native import run,clock_only
 from scripts.mm07 import budget
 from scripts.multimodal.obs_native import World
-from scripts.multimodal.mm05_native import read_snapshot
+from scripts.mm07.snapshots import read_state as read_snapshot
 
 P=ROOT/"development_criterion"
 class Loads:

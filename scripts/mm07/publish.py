@@ -18,6 +18,26 @@ def git(*args,env=None,input=None,ok=True):
     return subprocess.run(["git","-c","core.sparseCheckout=false",*args],cwd=W,env=env,input=input,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=ok)
 def val(*args):return git(*args).stdout.decode().strip()
 def ancestors(a,b):return git("merge-base","--is-ancestor",a,b,ok=False).returncode==0
+def splice_tree(tree,changes):
+    # Manipulate only touched trees. read-tree on a sparse promisor can prefetch unrelated historic media.
+    grouped={}
+    for path,obj in changes.items():
+        first,_,rest=path.partition("/")
+        if rest:grouped.setdefault(first,{})[rest]=obj
+        else:grouped[first]=obj
+    entries={}
+    if tree:
+        for row in git("ls-tree","-z",tree).stdout.split(b"\0"):
+            if row:
+                fields,name=row.split(b"\t",1);entries[name.decode()]=fields.decode()
+    for name,item in grouped.items():
+        if isinstance(item,dict):
+            src=entries.get(name,"").split()
+            obj=splice_tree(src[-1] if src else None,item)
+            entries[name]="040000 tree "+obj
+        else:entries[name]="100644 blob "+item
+    raw=b"".join((fields+"\t"+name).encode()+b"\0" for name,fields in entries.items())
+    return git("mktree","--missing","-z",input=raw).stdout.decode().strip()
 def section(original,body):
     text=original.decode()
     if START in text:text=text[:text.index(START)]+text[text.index(END)+len(END):].lstrip("\n")
@@ -107,11 +127,10 @@ def publish(force=False):
         ix=ROOT/"F"/f"publish-{os.getpid()}.index"
         env=dict(os.environ,GIT_INDEX_FILE=str(ix))
         try:
-            git("read-tree",base,env=env)
+            objects={}
             for name,content in entries.items():
-                blob=val("hash-object","-w",str(content)) if isinstance(content,Path) else git("hash-object","-w","--stdin",input=content).stdout.decode().strip()
-                git("update-index","--add","--cacheinfo","100644",blob,name,env=env)
-            tree=git("write-tree",env=env).stdout.decode().strip()
+                objects[name]=val("hash-object","-w",str(content)) if isinstance(content,Path) else git("hash-object","-w","--stdin",input=content).stdout.decode().strip()
+            tree=splice_tree(val("rev-parse",base+"^{tree}"),objects)
             args=["commit-tree",tree]
             for parent in parents:args+=["-p",parent]
             new=git(*args,input=f"MM07 D54: {len(cases)} retained native cases and {len(vids)} verified videos\n".encode()).stdout.decode().strip()

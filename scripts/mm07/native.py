@@ -7,7 +7,8 @@ import numpy as np
 from scripts.mm07.common import ABI,FROZEN,OLD,REG,ROOT,TASKS,digest,now,read,write
 from scripts.mm07 import budget
 from scripts.multimodal.obs_native import World
-from scripts.multimodal.mm05_native import read_snapshot,write_snapshot
+from scripts.mm07.snapshots import read_state as read_snapshot
+from scripts.multimodal.mm05_native import write_snapshot
 from scripts.multimodal.obs_actor import legal,language
 
 def raw_feature(o,task,last):
