@@ -1,0 +1,91 @@
+{
+  "method": "M06-BC",
+  "seed": 1701,
+  "extra_native_steps": 0,
+  "extra_optimizer_steps": 0,
+  "windows": {
+    "inter-exposure": {
+      "measurement": "CUPTI GPU activities inside one actual production call",
+      "directions": {
+        "H2D": {
+          "count": 3,
+          "total_cuda_us": 3.3599999999996726,
+          "by_activity": {
+            "Memcpy HtoD (Pinned -> Device)": {
+              "count": 1,
+              "cuda_us": 2.7199999999998
+            },
+            "Memcpy HtoD (Pageable -> Device)": {
+              "count": 2,
+              "cuda_us": 0.6399999999998727
+            }
+          }
+        },
+        "D2H": {
+          "count": 1,
+          "total_cuda_us": 1.6320000000000618,
+          "by_activity": {
+            "Memcpy DtoH (Device -> Pageable)": {
+              "count": 1,
+              "cuda_us": 1.6320000000000618
+            }
+          }
+        }
+      }
+    },
+    "exploration-command": {
+      "measurement": "CUPTI GPU activities inside one actual production call",
+      "directions": {
+        "H2D": {
+          "count": 1,
+          "total_cuda_us": 2.5599999999999454,
+          "by_activity": {
+            "Memcpy HtoD (Pinned -> Device)": {
+              "count": 1,
+              "cuda_us": 2.5599999999999454
+            }
+          }
+        },
+        "D2H": {
+          "count": 1,
+          "total_cuda_us": 0.8320000000003347,
+          "by_activity": {
+            "Memcpy DtoH (Device -> Pageable)": {
+              "count": 1,
+              "cuda_us": 0.8320000000003347
+            }
+          }
+        }
+      }
+    },
+    "wrist-exposure": {
+      "measurement": "CUPTI GPU activities inside one actual production call",
+      "directions": {
+        "H2D": {
+          "count": 8,
+          "total_cuda_us": 43.775999999999385,
+          "by_activity": {
+            "Memcpy HtoD (Pinned -> Device)": {
+              "count": 4,
+              "cuda_us": 42.496000000000095
+            },
+            "Memcpy HtoD (Pageable -> Device)": {
+              "count": 4,
+              "cuda_us": 1.2799999999992906
+            }
+          }
+        },
+        "D2H": {
+          "count": 1,
+          "total_cuda_us": 1.694999999999709,
+          "by_activity": {
+            "Memcpy DtoH (Device -> Pageable)": {
+              "count": 1,
+              "cuda_us": 1.694999999999709
+            }
+          }
+        }
+      }
+    }
+  }
+}
