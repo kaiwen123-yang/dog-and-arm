@@ -200,6 +200,7 @@ def dispatcher():
             heavy_used=sum(x.heavy for x in jobs.values() if not x.key.startswith('train-'))
             if quanta:
                 for j in auxiliaries:
+                    if j.key.startswith('prefix-'):continue
                     if j.key in jobs or Path(j.output).is_file() or (F/f'faults/{j.key}.json').exists():continue
                     if native_used+j.native<=3 and heavy_used+j.heavy<=1:
                         reserve.append(j);native_used+=j.native;heavy_used+=j.heavy
@@ -218,6 +219,7 @@ def dispatcher():
                 if j.key.startswith('train-') and j.command[j.command.index('--method')+1] in get(hold,{}):
                     waits[j.key]='native code repair in progress';continue
                 reason=None
+                if j.key.startswith('prefix-') and sum(k.startswith('prefix-') for k in jobs)>=2:reason='two auxiliary prefix slots'
                 if sum(x.native for x in jobs.values())+j.native>18:reason='native pool'
                 if sum(x.heavy for x in jobs.values())+j.heavy>3:reason='GPU optimizer slots'
                 if j.heavy and reason is None and gpu()['free_MiB']<12288:reason='transient GPU reserve'

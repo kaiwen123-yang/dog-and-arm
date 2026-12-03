@@ -10,7 +10,7 @@ def funded_last_block(extension):
     nwm=int('M06-CUR-WM' in extension)
     reserve=sum(read(p)['student_decisions_upper_bound'] for p in (F/'paid-reservations').glob('*.json'))
     per_block=524288
-    for last in (4,3,2):
+    for last in ((4,3,2) if extension else (2,)):
         max_base=9_437_184+(last-2)*3*len(base_methods)*per_block+reserve
         max_all=max_base+(last-2)*3*nwm*per_block
         if max_base<=18_874_368 and max_all<=22_020_096:

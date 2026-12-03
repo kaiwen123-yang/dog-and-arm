@@ -1,0 +1,61 @@
+{
+  "name": "MM06-reference-v1",
+  "selected_candidate": 0,
+  "limits": {
+    "offset": [
+      0.0,
+      1.5707963,
+      -1.48352985,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      2.6179938,
+      1.5707963,
+      1.48352985,
+      2.3561944,
+      1.5620696,
+      2.9670597
+    ],
+    "base": [
+      1.0,
+      1.0
+    ],
+    "speed": [
+      0.3825324773788452,
+      0.6768431067466736,
+      0.4614563286304474,
+      0.5941786170005798,
+      0.7229469418525696,
+      0.4718475043773651
+    ],
+    "acc": [
+      0.4310269355773926,
+      0.9625457525253296,
+      0.7503430843353271,
+      0.9029163122177124,
+      0.9986758232116699,
+      0.673699676990509
+    ],
+    "track": [
+      0.035169371257983514,
+      0.06385659907874247,
+      0.04228447556092313,
+      0.05016204988702309,
+      0.06623836291273075,
+      0.03968377528167969
+    ]
+  },
+  "implementation": "/root/autodl-tmp/dog-and-arm-mm06/scripts/multimodal/mm06_policy.py",
+  "implementation_sha256": "61130e8da3522ae3328cf0d6bc5eaeeda825786be1d8bfb17e64bdb1eb51c03b",
+  "frozen_interface_sha256": "971a1f599deaa518aadc94b0e50387fc7e102e9c58fe328d1dda85f174a96f45",
+  "units": "Applied high normalized [vx/.07,wz/.08, six normalized arm references, normalized jaw].",
+  "actor_proposal": "Feasible-interval coordinates in [-1,1]. Applied = midpoint + halfwidth * proposal.",
+  "teacher_input": "Original absolute normalized target. Clip to the same interval (equivalent to converting to feasible coordinates then applying the actor map); zero-width dimensions masked in loss.",
+  "q_input": "Applied high action; behavior, actor and noisy target use the same state-dependent interval.",
+  "physical": "Frozen learned low for 16 legs/wheels, followed by the 7 mapped arm/jaw commands. Original PD/torque constraints and judge.",
+  "calibration_complete": 36,
+  "conflict": "Fallback preserves hard joint bounds, acts on actual sent reference; retained per-row relaxations.",
+  "first_frame": "Measured joints initialize reference; the initial zero-history boundary can yield empty intersections on the second tick."
+}

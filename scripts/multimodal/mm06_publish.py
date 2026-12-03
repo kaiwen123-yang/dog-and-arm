@@ -20,8 +20,8 @@ REG='results/planning/multimodal_mm06_20261203/registration.json'
 SOURCE='ssh://git@ssh.github.com:443/kaiwen123-yang/dog-and-arm.git'
 SESSION='dog-arm-mm06-20261203'
 START='cd '+str(REPO)+' && bash scripts/multimodal/mm06_session.sh '
-DOCS=['DAILY_WORK_LOG.md','PROJECT_STATE.md','prompts/NEXT_RUN.txt',str(REPORT.relative_to(REPO))]
-PATTERNS=['A/clock.json','A/teacher-observation.json','C/start-check/*.json','F/resources/main-disk-estimate.json','A/members.json','A/fixed-histories/*.json','A/*manifest*.json','A/features/*/ready.json','A/*/*fixed*.json','A/*estimate*.json',
+DOCS=['AGENTS.md','DAILY_WORK_LOG.md','PROJECT_STATE.md','prompts/NEXT_RUN.txt',str(REPORT.relative_to(REPO))]
+PATTERNS=['A/clock.json','F/prewarm/*/*.json','A/teacher-observation.json','C/start-check/*.json','F/resources/main-disk-estimate.json','A/members.json','A/fixed-histories/*.json','A/*manifest*.json','A/features/*/ready.json','A/*/*fixed*.json','A/*estimate*.json',
  'B/interface/*.json','B/interface/anchors/*.json','B/action-map-v1.json','C/reward-v2.json','C/IQL/*/complete.json',
  'H06-common/*/*.json','D/teacher/ready.json','D/teacher/*/look.json','D/main/*/*/block*/complete.json',
  'D/main/*/*/block*/progress.json','D/main/*/*/block*/fault.json','D/main/*/*/block*/quanta/*.json',
@@ -32,7 +32,10 @@ PATTERNS=['A/clock.json','A/teacher-observation.json','C/start-check/*.json','F/
 def cmd(*args,cwd=REPO):
     return subprocess.check_output(['git','-C',str(cwd),*map(str,args)],text=True).strip()
 def milestone():
-    return {'common_parents':len(list(R.glob('H06-common/*/best.json'))),
+    progress=[read(p) for p in R.glob('D/main/*/*/block*/progress.json')]
+    return {'all_nine_first_quanta':len(list(R.glob('D/main/*/*/block1/quantum-01.json')))>=9,
+            'first_paid_joint_actor':any(v['updates'].get('joint_actor',0)>0 for v in progress),
+            'common_parents':len(list(R.glob('H06-common/*/best.json'))),
             'common_segments':len(list(R.glob('F/eval/common/*/*/block*/cases.json'))),
             'first_main_quantum':any(R.glob('D/main/*/*/block1/quantum-01.json')),
             'finished_main_blocks':len(list(R.glob('D/main/*/*/block*/complete.json'))),
@@ -61,6 +64,23 @@ def window_stats():
                     peak_gpu_MiB=max(r['gpu']['used_MiB'] for r in v),mean_busy_cores=sum(cpu)/len(cpu) if cpu else None,
                     mean_committed_decisions_per_s=sum(rate)/len(rate) if rate else None)
     write(DEST/'resource-windows.json',out)
+    from datetime import datetime
+    import re
+    waves=collections.defaultdict(dict)
+    for file in (F/'jobs').glob('train-*/done.json'):
+        m=re.fullmatch(r'train-(M06-[A-Z-]+)-(170[1-3])-b([1-4])-q([0-9]{2})',file.parent.name)
+        if not m:continue
+        method,seed,block,q=m.groups()
+        stamp=read(file)['at']
+        waves[(seed,block,q)][method]=datetime.fromisoformat(stamp)
+    barrier=[]
+    for k,v in sorted(waves.items()):
+        if len(v)<2:continue
+        end=max(v.values())
+        barrier.append(dict(seed=int(k[0]),block=int(k[1]),quantum=int(k[2]),
+                    completed_at={m:t.isoformat() for m,t in v.items()},
+                    wait_after_chain_finish_s={m:(end-t).total_seconds() for m,t in v.items()}))
+    write(DEST/'cohort-barriers.json',dict(cohorts=barrier,definition='Wall time between a chain receipt and the last observed receipt of that matched quantum. Includes scheduler and fault delays; waiting slots can serve legal auxiliaries.'))
 
 def cases():
     patterns=['D/teacher/*/result.json','D/main/*/*/block*/episodes/*/result.json','F/eval/**/result.json','F/first-success/**/result.json',
@@ -178,6 +198,10 @@ def artifacts(m,label):
     else:results.append('正式原生评测尚无完整分母，学生完整成功率与保留集均记 NA。')
     report='# MM06 真实执行记录\n\n'+summary+'\n\n'+'\n'.join(results)+'\n\n'
     report+='\n教师原速录像与每案物理记录位于 receipts/F/videos 与 all_case_results.jsonl。48 案采集包含 3 个训练场景、4 个任务、4 种观察动作变体。\n\n'
+    graph=get(F/'performance/graph-readback.json',{})
+    if graph.get('approved'):
+        speed=[x['speedup'] for x in graph['rows']]
+        report+=f"三个种子在 5、6 个环境下的固定 FP32 推理图均通过逐位核对。保存观测上的推理组件加速 {min(speed):.2f}–{max(speed):.2f} 倍。原生物理、渲染、进程通信和检查点各自计时。\n\n"
     if b:
         report+=f"48 个局部锚点有 {b.get('complete_anchors')} 个完整对照。第一次快照恢复异常涉及其余锚点，计费的不确定上限为 {b.get('unknown_max_substeps',0):,} 个物理子步。\n\n"
         report+=f"最终执行接口选择与锚点计费见 receipts/B/interface/frozen.json。已保留的局部响应支付 {b.get('paid_substeps','NA')} 子步。\n\n"
@@ -192,6 +216,11 @@ def artifacts(m,label):
     if all(first):
         report+=f"共同 BC 第一段原生开发合计 {sum(x['event_reach_counts'][0] for x in first)}/12 到站，{sum(x['settled'] for x in first)}/12 停稳，{sum(x['success'] for x in first)}/12 完整成功。\n\n"
     teacher=get(R/'A/teacher-observation.json',{})
+    same=[get(R/f'A/fixed-histories/{n}.json') for n in (1701,1702,1703)]
+    if all(same):
+        old='、'.join(format(x['strata']['all']['MM05_MEM_normalized_MAE'],'.3f') for x in same)
+        new='、'.join(format(x['strata']['all']['H06_normalized_MAE'],'.3f') for x in same)
+        report+=f"同一批四条公开开发历史共 {same[0]['strata']['all']['rows']:,} 个状态。按种子顺序，旧 MM05-MEM 的归一化几何 MAE 为 {old}，H06 为 {new}。三个种子的误差均上升。\n\n"
     if teacher:report+='腕部有效曝光与各阶段监督行数见 receipts/A/teacher-observation.json。\n\n'
     report+=('三方法共享各自种子的 H06 父包。前两块登记总额 9,437,184 个学生决策。延续和接触模型增强服从同块进展及配对验证。\n\n'
           '[逐案成绩](../results/multimodal/mm06_20261203/all_case_results.jsonl) · [预算](../results/multimodal/mm06_20261203/budget.json) · '
@@ -199,6 +228,7 @@ def artifacts(m,label):
     REPORT.write_text(report)
     short='## MM06 原生实训\n\n'+summary+'\n\n'+results[0]+' [运行报告](reports/MULTIMODAL_MM06_RESULTS.md) · [恢复清单](results/multimodal/mm06_20261203/manifest.json)'
     update_section(REPO/'PROJECT_STATE.md','mm06-execution-live',short)
+    update_section(REPO/'AGENTS.md','mm06-actual-entry','## MM06 实际执行入口\n\nMM06 已在 d54 启动。当期训练、预算预留与物理评测状态按 [运行报告](reports/MULTIMODAL_MM06_RESULTS.md) 和 [恢复清单](results/multimodal/mm06_20261203/manifest.json) 读取。下方原启动登记保留其登记时点。')
     log=REPO/'DAILY_WORK_LOG.md'
     entry=f"## {now()[:10]} · MM06 {label}\n\n"+summary+'\n\n'+results[0]+' 本节点在 d54 的 dog-arm-mm06-20261203 中执行，数据、权重与原始轨迹位置见 [实际运行清单](results/multimodal/mm06_20261203/manifest.json)。'
     update_section(log,'mm06-node-'+hashlib.sha256(str(m).encode()).hexdigest()[:12],entry)

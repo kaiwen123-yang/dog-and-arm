@@ -43,8 +43,18 @@ def implementation_identity():
         receipt=read(migration)
         # An exact paired source hash records the reserve-only change to this driver.
         # Representation, physics interface, optimizer, reward and data identities still match individually.
-        if actual["main"]==receipt["budget_guard_source_sha"]:actual["main"]=receipt["compatible_previous_source_sha"]
+        if actual["main"] in receipt.get("compatible_driver_hashes",[receipt["budget_guard_source_sha"]]):
+            actual["main"]=receipt["compatible_previous_source_sha"]
     return actual
+
+def same_identity(record,expected):
+    if record==expected:return True
+    proof=ROOT/"F/budget-gate-abi.json"
+    if not proof.exists():return False
+    migration=read(proof);stored=dict(record["implementation"])
+    if stored["main"] not in migration["compatible_driver_hashes"]:return False
+    stored["main"]=migration["compatible_previous_source_sha"]
+    return (record|dict(implementation=stored))==expected
 
 def active_hold(seed,method,block):
     reserve=ROOT/f"F/paid-reservations/{seed}-CUR.json"
@@ -99,7 +109,7 @@ def transfer(args,folder):
         source=prev/"full.pt"
     if source:
         p=torch.load(source,map_location="cpu",weights_only=False)
-        if p["schema"]!=ABI or p["identity"]!=ident:raise ValueError("Cross-ABI resume or parent")
+        if p["schema"]!=ABI or not same_identity(p["identity"],ident):raise ValueError("Cross-ABI resume or parent")
         if source==full and (p["method"]!=method or p["block"]!=block or p["seed"]!=seed):raise ValueError("Wrong chain identity")
         learner.load(p["learner"]);draw.bit_generator.state=p["draw"];segments=p["replay"]
         torch.cuda.set_rng_state(p["cuda_rng"]);torch.set_rng_state(p["torch_rng"])
@@ -152,12 +162,12 @@ def transfer(args,folder):
             if not behavior.is_file():deploy(behavior,common,ident["common_sha"],learner.actor,method,ident)
             else:
                 old=torch.load(behavior,map_location="cpu",weights_only=False)
-                if old["identity"]!=ident or any(not torch.equal(v.cpu(),old["actor_weights"][k]) for k,v in learner.actor.state_dict().items()):
+                if not same_identity(old["identity"],ident) or any(not torch.equal(v.cpu(),old["actor_weights"][k]) for k,v in learner.actor.state_dict().items()):
                     raise ValueError("Behavior snapshot mismatch")
             receipt=dest/"collected.pt"
             if receipt.is_file():
                 batch=torch.load(receipt,map_location="cpu",weights_only=False)
-                if batch["identity"]!=ident or batch["behavior_sha"]!=digest(behavior):raise ValueError("Pending shard identity mismatch")
+                if not same_identity(batch["identity"],ident) or batch["behavior_sha"]!=digest(behavior):raise ValueError("Pending shard identity mismatch")
                 sampler.restore(batch["sampler"]);actual=batch["actual"]
             else:
                 if (dest/"collecting.json").exists():fault("collection",dict(student_decisions=[0,256],substeps=[0,2560]),dest)
