@@ -44,5 +44,9 @@ def report(root):
                 draw_registry=str(registry_file),draw_registry_sha256=digest(registry_file))
         write(out,result);return result
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--root",required=True,type=Path);a=p.parse_args();r=report(a.root)
+    p=argparse.ArgumentParser();p.add_argument("--root",required=True,type=Path);p.add_argument("--final",action="store_true");a=p.parse_args();r=report(a.root)
+    if a.final:
+        initial=read(a.root/"B/initial.json")
+        assert r["completed"]==initial["actual_attempts"]
+        write(a.root/"B/evidence-closed.json",dict(completed=r["completed"],registry_sha256=r["draw_registry_sha256"],quality=str(a.root/"B/teacher-quality.json")))
     print("Retained labeled teacher cases",r["completed"],"valid high-9",r["high9_valid"],"/",r["total_expert_queries"])

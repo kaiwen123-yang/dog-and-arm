@@ -1,0 +1,74 @@
+{
+  "at": "2026-12-03T15:39:05+08:00",
+  "verified": {
+    "start": "cd /root/autodl-tmp/dog-and-arm-mm06-obs && bash scripts/multimodal/obs_session.sh start",
+    "resume": "cd /root/autodl-tmp/dog-and-arm-mm06-obs && bash scripts/multimodal/obs_session.sh resume",
+    "status": "cd /root/autodl-tmp/dog-and-arm-mm06-obs && bash scripts/multimodal/obs_session.sh status"
+  },
+  "active": {
+    "teacher-initial": {
+      "pid": 23678,
+      "start_ticks": "2134618581",
+      "module": "scripts.multimodal.obs_teacher",
+      "args": [
+        "--stage",
+        "initial",
+        "--workers",
+        "6",
+        "--root",
+        "/root/autodl-tmp/mm06-obs-20261203"
+      ],
+      "native": 6,
+      "gpu": 0,
+      "output": "/root/autodl-tmp/mm06-obs-20261203/B/initial.json",
+      "log": "independent startup tmux window",
+      "adopted": true
+    },
+    "dagger-O-ANA-1701-1": {
+      "pid": 23124,
+      "start_ticks": "2134607353",
+      "module": "scripts.multimodal.obs_rollout",
+      "args": [
+        "dagger",
+        "--method",
+        "O-ANA",
+        "--seed",
+        "1701",
+        "--round",
+        "1",
+        "--workers",
+        "4",
+        "--root",
+        "/root/autodl-tmp/mm06-obs-20261203"
+      ],
+      "native": 4,
+      "gpu": 0,
+      "output": "/root/autodl-tmp/mm06-obs-20261203/C/O-ANA/1701/r1/dagger/complete.json",
+      "log": "independent startup tmux window",
+      "adopted": true
+    },
+    "vision-engineering": {
+      "pid": 26760,
+      "start_ticks": "2134675514",
+      "module": "scripts.multimodal.obs_vp6",
+      "args": [
+        "--root",
+        "/root/autodl-tmp/mm06-obs-20261203"
+      ],
+      "native": 2,
+      "gpu": 1,
+      "output": "/root/autodl-tmp/mm06-obs-20261203/A/estimator-selection.json",
+      "log": "/root/autodl-tmp/mm06-obs-20261203/logs/vision-engineering.log",
+      "adopted": false
+    }
+  },
+  "pane_status": [
+    "status 22038 dead=0",
+    "coordinator 26504 dead=0",
+    "resources 26510 dead=0",
+    "oracle-dagger 23124 dead=0",
+    "teacher-initial 23678 dead=0",
+    "publication 26516 dead=0",
+    "live 26522 dead=0"
+  ]
+}

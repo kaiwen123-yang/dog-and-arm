@@ -13,7 +13,7 @@ DEST=REPO/'results/multimodal/mm06_observability_20261203'
 REPORT=REPO/'reports/MM06_OBSERVABILITY_RESULTS_20261203.md'
 SMALL=['runtime.json','handoff/*.json','A/kinematic.json','A/selection.json','A/dev-members.json','A/dev-full.json','A/old-look-pairs.json',
        'A/estimators/*/fit.json','A/estimators/*/development.json','A/estimator-best.json','A/estimator-selection.json','A/paired-diagnostics.json',
-       'A/vp6*.json','A/navigation-diagnosis.json','B/prefix.json','B/gate.json','B/initial.json','B/teacher-quality.json','B/draw-registry.json','B/restore.json',
+       'A/vp6*.json','A/navigation-diagnosis.json','B/prefix.json','B/gate.json','B/initial.json','B/teacher-quality.json','B/evidence-closed.json','F/commands-verified.json','B/draw-registry.json','B/restore.json',
        'C/actor-schema.json','C/matched-initial-sequence.json','C/matched-initial-readback.json','C/*/stream-readback.json','C/*/*/r*/conditional-restore-check.json','C/*/*/r*/dagger/query-diagnostics.json','C/*/*/r*/answer-leakage-check.json','C/*/*/r*/supervision*.json','C/*/*/r*/members/*.json','C/*/*/r*/train.json','C/*/*/r*/dagger/complete.json',
        'F/*admission*.json','F/frozen.json','F/complete.json','F/heldout-open.json','F/*/*/*/*/score.json','F/conditional/*/*/*/conditional.json',
        'F/formal/*/*/summary.json','F/formal/engineering/summary.json','F/first-success/source.json','F/first-success/checks.json',
@@ -23,7 +23,7 @@ PATTERNS=['A/prefixes/*/result.json','A/full-development/*/result.json','A/vp6*/
 
 def stages(root):
     return dict(teacher_prefix=(root/'B/prefix.json').is_file(),teacher_gate=(root/'B/gate.json').is_file(),
-        teacher_512=(root/'B/initial.json').is_file(),estimator=len(list(root.glob('A/estimators/*/development.json'))),A=(root/'A/estimator-selection.json').exists(),
+        teacher_512=(root/'B/initial.json').is_file(),teacher_evidence=(root/'B/evidence-closed.json').is_file(),estimator=len(list(root.glob('A/estimators/*/development.json'))),A=(root/'A/estimator-selection.json').exists(),
         trained=len(list(root.glob('C/*/*/r*/train.json'))),dagger=len(list(root.glob('C/*/*/r*/dagger/complete.json'))),
         dev=len(list(root.glob('F/dev/*/*/r*/score.json'))),visual_admission=read(root/'F/visual-admission.json'),
         video=len(list(root.glob('F/videos/*.mp4'))),first=(root/'F/first-success/checks.json').exists(),frozen=(root/'F/frozen.json').exists(),

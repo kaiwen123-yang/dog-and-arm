@@ -60,6 +60,8 @@ def candidates(root):
     add('teacher-prefix','obs_teacher',['--stage','prefix','--workers',6],'B/prefix.json',6)
     if exists(scope) and exists('B/prefix.json'):
         add('teacher-gate','obs_teacher',['--stage','gate','--workers',6],'B/gate.json',6)
+    if exists('B/initial.json'):
+        add('teacher-final-evidence','obs_teacher_evidence',['--final'],'B/evidence-closed.json')
     if exists('B/gate.json'):add('teacher-initial','obs_teacher',['--stage','initial','--workers',6],'B/initial.json',6)
     if exists('A/dev-full.json') and exists('A/dev-members.json') and exists('B/full/0031/result.json'):
         for size in (64,128):
