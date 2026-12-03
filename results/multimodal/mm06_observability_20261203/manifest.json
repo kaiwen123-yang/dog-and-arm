@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-03T15:38:43+08:00",
+  "at": "2026-12-03T15:40:46+08:00",
   "session": "dog-arm-mm06-obs-20261203",
   "worktree": "/root/autodl-tmp/dog-and-arm-mm06-obs",
   "root": "/root/autodl-tmp/mm06-obs-20261203",
@@ -9,11 +9,104 @@
     "teacher_gate": true,
     "teacher_512": false,
     "estimator": 3,
-    "A": false,
+    "A": true,
     "trained": 1,
     "dagger": 0,
     "dev": 1,
-    "visual_admission": null,
+    "visual_admission": {
+      "admitted": false,
+      "admit_pilot": false,
+      "seed": 1701,
+      "max_dagger_round": 1,
+      "estimator_sha256": "7e9be3181c5c2cb8a142b2cb34039bfd4bd426ba0cbf88a8b5c2a5fafa438d9f",
+      "A_full_gate": false,
+      "navigation_evidence": {
+        "supports_limited_pilot": false,
+        "navigation_passed": false,
+        "threshold": 0.9,
+        "eligible_frozen_estimator": "7e9be3181c5c2cb8a142b2cb34039bfd4bd426ba0cbf88a8b5c2a5fafa438d9f",
+        "numerator": 0,
+        "denominator": 8,
+        "same_start_teacher_numerator": 8,
+        "side_counts": {
+          "pull": [
+            0,
+            4
+          ],
+          "push": [
+            0,
+            4
+          ]
+        },
+        "paired_draws": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "valid_sustained_wrist_both_sides": true,
+        "failures": [
+          {
+            "draw": "A-estP6-navigation-dev000",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev001",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev002",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev003",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev004",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev005",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev006",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev007",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          }
+        ],
+        "basis": "Visible, actual wrist path on both sides; at least one independently settled estimated-navigation prefix per side supports only a limited pilot; registered 90% target reported separately."
+      },
+      "Oracle_navigation_fraction": 0.0,
+      "Oracle_denominator": 32,
+      "Oracle_suite": "/root/autodl-tmp/mm06-obs-20261203/F/dev/O-ANA/1701/r0/score.json",
+      "reason": "Actual native Oracle navigation and measured wrist coverage/calibration",
+      "excluded_results": null
+    },
     "video": 2,
     "first": false,
     "frozen": false,
@@ -21,7 +114,11 @@
     "complete": false,
     "faults": []
   },
-  "launch_commands": null,
+  "launch_commands": {
+    "start": "cd /root/autodl-tmp/dog-and-arm-mm06-obs && bash scripts/multimodal/obs_session.sh start",
+    "resume": "cd /root/autodl-tmp/dog-and-arm-mm06-obs && bash scripts/multimodal/obs_session.sh resume",
+    "status": "cd /root/autodl-tmp/dog-and-arm-mm06-obs && bash scripts/multimodal/obs_session.sh status"
+  },
   "native_case_arrays": "Located beside each case receipt in episode/",
   "large_assets": [
     {

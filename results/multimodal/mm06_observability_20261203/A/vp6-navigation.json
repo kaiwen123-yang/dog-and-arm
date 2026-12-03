@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "draw": "A-estP6-navigation-dev000",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev001",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev002",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev003",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev004",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev005",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev006",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    },
+    {
+      "draw": "A-estP6-navigation-dev007",
+      "events": 0,
+      "failure": null,
+      "substeps": 10000,
+      "settled": false,
+      "force_peak_N": 0.0
+    }
+  ],
+  "model": "7e9be3181c5c2cb8a142b2cb34039bfd4bd426ba0cbf88a8b5c2a5fafa438d9f",
+  "dependencies": {
+    "learned_relative_station_xy_heading": "RGB-D, encoders, previous action, analytic-low state, instruction. Full recurrent exposure history. Predicted body-frame xy and yaw replace absolute station/base pose for nav commands in this prefix.",
+    "base_latch_and_hysteresis": "P6 navigation mode transitions and arm branch selected by simulator P6 shadow phase. Privileged.",
+    "base_execution": "LocalVelocityTeacher geometry, encoder/gyro, request PI/stance. Feedforward qfrc_bias remains original simulated executor.",
+    "true_base_velocity_and_orientation": "Shadow uses original qpos/qvel, roll/pitch, yaw, world xy, speed/yaw-rate, tilt, and filtered drive references; true roll/pitch/speed only for shadow phase, failure and guidance.",
+    "arm_and_gripper": "P6 joint targets use privileged handle site/grip pose, TCP, support, mount transforms, hinge/angle, target opening, phase/elapsed and model IK. Predicted handle/axis are scored offline; they are not sufficient to replace this complete branch.",
+    "contact_and_support": "P6 shadow, hold/release and failure use native finger forces/bilateral loading, net door force, slippery wheel contacts, stability, joint saturation, TCP geometry and phase dwell. No deployable replacements validated.",
+    "limits_and_judge": "Original 12-event judge uses all privileged criteria and remains evaluation-only. Its prefix-terminal rule is recorded separately from physical termination.",
+    "runtime_identity": "PARTIALLY PRIVILEGED ESTIMATED NAVIGATION + P6 ARM/PHASE + ANALYTIC LOW. Engineering diagnostic only. Not eligible for unprivileged V-P6 or V-ANA score."
+  }
+}

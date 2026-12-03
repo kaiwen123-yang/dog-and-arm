@@ -1,5 +1,6 @@
 """Immutable causal episode features. Train memberships never include development or frozen roots."""
 from collections import defaultdict
+from functools import lru_cache
 import fcntl
 from pathlib import Path
 import numpy as np
@@ -53,6 +54,19 @@ def feature_file(root,m,spec,device,vision):
         write(folder/"complete.json",dict(source=str(ep),draw=m["draw"],rows=n,valid=int(ok.sum()),actor_features=arrays["x"].shape[1]))
     return folder
 
+@lru_cache(maxsize=48)
+def cached_arrays(folder):
+    # Six memory-mapped columns per active episode. D54 limits each process to
+    # 1,024 open descriptors, while the registered corpus may contain thousands of episodes.
+    return {k:np.load(folder/(k+".npy"),mmap_mode="c") for k in ("x","y","aux","phase","valid","applied")}
+
+class ArrayView:
+    def __init__(self,folder):
+        self.folder=folder
+        self.valid_count=read(folder/"complete.json")["valid"]
+    def __getitem__(self,key):
+        return cached_arrays(self.folder)[key]
+
 class Data:
     def __init__(self,root,method,seed,round_id,spec,vision,device,allowed=None):
         self.root,self.method,self.seed,self.round,self.spec,self.vision,self.device=root,method,seed,round_id,spec,vision,device
@@ -61,7 +75,7 @@ class Data:
         for m in members(self.root,self.method,self.seed,self.round):
             if (allowed is not None and m["id"] not in allowed) or m["id"] in self.entries:continue
             d=feature_file(self.root,m,self.spec,self.device,self.vision)
-            a={k:np.load(d/(k+".npy"),mmap_mode="c") for k in ("x","y","aux","phase","valid","applied")}
+            a=ArrayView(d)
             self.entries[m["id"]]=(m,a)
             pose=m["draw"]["perturbation"]
             zone=min(2,int(3*max(abs(pose["dx"])/.04,abs(pose["dy"])/.04,abs(pose["yaw"])/4)))
@@ -74,7 +88,7 @@ class Data:
                     if len(ix):self.cells[(m["source"],m["side"],m["goal"],int(ph),zone,int(band))].append((m["id"],ix))
         if not self.cells:raise ValueError("No valid causal shadow labels in new training rollouts")
     def membership(self):
-        return [dict(id=k,path=v[0]["path"],source=v[0]["source"],valid=int(v[1]["valid"].sum())) for k,v in sorted(self.entries.items())]
+        return [dict(id=k,path=v[0]["path"],source=v[0]["source"],valid=int(v[1].valid_count)) for k,v in sorted(self.entries.items())]
     def norm(self):
         xs=[];ys=[]
         for m,a in list(self.entries.values())[:32]:
