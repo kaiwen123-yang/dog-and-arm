@@ -14,7 +14,7 @@ REPORT=REPO/'reports/MM06_OBSERVABILITY_RESULTS_20261203.md'
 SMALL=['runtime.json','handoff/*.json','A/kinematic.json','A/selection.json','A/dev-members.json','A/dev-full.json','A/old-look-pairs.json',
        'A/estimators/*/fit.json','A/estimators/*/development.json','A/estimator-best.json','A/estimator-selection.json','A/paired-diagnostics.json',
        'A/vp6*.json','B/prefix.json','B/gate.json','B/initial.json','B/teacher-quality.json','B/draw-registry.json','B/restore.json',
-       'C/*/*/r*/members/*.json','C/*/*/r*/train.json','C/*/*/r*/dagger/complete.json',
+       'C/matched-initial-sequence.json','C/*/*/r*/answer-leakage-check.json','C/*/*/r*/supervision*.json','C/*/*/r*/members/*.json','C/*/*/r*/train.json','C/*/*/r*/dagger/complete.json',
        'F/*admission*.json','F/frozen.json','F/complete.json','F/heldout-open.json','F/*/*/*/*/score.json','F/conditional/*/*/*/conditional.json',
        'F/formal/*/*/summary.json','F/formal/engineering/summary.json','F/first-success/source.json','F/first-success/checks.json',
        'F/videos/*.json','F/videos/*.mp4','F/resources-summary.json','F/faults/*.json','F/repairs/*.json']

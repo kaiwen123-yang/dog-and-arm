@@ -75,6 +75,19 @@ def run(root,policy,cases,out,workers,category,role,cap_decisions=None):
         spec_sha=signature([sha,cases,role,category,cap_decisions]);ledger=out/"manifest.json"
         if ledger.exists() and read(ledger)["sha"]!=spec_sha:raise ValueError("Collection identity changed")
         if not ledger.exists():write(ledger,dict(sha=spec_sha,policy=str(policy),policy_sha=sha,cases=cases,role=role,method=method,seed=seed))
+        # The native writer commits the episode atomically before the small case receipt.
+        # Recover that proven terminal between the two renames without integrating it again.
+        for i in range(len(cases)):
+            dest=out/f"{i:04d}";meta=dest/"episode/metadata.json"
+            if meta.exists() and not (dest/"result.json").exists():
+                saved=read(meta);row=saved["case_result"]
+                if (not row["terminated"] and not row["truncated"]) or row["method"]!=method:
+                    raise ValueError("Invalid persisted native terminal")
+                n=np.load(dest/"episode/substeps.npy",mmap_mode="r")
+                if len(n)<row["paid_decisions"] or int(n[-row["paid_decisions"]:].sum())!=row["paid_substeps"]:
+                    raise ValueError("Persisted case does not reconcile with its actual paid suffix")
+                write(dest/"result.json",row|dict(labels=saved["bc_labels"],frames=saved["frames"],io_s=None,
+                    wall_s=saved["episode_wall_s"],recovered_from_atomic_episode=True))
         completed={i:read(out/f"{i:04d}/result.json") for i in range(len(cases)) if (out/f"{i:04d}/result.json").exists()}
         restore=out/"resume.pt";cp=torch.load(restore,map_location="cpu",weights_only=False) if restore.exists() else None
         if cp and cp["spec_sha"]!=spec_sha:raise ValueError("Resume specification mismatch")
