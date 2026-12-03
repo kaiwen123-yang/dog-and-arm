@@ -118,7 +118,7 @@ def quantum_group(inflight):
                 done=64 if (d/'complete.json').exists() else 0
                 if done!=64:
                     for q in range(1,65):
-                        if not (RECEIPTS/f'train-{m}-{s}-b{b}-q{q:02d}/done.json').exists():break
+                        if not (d/f'quantum-{q:02d}.json').exists():break
                         done=q
                 counts[m]=done
             q=min(counts.values())+1
@@ -157,7 +157,9 @@ def dispatcher():
         version=Path(__file__).stat().st_mtime_ns
         active={}
         for key,spec in get(F/'queue.json',{}).get('running',{}).items():
-            if process_alive(spec['pid']):active[key]=(spec['pid'],Job(**spec['job']))
+            if process_alive(spec['pid']):
+                args=Path(f"/proc/{spec['pid']}/cmdline").read_bytes().split(b'\x00')
+                if os.fsencode(RECEIPTS/key/'command.json') in args:active[key]=(spec['pid'],Job(**spec['job']))
         pending={}
         children={}
         while True:
