@@ -1,0 +1,149 @@
+[
+  {
+    "key": "features-1701",
+    "module": "mm06_features",
+    "args": [
+      "--seed",
+      1701
+    ],
+    "requires": [
+      "D/teacher/ready.json"
+    ],
+    "output": "A/features/1701/ready.json",
+    "native": 1,
+    "heavy": 1
+  },
+  {
+    "key": "features-1702",
+    "module": "mm06_features",
+    "args": [
+      "--seed",
+      1702
+    ],
+    "requires": [
+      "D/teacher/ready.json"
+    ],
+    "output": "A/features/1702/ready.json",
+    "native": 1,
+    "heavy": 1
+  },
+  {
+    "key": "features-1703",
+    "module": "mm06_features",
+    "args": [
+      "--seed",
+      1703
+    ],
+    "requires": [
+      "D/teacher/ready.json"
+    ],
+    "output": "A/features/1703/ready.json",
+    "native": 1,
+    "heavy": 1
+  },
+  {
+    "key": "interface",
+    "module": "mm06_interface",
+    "args": [],
+    "requires": [],
+    "output": "B/interface/frozen.json",
+    "native": 6,
+    "heavy": 0
+  },
+  {
+    "key": "common-1701",
+    "module": "mm06_common_bc",
+    "args": [
+      "train",
+      "--seed",
+      "1701"
+    ],
+    "requires": [
+      "D/teacher/ready.json",
+      "B/interface/frozen.json",
+      "A/features/1701/ready.json"
+    ],
+    "output": "H06-common/1701/best.json",
+    "native": 2,
+    "heavy": 1,
+    "width": 2
+  },
+  {
+    "key": "common-1702",
+    "module": "mm06_common_bc",
+    "args": [
+      "train",
+      "--seed",
+      "1702"
+    ],
+    "requires": [
+      "D/teacher/ready.json",
+      "B/interface/frozen.json",
+      "A/features/1702/ready.json"
+    ],
+    "output": "H06-common/1702/best.json",
+    "native": 2,
+    "heavy": 1,
+    "width": 2
+  },
+  {
+    "key": "common-1703",
+    "module": "mm06_common_bc",
+    "args": [
+      "train",
+      "--seed",
+      "1703"
+    ],
+    "requires": [
+      "D/teacher/ready.json",
+      "B/interface/frozen.json",
+      "A/features/1703/ready.json"
+    ],
+    "output": "H06-common/1703/best.json",
+    "native": 2,
+    "heavy": 1,
+    "width": 2
+  },
+  {
+    "key": "estimator-1701",
+    "module": "mm06_estimator",
+    "args": [
+      "--seed",
+      1701
+    ],
+    "requires": [
+      "H06-common/1701/best.json"
+    ],
+    "output": "A/fixed-histories/1701.json",
+    "native": 0,
+    "heavy": 1
+  },
+  {
+    "key": "estimator-1702",
+    "module": "mm06_estimator",
+    "args": [
+      "--seed",
+      1702
+    ],
+    "requires": [
+      "H06-common/1702/best.json"
+    ],
+    "output": "A/fixed-histories/1702.json",
+    "native": 0,
+    "heavy": 1
+  },
+  {
+    "key": "estimator-1703",
+    "module": "mm06_estimator",
+    "args": [
+      "--seed",
+      1703
+    ],
+    "requires": [
+      "H06-common/1703/best.json"
+    ],
+    "output": "A/fixed-histories/1703.json",
+    "native": 0,
+    "heavy": 1
+  }
+]

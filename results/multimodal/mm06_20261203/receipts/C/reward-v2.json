@@ -1,0 +1,534 @@
+{
+  "version": "MM06-reward-v2",
+  "implementation_sha256": "7a86b1f99a23d78ae2b0d96fbb6c24763a7fd340142e673ef474998673baedc5",
+  "tau_s": 40.0,
+  "weights": {
+    "position": 0.46,
+    "heading": 0.23,
+    "speed": 0.12,
+    "yaw_rate": 0.1,
+    "stage_geometry": 0.35
+  },
+  "risk_per_second": {
+    "net_door_force": 0.06,
+    "tcp": 0.04,
+    "unloaded": 0.035,
+    "slip": 0.025
+  },
+  "risk_channels": "native per-solved-substep, clipped [0,1]",
+  "events": 2,
+  "success_bonus": 8,
+  "failure": -4,
+  "time_per_second": -0.005,
+  "examples": [
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-pull15/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2472
+      ],
+      "seconds": 49.42800000001444,
+      "events": 12.772940212973593,
+      "terminal": 2.3255150506787983,
+      "potential": 1.2828701607254585,
+      "time": -0.1419092197946776,
+      "discounted_return_bounds": [
+        11.698321171153488,
+        16.239416204583172
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-pull15/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1275,
+        1346
+      ],
+      "seconds": 1.419999999999213,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.21416867862524275,
+      "time": -0.006977197162606548,
+      "discounted_return_bounds": [
+        -0.01607882774077335,
+        0.2071914814626362
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-pull25/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2740
+      ],
+      "seconds": 54.78600000002099,
+      "events": 11.902081588881265,
+      "terminal": 2.0338723584088627,
+      "potential": 1.2828701607254585,
+      "time": -0.14919810946624057,
+      "discounted_return_bounds": [
+        10.295286495629647,
+        15.069625998549345
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-pull25/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1555,
+        1625
+      ],
+      "seconds": 1.4000000000001123,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.20454574325633862,
+      "time": -0.006880636620985132,
+      "discounted_return_bounds": [
+        -0.02251526523617073,
+        0.1976651066353535
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-push15/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2477
+      ],
+      "seconds": 49.52400000001456,
+      "events": 12.788644805711764,
+      "terminal": 2.3197085242343816,
+      "potential": 1.2654419314106036,
+      "time": -0.14204859094565972,
+      "discounted_return_bounds": [
+        11.686191760149978,
+        16.231746670411088
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-push15/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1265,
+        1343
+      ],
+      "seconds": 1.5599999999991354,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.1781666774214008,
+      "time": -0.00765177079463722,
+      "discounted_return_bounds": [
+        -0.07434175880162747,
+        0.17051490662676358
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-push25/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2754
+      ],
+      "seconds": 55.07400000002134,
+      "events": 11.913724773848948,
+      "terminal": 2.0196849657062486,
+      "potential": 1.2654419314106036,
+      "time": -0.1495629281845055,
+      "discounted_return_bounds": [
+        10.263275040877119,
+        15.049288742781295
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_load-push25/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1543,
+        1622
+      ],
+      "seconds": 1.579999999999906,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.18822484366089703,
+      "time": -0.007747945865555565,
+      "discounted_return_bounds": [
+        -0.06745736990243661,
+        0.18047689779534146
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-pull15/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2510
+      ],
+      "seconds": 50.18400000001537,
+      "events": 12.816225771716747,
+      "terminal": 2.2817473743110166,
+      "potential": 1.2753908122303002,
+      "time": -0.14299776206782747,
+      "discounted_return_bounds": [
+        11.654437810019758,
+        16.230366196190236
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-pull15/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1290,
+        1357
+      ],
+      "seconds": 1.3399999999992573,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.169759127776818,
+      "time": -0.006590665145425457,
+      "discounted_return_bounds": [
+        -0.047732822022222066,
+        0.16316846263139256
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-pull25/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2786
+      ],
+      "seconds": 55.71800000002213,
+      "events": 11.949738456911192,
+      "terminal": 1.987627152656402,
+      "potential": 1.2753908122303002,
+      "time": -0.15036926245079743,
+      "discounted_return_bounds": [
+        10.25057076092158,
+        15.062387159347097
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-pull25/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1567,
+        1636
+      ],
+      "seconds": 1.3800000000005141,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.19851217385634218,
+      "time": -0.0067840277870184285,
+      "discounted_return_bounds": [
+        -0.025360743115265955,
+        0.19172814606932376
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-push15/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2484
+      ],
+      "seconds": 49.67000000001474,
+      "events": 12.848800715054152,
+      "terminal": 2.311603736052506,
+      "potential": 1.275390812230301,
+      "time": -0.14225990956139375,
+      "discounted_return_bounds": [
+        11.741218247810966,
+        16.293535353775567
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-push15/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1272,
+        1350
+      ],
+      "seconds": 1.5599999999991354,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.19621234847711566,
+      "time": -0.00765177079463722,
+      "discounted_return_bounds": [
+        -0.056296087745912604,
+        0.18856057768247844
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-push25/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2762
+      ],
+      "seconds": 55.232000000021536,
+      "events": 11.978275775749601,
+      "terminal": 2.011622361801359,
+      "potential": 1.275390812230301,
+      "time": -0.149761958601865,
+      "discounted_return_bounds": [
+        10.323144315919716,
+        15.115526991179397
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_nominal-push25/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1550,
+        1629
+      ],
+      "seconds": 1.5800000000001546,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.19743484857257454,
+      "time": -0.0077479458655567626,
+      "discounted_return_bounds": [
+        -0.058247364990798633,
+        0.18968690270701777
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-pull15/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2502
+      ],
+      "seconds": 50.03200000001518,
+      "events": 12.644095781930075,
+      "terminal": 2.2908926421502636,
+      "potential": 1.3592156067751289,
+      "time": -0.1427805505355395,
+      "discounted_return_bounds": [
+        11.582445863182663,
+        16.151423480319927
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-pull15/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1312,
+        1380
+      ],
+      "seconds": 1.3599999999992463,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.1898615829504518,
+      "time": -0.006687370636548545,
+      "discounted_return_bounds": [
+        -0.030821648055650186,
+        0.18317421231390327
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-pull25/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2779
+      ],
+      "seconds": 55.57800000002196,
+      "events": 11.786481625096831,
+      "terminal": 1.9945960361227069,
+      "potential": 1.3592156067751289,
+      "time": -0.15019507520492753,
+      "discounted_return_bounds": [
+        10.183855786232058,
+        14.99009819278974
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-pull25/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1590,
+        1658
+      ],
+      "seconds": 1.3600000000013068,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.22970362377632653,
+      "time": -0.006687370636558512,
+      "discounted_return_bounds": [
+        0.009020392769895635,
+        0.22301625313976803
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-push15/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2507
+      ],
+      "seconds": 50.1280000000153,
+      "events": 12.650051800369855,
+      "terminal": 2.285172563622248,
+      "potential": 1.382827517147928,
+      "time": -0.1429178324202119,
+      "discounted_return_bounds": [
+        11.601763411273039,
+        16.17513404871982
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-push15/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1298,
+        1376
+      ],
+      "seconds": 1.5599999999991354,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.18083249236405863,
+      "time": -0.00765177079463722,
+      "discounted_return_bounds": [
+        -0.07167594385896964,
+        0.1731807215694214
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-push25/episode",
+      "kind": "teacher_success",
+      "interval": [
+        0,
+        2783
+      ],
+      "seconds": 55.648000000022044,
+      "events": 11.79100898608602,
+      "terminal": 1.9906108305843966,
+      "potential": 1.382827517147928,
+      "time": -0.15028224410174207,
+      "discounted_return_bounds": [
+        10.205133278460856,
+        15.014165089716602
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/bank/tr_offset-push25/episode",
+      "kind": "legal_hold",
+      "interval": [
+        1576,
+        1655
+      ],
+      "seconds": 1.5800000000010783,
+      "events": 0.0,
+      "terminal": 0.0,
+      "potential": 0.17928206629944748,
+      "time": -0.007747945865561206,
+      "discounted_return_bounds": [
+        -0.07640014726407232,
+        0.17153412043388627
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block2/episodes/ep00000000/episode",
+      "kind": "failure:timeout:settle",
+      "interval": [
+        0,
+        1206
+      ],
+      "seconds": 24.11799999999751,
+      "events": 1.3042748039922327,
+      "terminal": -2.1897652824475355,
+      "potential": 1.2753908122303002,
+      "time": -0.0905836354161088,
+      "discounted_return_bounds": [
+        -2.599359634956593,
+        0.2993166983588885
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block2/episodes/ep00000002/episode",
+      "kind": "failure:unexpected_contact:robot_self",
+      "interval": [
+        0,
+        548
+      ],
+      "seconds": 10.956000000000328,
+      "events": 0.0,
+      "terminal": -3.042849345423432,
+      "potential": 1.275390812230301,
+      "time": -0.047930355095951026,
+      "discounted_return_bounds": [
+        -3.349160251359515,
+        -1.815388888289082
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block2/episodes/ep00000004/episode",
+      "kind": "failure:timeout:approach_base",
+      "interval": [
+        0,
+        1600
+      ],
+      "seconds": 31.999999999993143,
+      "events": 0.0,
+      "terminal": -1.7982147390993592,
+      "potential": 1.2828701607254585,
+      "time": -0.11016174302279705,
+      "discounted_return_bounds": [
+        -4.150682098126204,
+        -0.6255063213966978
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    },
+    {
+      "source": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block2/episodes/ep00000005/episode",
+      "kind": "failure:persistent_saturation:piper_joint2",
+      "interval": [
+        0,
+        1093
+      ],
+      "seconds": 21.84999999999877,
+      "events": 0.0,
+      "terminal": -2.317048925523199,
+      "potential": 1.2828701607254585,
+      "time": -0.08419755547691404,
+      "discounted_return_bounds": [
+        -3.812698095535904,
+        -1.1183763202746548
+      ],
+      "historical_substep_risk": "bounded; unavailable on old writer"
+    }
+  ],
+  "teacher_min_lower": 10.183855786232058,
+  "failure_max_upper": 0.2993166983588885,
+  "missing_old_risk": "Intervals contain every possible recorded return; MM06 measures exact native substep risks.",
+  "revisions": 0,
+  "teacher_above_failures_using_bounds": true
+}
