@@ -36,6 +36,12 @@ def display(root):
     s=summary(root);print('D54   MM06-OBS   '+s['at'])
     for name,c in s['counts'].items():print(f"{name:13} attempts {c['attempts']:5d}   retained {c['retained']:5d}   substeps {c['retained_substeps']:,}")
     for d in s['samples']:print(f"{d['method']} {d['seed']} r{d['round']} supervised updates {d['optimizer_updates']}")
+    recent=sorted(root.glob('F/dev/*/*/r*/score.json'),key=lambda path:path.stat().st_mtime)
+    if recent:
+        p=recent[-1];v=read(p);m,seed,round_id=p.relative_to(root/'F/dev').parts[:3]
+        print(f"Latest frozen dev: {m} {seed} {round_id}   reach {v['reach']}/{v['n']}   settle {v['settle']}/{v['n']}   full {v['full']}/{v['n']}")
+    a=read(root/'F/visual-admission.json')
+    if a:print('V-ANA target evidence:',a['A_full_gate'],'  training admitted:',a['admitted'],'  pilot:',a['admit_pilot'])
     print('Running:',', '.join(s['active']));print('Open faults:',s['faults'])
     print('Last GitHub readback:',read(root/'F/published.json',{}).get('commit','pending'))
 if __name__=='__main__':
