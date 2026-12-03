@@ -1,0 +1,489 @@
+{
+  "schema": "dog-arm-experiment-registration-v1",
+  "run_id": "MM07-PRECISION-20261203",
+  "status": "registered_not_started_by_this_review",
+  "source_commit": "a4fb103732a333a89dd62b2173e12372288853a0",
+  "timezone": "Asia/Shanghai",
+  "user_authorized": [
+    "physical_development_criterion_parallel_to_unchanged_formal",
+    "front_rgb_sensor_ablation",
+    "lidar_odometry_sensor_ablation",
+    "mujoco_warp_testing",
+    "parallel_continuous_pipeline",
+    "github_publication",
+    "no_user_pc_archive",
+    "no_wallclock_completion_deadline"
+  ],
+  "worktree_proposal": "/root/autodl-tmp/dog-and-arm-mm07",
+  "output_proposal": "/root/autodl-tmp/mm07-20261203",
+  "session_proposal": "dog-arm-mm07-20261203",
+  "launcher_status": "to_be_implemented_and_verified_by_execution_session",
+  "startup_preconditions": [
+    "read_live_owner_run_id_queue_budget_and_publisher",
+    "reuse_matching_MM07_if_already_running",
+    "preserve_NX_and_unrelated_worktrees",
+    "do_not_hot_edit_active_run",
+    "drain_only_existing_authorized_transactions_at_recoverable_boundary"
+  ],
+  "preserved_registration": {
+    "path": "results/planning/multimodal_mm06_observability_20261203/registration.json",
+    "sha256": "d48b91906edfff0ebfb26d07c5b982da7e07c1bae97c9e05285d71ac32db92a2"
+  },
+  "formal": {
+    "backend": "native MuJoCo 3.3.0",
+    "physics_dt_s": 0.002,
+    "policy_dt_s": 0.02,
+    "max_substeps_per_decision": 10,
+    "events": 12,
+    "judge_path": "learning/multimodal/judge.py",
+    "judge_sha256": "5f1ffe057bdec9ba1f7ac36a8517a00f502d1eea2eb1dfd95ad197712b1ac4f3",
+    "unchanged": true,
+    "original_episode_physics_timeouts_retained": true,
+    "original_force_limit_N": 6,
+    "force_limit_applies_in": [
+      "open",
+      "hold"
+    ]
+  },
+  "baseline_frozen": {
+    "1701": "r3",
+    "1702": "r2",
+    "1703": "r4"
+  },
+  "nominal_domain": {
+    "dx_m": [
+      -0.04,
+      0.04
+    ],
+    "dy_m": [
+      -0.04,
+      0.04
+    ],
+    "yaw_deg": [
+      -4,
+      4
+    ],
+    "appearance_independent": true,
+    "physics_recipe": "nominal; shifted physics separate teacher-qualified identity"
+  },
+  "tasks": [
+    "pull15",
+    "pull25",
+    "push15",
+    "push25"
+  ],
+  "seeds": [
+    1701,
+    1702,
+    1703
+  ],
+  "split_rng_roots": {
+    "train": 202612030701,
+    "calibration": 202612030702,
+    "development": 202612030703,
+    "confirmation": 202612030704,
+    "final_test": 202612030705
+  },
+  "split_policy": {
+    "episode_disjoint": true,
+    "old_OBS_tests_are_legacy_public": true,
+    "lock_draw_manifest_before_training": true,
+    "no_test_to_train": true,
+    "final_test_once_per_frozen_package": true
+  },
+  "work_packages": [
+    "L0_control_contracts",
+    "L1_recovery_data_factory",
+    "L2_oracle_A_B_C",
+    "L3_perception_and_fusion",
+    "L4_deployable_engineering",
+    "L5_physical_criterion_contact",
+    "L6_pipeline_warp"
+  ],
+  "resource_limits": {
+    "cpu_total": 25,
+    "native_pool": 18,
+    "allocation": {
+      "data_dagger": 10,
+      "evaluation": 4,
+      "perception_engineering": 2,
+      "contact_warp_cpu": 2,
+      "data_io": 2,
+      "batch_inference": 1,
+      "monitor_publisher": 1,
+      "os_elastic": 3
+    },
+    "heavy_gpu_jobs_max": 5,
+    "start_heavy_gpu_jobs": 4,
+    "gpu_admission_max_fraction": 0.85,
+    "host_ram_admission_max_fraction": 0.85,
+    "count_render_inference_and_reserved_memory": true,
+    "select_concurrency_by_measured_throughput": true,
+    "omp_threads_per_worker": 1
+  },
+  "physics_budgets": {
+    "unit": "actual control intervals (1-10 solved 2ms substeps); all backend costs counted",
+    "roles": {
+      "diagnostics": {
+        "initial_decisions": 1048576,
+        "max_decisions": 4194304
+      },
+      "data_factory": {
+        "initial_decisions": 4194304,
+        "max_decisions": 16777216
+      },
+      "oracle_rollouts": {
+        "initial_decisions": 3145728,
+        "max_decisions": 18874368
+      },
+      "visual_rollouts": {
+        "initial_decisions": 0,
+        "max_decisions": 9437184
+      },
+      "evaluation_and_engineering": {
+        "initial_decisions": 1048576,
+        "max_decisions": 8388608
+      },
+      "physical_criterion_and_contact": {
+        "initial_decisions": 524288,
+        "max_decisions": 2097152
+      },
+      "warp_cpu_pairing": {
+        "initial_decisions": 524288,
+        "max_decisions": 1048576
+      },
+      "residual_rl_comparison": {
+        "initial_decisions": 0,
+        "max_decisions": 12582912
+      }
+    },
+    "initial_decisions_total": 10485760,
+    "max_role_decisions_total": 73400320,
+    "initial_role_substep_ceiling": 104857600,
+    "max_role_substep_ceiling": 734003200,
+    "separate_warp_gpu_calibration": {
+      "initial_decisions": 1048576,
+      "max_decisions": 4194304,
+      "max_substeps": 41943040
+    },
+    "all_backend_max_substeps": 775946240,
+    "global_release": "Atomically raise released role and corresponding global substep allowance only after registered evidence condition; ceilings are not all admitted at start.",
+    "count_invalid_rejected_unretained_and_inflight": true,
+    "reserve_before_work": true,
+    "no_free_rollouts_after_warp_admission": true
+  },
+  "teacher_attempt_caps": {
+    "full_including_DART": 2048,
+    "stage_suffix": 4096,
+    "perception_recovery": 512,
+    "shifted_physics": 512,
+    "total_episode_attempts": 7168,
+    "short_chunk_teacher_branches": "charged separately as decisions inside data_factory cap"
+  },
+  "oracle": {
+    "families": {
+      "A": "single-step absolute joints",
+      "B": "bounded delta from measured q, decoded once per 20ms interval",
+      "C": "8-step absolute prediction; execute first step"
+    },
+    "shared_executor_and_hold": true,
+    "hold_decision": "L0 evidence; otherwise separate micro-ablation",
+    "delta_zero_not_arm_hold": true,
+    "no_integrated_predicted_delta": true,
+    "chunk_DAgger_future_labels": "teacher-real segments or paid cloned teacher rollouts; ordinary student queries supervise only first-step",
+    "targets_per_optimizer_step": 256,
+    "optimizer_rungs": [
+      4096,
+      16384,
+      65536,
+      131072,
+      262144,
+      524288
+    ],
+    "max_updates_per_family_seed": 524288,
+    "max_family_seed_packages": 9,
+    "max_updates_total": 4718592,
+    "pilot_first": true,
+    "retain_absolute_control": true,
+    "continue_after_65536_if": "fixed development skill improves >=5pp OR fixed offline key-phase error falls >=15% with valid contracts and useful recovery coverage"
+  },
+  "perception": {
+    "variants": [
+      "E0_existing_spatial_GRU_expanded_data",
+      "E1_ResNet18_class_wrist_RGBD",
+      "E2_plus_front_RGB",
+      "E3_plus_lidar_odometry_fusion"
+    ],
+    "max_updates_each": 262144,
+    "max_updates_total": 1048576,
+    "strict_near_station_p95": {
+      "xy_m": 0.005,
+      "yaw_deg": 0.5,
+      "handle_m": 0.005
+    },
+    "diagnostic_secondary_line": {
+      "xy_m": 0.008,
+      "yaw_deg": 0.8
+    },
+    "secondary_line_is_not_strict_pass": true,
+    "closed_loop_settle_min": 0.9,
+    "worst_task_settle_min": 0.8,
+    "hardware_sensor_configuration": "unverified; simulated hypotheses explicitly identified",
+    "no_ground_truth_odometry": true
+  },
+  "gates": {
+    "oracle_to_visual_full": {
+      "same_family_min_passing_seeds": 2,
+      "seed_count": 3,
+      "per_seed_development_frame0_cases": 128,
+      "per_seed_development_conditioned_cases": 128,
+      "per_seed_confirmation_frame0_cases": 128,
+      "per_seed_confirmation_conditioned_cases": 128,
+      "reload_required": true,
+      "settled_min": 0.9,
+      "settled_worst_task_min": 0.8,
+      "conditional_grip_min": 0.8,
+      "conditional_grip_worst_task_min": 0.7,
+      "formal_full_min": 0.5,
+      "full_success_in_all_tasks": true,
+      "do_not_pool_seeds_or_families": true,
+      "minimum_settled_count": 116,
+      "minimum_settled_count_per_task": 26,
+      "minimum_conditioned_grip_count": 103,
+      "minimum_conditioned_grip_count_per_task": 23,
+      "minimum_full_count": 64,
+      "confirmation_conditioned_source": "teacher episodes from independent confirmation split, not training snapshots"
+    },
+    "visual_skill_early_release": "Single-seed skill pilot permitted after matching skill and perception gate; does not count as full-task admission.",
+    "visual_to_residual": {
+      "same_configuration_min_passing_seeds": 2,
+      "formal_full_min": 0.3,
+      "full_success_in_all_tasks": true,
+      "independent_confirmation_and_reload": true,
+      "per_seed_development_cases": 128,
+      "per_seed_confirmation_cases": 128,
+      "minimum_full_count": 39,
+      "do_not_pool_seeds_or_configurations": true
+    },
+    "automatic_continue_after_gate": true
+  },
+  "visual_training": {
+    "sensor_pilot_count": 3,
+    "pilot_updates_each": 65536,
+    "selected_configuration_seed_count": 3,
+    "selected_max_updates_each": 262144,
+    "max_updates_total_including_selected_pilot": 917504,
+    "no_teacher_or_privileged_runtime_input": true
+  },
+  "l0": {
+    "max_offline_probe_updates": 8192,
+    "deadzone_pairs_SI": [
+      [
+        0,
+        0
+      ],
+      [
+        0.001,
+        0.0017453292519943296
+      ],
+      [
+        0.003,
+        0.005235987755982988
+      ]
+    ],
+    "deadzone_per_channel_absolute_value": true,
+    "paired_dev_cases_per_seed_initial": 32,
+    "paired_dev_cases_per_seed_max": 128,
+    "base_arm_factorial_conditions": 4,
+    "factorial_entries_per_seed_initial": 16,
+    "factorial_entries_per_seed_max": 64,
+    "estimator_truth_interventions": [
+      "xy_and_yaw",
+      "xy_only",
+      "yaw_only"
+    ],
+    "diagnostics_are_not_formal_student_success": true
+  },
+  "physical_development": {
+    "protocol": "docs/MM07_PHYSICAL_DEVELOPMENT_CRITERIA_20261203.md",
+    "calibrated": false,
+    "functional_score_status": "NA_until_train_only_calibration_frozen",
+    "calibration_static_candidates_per_task": 256,
+    "calibration_dynamic_per_task": 64,
+    "calibration_validation_per_task": 32,
+    "max_dynamic_entries": 384,
+    "freeze_criterion_before_student_comparison": true,
+    "formal_score_parallel": true,
+    "no_teacher_quantile_as_safety_threshold": true,
+    "real_hardware_force_rating_N": null,
+    "contact_variants_max": 3,
+    "teacher_peak_force_target_N": 5,
+    "force_target_is_engineering_goal": true,
+    "continuation_identity": "development_continuation-v1; both judge and P6 progress/failure semantics locked; original failure absorbed separately",
+    "search_dx_dy_m": [
+      -0.04,
+      0.04
+    ],
+    "search_yaw_deg": [
+      -4,
+      4
+    ],
+    "boundary_expansions": 0,
+    "calibration_validation_use": "once only; failure region unknown; no retuning on validation",
+    "capture_region_conditions": [
+      "side",
+      "goal",
+      "door_angle",
+      "arm_state",
+      "IK_branch"
+    ],
+    "uncalibrated_arm_state": "unknown",
+    "predicate_difference_table": "docs/MM07_PHYSICAL_DEVELOPMENT_CRITERIA_20261203.md#4-功能事件定义"
+  },
+  "warp": {
+    "new_objective": "OBS full-task/action-interface calibration; reuse B0/MM05 evidence",
+    "isolated_environment": true,
+    "native_formal_untouched": true,
+    "compare_sequence": [
+      "native_3.3",
+      "version_matched_CPU",
+      "Warp"
+    ],
+    "batch_sizes": [
+      1,
+      8,
+      32,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "min_paired_windows": 32,
+    "free_window_s": 1,
+    "free_root_p95_m": 0.001,
+    "free_yaw_p95_deg": 0.1,
+    "free_tcp_p95_m": 0.002,
+    "contact_window_s": 0.5,
+    "contact_tcp_p95_m": 0.002,
+    "contact_peak_force_abs_delta_N": 0.5,
+    "contact_impulse_relative_delta_max": 0.1,
+    "low_impulse_cutoff_Ns": 0.1,
+    "low_impulse_abs_delta_max_Ns": 0.01,
+    "teacher_closed_loop_cases": 32,
+    "teacher_closed_loop_success_required": 32,
+    "full_peak_force_abs_delta_N": 0.5,
+    "event_time_abs_delta_s": 0.5,
+    "no_new_hard_failure_or_overflow": true,
+    "partial_domain_only_if_partial_pass": true,
+    "native_reevaluation_of_candidates_required": true,
+    "rendering_parity_separate": true,
+    "not_automatically_differentiable_dynamics": true
+  },
+  "checkpointing": {
+    "deploy_snapshot_updates": 1024,
+    "full_snapshot_updates": 4096,
+    "full_snapshot_max_interval_s": 600,
+    "maximum_uncommitted_updates": 4096,
+    "consistent_CPU_copy_at_optimizer_boundary": true,
+    "pending_full_snapshot_queue_max": 1,
+    "backpressure": "Pause optimizer when current_update - durable_committed_update reaches 4096 until full snapshot is durably published; enqueuing is not committing.",
+    "pay_unretained_updates": true,
+    "save_on_stage_or_normal_stop": true,
+    "wallclock_completion_deadline": null
+  },
+  "residual_comparison": {
+    "arms": [
+      "R_BC_TD3_bounded_residual",
+      "R_WM_same_update_with_model_term"
+    ],
+    "same_frozen_visual_parent": true,
+    "seeds": 3,
+    "initial_decisions_per_arm_seed": 1048576,
+    "max_decisions_per_arm_seed": 2097152,
+    "max_physical_decisions_total": 12582912,
+    "base_frozen": true,
+    "zero_init_residual": true,
+    "BC_anchor_each_actor_update": true,
+    "no_separate_unconstrained_model_actor_step": true,
+    "WM_max_updates": 131072,
+    "WM_horizons": [
+      1,
+      8,
+      32
+    ],
+    "H32_requires_H8_admission": true,
+    "WM_failure_does_not_block_model_free_arm": true,
+    "new_decisions_per_critic_update": 4,
+    "critic_updates_per_actor_update": 2,
+    "max_critic_updates_per_arm_seed": 524288,
+    "max_actor_updates_per_arm_seed": 262144,
+    "max_critic_updates_total": 3145728,
+    "max_actor_updates_total": 1572864,
+    "critic_warmup_counts_inside_cap": true,
+    "critic_update_contains_twin_Q": true,
+    "model_admission": {
+      "H8_p95": {
+        "root_m": 0.002,
+        "yaw_deg": 0.2,
+        "tcp_m": 0.003,
+        "net_force_N": 0.5
+      },
+      "H32_p95": {
+        "root_m": 0.005,
+        "yaw_deg": 0.5,
+        "tcp_m": 0.005,
+        "net_force_N": 0.75
+      },
+      "contact_precision_min": 0.9,
+      "contact_recall_min": 0.9,
+      "independent_native_action_pair_states_min": 64,
+      "non_tied_pair_ranking_agreement_min": 0.8,
+      "reward_tie_margin": "lock in reward units before evaluating candidates; do not count ties as agreement",
+      "project_targets_not_observed_results": true
+    }
+  },
+  "evaluation": {
+    "fast_dev_cases": 32,
+    "full_dev_cases": 128,
+    "cases_per_task_full_dev": 32,
+    "final_fresh_cases_per_seed": 100,
+    "final_cases_per_task_per_seed": 25,
+    "three_seed_policy_case_runs": 300,
+    "separate_conditioned_and_frame0_rates": true,
+    "report_task_seed_denominators_and_intervals": true,
+    "immutable_policy_sha": true
+  },
+  "plateau": {
+    "min_updates": 65536,
+    "consecutive_snapshots": 3,
+    "minimum_snapshot_update_separation": 16384,
+    "skill_gain_less_than_pp": 3,
+    "physical_error_reduction_less_than_fraction": 0.1,
+    "offline_phase_error_reduction_less_than_fraction": 0.1,
+    "all_conditions_required": true,
+    "new_verified_coverage_can_reset_window_max_times": 2,
+    "stops_affected_recipe_not_other_work": true
+  },
+  "stopping": [
+    "registered_budget_exhausted_at_transaction_boundary",
+    "registered_plateau",
+    "numerical_resource_identity_failure",
+    "user_request"
+  ],
+  "background": {
+    "completion_deadline": null,
+    "wallclock_kill": false,
+    "tmux_persistent": true,
+    "periodic_status_allowed": true,
+    "original_episode_physics_timeouts_retained": true
+  },
+  "publication": {
+    "destination": "kaiwen123-yang/dog-and-arm",
+    "normal_nonforce_push_with_readback": true,
+    "large_assets": "AutoDL with path,size,SHA256,restore commands",
+    "user_PC_Desktop_H_drive_archive": false,
+    "first_full_success_video_immediate": true
+  },
+  "real_hardware_motion_commands_authorized": 0,
+  "implementation_status": "Plan and registration only; execution must implement contracts, train and evaluate rather than stop at another plan."
+}

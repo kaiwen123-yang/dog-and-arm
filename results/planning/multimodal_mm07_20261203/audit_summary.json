@@ -1,0 +1,581 @@
+{
+  "source_commit": "a4fb103732a333a89dd62b2173e12372288853a0",
+  "analysis_status": "published_receipt_recalculation_no_new_physics",
+  "case_rows": 3590,
+  "case_unique_sources": 3590,
+  "reused_draw_id_rows": 1078,
+  "draw_reuse_explanation": "Draw identifiers repeat across policies and diagnostic roles; source paths are unique. Do not deduplicate by draw id.",
+  "roles": {
+    "conditional-grasp": {
+      "runs": 198,
+      "unique_draw_ids": 70,
+      "approach": 198,
+      "settled": 198,
+      "grip": 0,
+      "success": 0,
+      "substeps": 945622,
+      "decisions": 94651,
+      "truncated": 0,
+      "first_failure_counts": {
+        "timeout:reach_handle": 103,
+        "operation_station_drift": 95
+      }
+    },
+    "dagger": {
+      "runs": 1536,
+      "unique_draw_ids": 1536,
+      "approach": 386,
+      "settled": 12,
+      "grip": 0,
+      "success": 0,
+      "substeps": 21301679,
+      "decisions": 2130389,
+      "truncated": 0,
+      "first_failure_counts": {
+        "timeout:approach_base": 1073,
+        "timeout:settle": 365,
+        "unexpected_contact:robot_frame": 86,
+        "operation_station_drift": 4,
+        "timeout:reach_handle": 8
+      }
+    },
+    "development": {
+      "runs": 768,
+      "unique_draw_ids": 128,
+      "approach": 293,
+      "settled": 12,
+      "grip": 0,
+      "success": 0,
+      "substeps": 10043984,
+      "decisions": 1004538,
+      "truncated": 0,
+      "first_failure_counts": {
+        "timeout:approach_base": 451,
+        "unexpected_contact:robot_frame": 27,
+        "timeout:settle": 278,
+        "operation_station_drift": 4,
+        "timeout:reach_handle": 8
+      }
+    },
+    "engineering-formal": {
+      "runs": 120,
+      "unique_draw_ids": 120,
+      "approach": 120,
+      "settled": 120,
+      "grip": 120,
+      "success": 120,
+      "substeps": 3338713,
+      "decisions": 333924,
+      "truncated": 0,
+      "first_failure_counts": {
+        "None": 120
+      }
+    },
+    "legacy-public": {
+      "runs": 60,
+      "unique_draw_ids": 20,
+      "approach": 40,
+      "settled": 4,
+      "grip": 0,
+      "success": 0,
+      "substeps": 633126,
+      "decisions": 63336,
+      "truncated": 0,
+      "first_failure_counts": {
+        "timeout:settle": 36,
+        "operation_station_drift": 3,
+        "unexpected_contact:robot_frame": 9,
+        "timeout:approach_base": 11,
+        "timeout:reach_handle": 1
+      }
+    },
+    "new-test": {
+      "runs": 300,
+      "unique_draw_ids": 100,
+      "approach": 163,
+      "settled": 12,
+      "grip": 0,
+      "success": 0,
+      "substeps": 3504646,
+      "decisions": 350554,
+      "truncated": 0,
+      "first_failure_counts": {
+        "timeout:approach_base": 101,
+        "timeout:reach_handle": 7,
+        "timeout:settle": 151,
+        "unexpected_contact:robot_frame": 36,
+        "operation_station_drift": 5
+      }
+    },
+    "prefix": {
+      "runs": 88,
+      "unique_draw_ids": 88,
+      "approach": 80,
+      "settled": 80,
+      "grip": 0,
+      "success": 0,
+      "substeps": 614370,
+      "decisions": 61437,
+      "truncated": 88,
+      "first_failure_counts": {
+        "None": 88
+      }
+    },
+    "teacher": {
+      "runs": 520,
+      "unique_draw_ids": 520,
+      "approach": 520,
+      "settled": 520,
+      "grip": 520,
+      "success": 520,
+      "substeps": 14509434,
+      "decisions": 1451186,
+      "truncated": 0,
+      "first_failure_counts": {
+        "None": 520
+      }
+    }
+  },
+  "case_role_caveat": "Conditional and prefix records may inherit earlier teacher events; inherited counts are not student achievements.",
+  "budget": {
+    "attempts": 3593,
+    "retained_substeps": 54891974,
+    "retained_decisions": 5490055,
+    "in_flight_or_unresolved": 0
+  },
+  "budget_case_gap": {
+    "attempts": 3,
+    "substeps": 400,
+    "decisions": 40,
+    "reason": "Three restore checks (16,16,8 controls), not missing full cases.",
+    "receipt": "B/restore.json"
+  },
+  "teacher_training": {
+    "runs": 512,
+    "success": 512,
+    "peak_net_force_p95_N": 5.366115255314293,
+    "peak_net_force_max_N": 5.645542015940491,
+    "force_scope": "whole-episode peak; original 6N termination applies only in open/hold",
+    "physics_recipe": "nominal"
+  },
+  "frozen": {
+    "packages": [
+      {
+        "method": "O-ANA",
+        "seed": 1701,
+        "round": 3,
+        "rank": [
+          0,
+          23,
+          0,
+          -3
+        ],
+        "policy": "/root/autodl-tmp/mm06-obs-20261203/C/O-ANA/1701/r3/deploy.pt",
+        "sha256": "ac55065038d3aa3511a2f8f1216c40b5af19a41d61706877cdbc5124356200d9"
+      },
+      {
+        "method": "O-ANA",
+        "seed": 1702,
+        "round": 2,
+        "rank": [
+          0,
+          13,
+          0,
+          -2
+        ],
+        "policy": "/root/autodl-tmp/mm06-obs-20261203/C/O-ANA/1702/r2/deploy.pt",
+        "sha256": "ee1bb33e8910f2e5520379e327f801dcbbbcbd86a0f607e0f2a274cacb5171e4"
+      },
+      {
+        "method": "O-ANA",
+        "seed": 1703,
+        "round": 4,
+        "rank": [
+          0,
+          20,
+          0,
+          -4
+        ],
+        "policy": "/root/autodl-tmp/mm06-obs-20261203/C/O-ANA/1703/r4/deploy.pt",
+        "sha256": "ab2f0a1bb4f00334cc28e49214d8ae35587f3459001676580e302a7e824661cf"
+      }
+    ],
+    "protocol": "d48b91906edfff0ebfb26d07c5b982da7e07c1bae97c9e05285d71ac32db92a2",
+    "look": "look0",
+    "sources": {
+      "scripts/multimodal/obs_native.py": "3d317a974322244ec30873df0333b58b696a2a4fb675061d0cbf33a402a27b13",
+      "scripts/multimodal/obs_look.py": "fe8886cc7d7150bf629a733d0a6f27847098ffe6b33b91bfd86547f9d757e598",
+      "scripts/multimodal/obs_actor.py": "98154f89228a8729cd06dab57761689895d4e3168e54ac13d946f60233aafb9c",
+      "scripts/multimodal/obs_frames.py": "428bd2d2f405abf5bfa65e348a9346408fc77334c15292d28413e0acea94ad65",
+      "scripts/multimodal/obs_training_data.py": "2912e29eda01845506f5ee868b5b4169bbbeb6390798c6577d94b6dce9ec5c7f",
+      "scripts/multimodal/obs_rollout.py": "3f8f7bc1079c2a0adee9215351f11852edc510317c0ccfa55ecea6ad4104ac11",
+      "scripts/multimodal/obs_rollout_worker.py": "fe1e3f3a8ff0153d348d0162ce141b06461ebdcf173896c08e936374525cb774",
+      "scripts/multimodal/obs_estimator.py": "91f79252070763473d88afcc55d7ec1799af7cd8cf7bd8d81b58293dddbf172f",
+      "scripts/multimodal/obs_suffix_camera.py": "947b86f8346eb34109254b8c6fc48eb5092cf31e0e323dc93f600073c70970c4",
+      "scripts/multimodal/obs_eval.py": "a6a1e08f10b9b154e5d5a55079b3b3263d760002045ab61d83837297a388dba9",
+      "scripts/multimodal/obs_followthrough.py": "b88dc00d3d718ac6caf900855d5e716836490b0dd5f2efe8f8055ffc7f1e90c9",
+      "scripts/multimodal/obs_formal_teacher.py": "df667acc90de68d4f9af5152355277611d12605d0d90ed8c29c7c2f2982e1f2f",
+      "scripts/multimodal/obs_teacher.py": "059f59db7d5c5846e3dea49dd463d4638c646ea4e860766723acc3bd38b0736b",
+      "scripts/multimodal/obs_learn.py": "4559588cee0069c822be4279fa74e5cc4d75a2279197aa7bd344faef853ef106",
+      "learning/multimodal/judge.py": "5f1ffe057bdec9ba1f7ac36a8517a00f502d1eea2eb1dfd95ad197712b1ac4f3",
+      "scripts/multimodal/mm03_adapter.py": "b18e503398de0dc4791361ef3691f2c599803dc0a94ce78d0465c0134320cb6a",
+      "scripts/multimodal/correction_teacher.py": "7ef10d6bd54d78b83bd07fde9b322aae6bf46ac0f9cad7d02f2eff5ae7fe8da4",
+      "scripts/multimodal/mm03_b_physics.py": "1f7d505fee2c044f5f4f7b78f91f3c7460dea0208ec810ee6d131a18b709905f",
+      "scripts/multimodal/collect_feasibility.py": "42eeabaf5bef1d67611e8c2dfdd30ca5b7a15926120708339c420e02310d6158",
+      "scripts/p6_scene.py": "f77d7e190ad640cd68a4106ae2edce4ef3e4ed0c0d1cf748a578934013fd325a"
+    },
+    "sensor_and_plant": {
+      "A/kinematic.json": "dd35a516ee95253f1b4080d710b7ca23d197c20ef39a8921f2177808a544f845",
+      "A/selection.json": "4e1949d76efd10a6cb37d41c9562cbc9da75781c54897ff2db2751ba49f89de0",
+      "A/estimator-selection.json": "877df3092e145c19222be8a6abcd91476695dfb5902492fd75b8e3da5ba8f799",
+      "B/native-models/pull.mjb": "3b9160d484ea482c6eb0dc052e8ae9d229eeb3994db396e099ad5551cff07bba",
+      "B/native-models/push.mjb": "aff5f6c36db21d33b948c6d492e524fb7f529d17cdd72d3ff456b5c7ab05af2b"
+    },
+    "selection": "Same first 32 development draws for each checkpoint, full success then ordered events then settle, earliest tie. Final round additionally measured on all 128."
+  },
+  "new_formal_total": {
+    "n": 300,
+    "full": 0,
+    "reach": 163,
+    "settle": 12,
+    "grip": 0,
+    "reach_rate": 0.5433333333333333,
+    "settle_rate": 0.04
+  },
+  "new_formal_by_task": {
+    "pull15": {
+      "n": 75,
+      "full": 0,
+      "reach": 53,
+      "settle": 0,
+      "grip": 0
+    },
+    "pull25": {
+      "n": 75,
+      "full": 0,
+      "reach": 47,
+      "settle": 9,
+      "grip": 0
+    },
+    "push15": {
+      "n": 75,
+      "full": 0,
+      "reach": 34,
+      "settle": 1,
+      "grip": 0
+    },
+    "push25": {
+      "n": 75,
+      "full": 0,
+      "reach": 29,
+      "settle": 2,
+      "grip": 0
+    }
+  },
+  "conditional": {
+    "teacher": {
+      "attempted": 192,
+      "grip": 0,
+      "reasons": {
+        "timeout:reach_handle": 99,
+        "operation_station_drift": 93
+      }
+    },
+    "upstream-student": {
+      "attempted": 6,
+      "grip": 0,
+      "reasons": {
+        "timeout:reach_handle": 4,
+        "operation_station_drift": 2
+      }
+    }
+  },
+  "estimator": {
+    "64": {
+      "near_station": {
+        "exposures": 851,
+        "xy_bias_m": [
+          -0.0031978324986994267,
+          -0.0010818166192620993
+        ],
+        "xy_p50_m": 0.009573714807629585,
+        "xy_p95_m": 0.03538959473371506,
+        "yaw_bias_deg": -0.30009162425994873,
+        "yaw_p50_deg": 0.9724270105361938,
+        "yaw_p95_deg": 2.6781654357910156,
+        "handle_bias_m": [
+          -0.006755902897566557,
+          0.005810281727463007,
+          -0.0012459330027922988
+        ],
+        "handle_p50_m": 0.023777570575475693,
+        "handle_p95_m": 0.04574067145586014,
+        "axis_p95_deg": 1.321598768234253,
+        "partial_handle_visible": 851,
+        "missing_handle_fraction": 0.0,
+        "invalid_depth_pixel_fraction": 0.3151209973560517
+      },
+      "operation": {
+        "exposures": 3250,
+        "xy_bias_m": [
+          -0.001454821671359241,
+          -0.0007223926950246096
+        ],
+        "xy_p50_m": 0.005525283981114626,
+        "xy_p95_m": 0.011991790495812893,
+        "yaw_bias_deg": -0.5800658464431763,
+        "yaw_p50_deg": 0.7429369688034058,
+        "yaw_p95_deg": 1.3840954303741455,
+        "handle_bias_m": [
+          0.0020493639167398214,
+          -0.0023898512590676546,
+          -0.0003092381521128118
+        ],
+        "handle_p50_m": 0.017031224444508553,
+        "handle_p95_m": 0.046143773943185806,
+        "axis_p95_deg": 0.4704509377479553,
+        "partial_handle_visible": 1677,
+        "missing_handle_fraction": 0.484,
+        "invalid_depth_pixel_fraction": 0.28754154146634614
+      }
+    },
+    "128": {
+      "near_station": {
+        "exposures": 851,
+        "xy_bias_m": [
+          -0.006509077735245228,
+          -0.0009567865636199713
+        ],
+        "xy_p50_m": 0.0105657409876585,
+        "xy_p95_m": 0.03424074500799179,
+        "yaw_bias_deg": -0.5056574940681458,
+        "yaw_p50_deg": 0.8911091089248657,
+        "yaw_p95_deg": 2.216557025909424,
+        "handle_bias_m": [
+          0.01151946373283863,
+          -0.004899254534393549,
+          0.0005171618540771306
+        ],
+        "handle_p50_m": 0.024516478180885315,
+        "handle_p95_m": 0.05850081145763397,
+        "axis_p95_deg": 1.3109724521636963,
+        "partial_handle_visible": 851,
+        "missing_handle_fraction": 0.0,
+        "invalid_depth_pixel_fraction": 0.3151595119023575
+      },
+      "operation": {
+        "exposures": 3250,
+        "xy_bias_m": [
+          -0.005831247661262751,
+          -0.000651746871881187
+        ],
+        "xy_p50_m": 0.006574366707354784,
+        "xy_p95_m": 0.01721194200217724,
+        "yaw_bias_deg": -0.45467227697372437,
+        "yaw_p50_deg": 0.7315467596054077,
+        "yaw_p95_deg": 1.3600685596466064,
+        "handle_bias_m": [
+          0.02104003168642521,
+          -0.012417641468346119,
+          -0.00021250963618513197
+        ],
+        "handle_p50_m": 0.032177407294511795,
+        "handle_p95_m": 0.07175741344690323,
+        "axis_p95_deg": 0.6163080930709839,
+        "partial_handle_visible": 1677,
+        "missing_handle_fraction": 0.484,
+        "invalid_depth_pixel_fraction": 0.2875626690204327
+      }
+    },
+    "256": {
+      "near_station": {
+        "exposures": 851,
+        "xy_bias_m": [
+          -0.006458424963057041,
+          -0.0009062389144673944
+        ],
+        "xy_p50_m": 0.011856716126203537,
+        "xy_p95_m": 0.030697114765644073,
+        "yaw_bias_deg": -0.6178302764892578,
+        "yaw_p50_deg": 1.0955932140350342,
+        "yaw_p95_deg": 2.917971134185791,
+        "handle_bias_m": [
+          0.0183574128895998,
+          -0.0023194763343781233,
+          -0.0007524638785980642
+        ],
+        "handle_p50_m": 0.023210205137729645,
+        "handle_p95_m": 0.08918622136116028,
+        "axis_p95_deg": 1.0079165697097778,
+        "partial_handle_visible": 851,
+        "missing_handle_fraction": 0.0,
+        "invalid_depth_pixel_fraction": 0.3151727804145858
+      },
+      "operation": {
+        "exposures": 3250,
+        "xy_bias_m": [
+          -0.007141490001231432,
+          -0.0006780937546864152
+        ],
+        "xy_p50_m": 0.005909412167966366,
+        "xy_p95_m": 0.01899201236665249,
+        "yaw_bias_deg": -0.6945281028747559,
+        "yaw_p50_deg": 0.7757440209388733,
+        "yaw_p95_deg": 1.5709974765777588,
+        "handle_bias_m": [
+          0.008233806118369102,
+          -0.004178464878350496,
+          0.0010573186445981264
+        ],
+        "handle_p50_m": 0.021518053486943245,
+        "handle_p95_m": 0.04071193188428879,
+        "axis_p95_deg": 0.6953612565994263,
+        "partial_handle_visible": 1677,
+        "missing_handle_fraction": 0.484,
+        "invalid_depth_pixel_fraction": 0.28752505258413463
+      }
+    }
+  },
+  "resources_last_sample": {
+    "latest": {
+      "at": "2026-12-03T18:15:35+08:00",
+      "running": [
+        "finish"
+      ],
+      "gpu_busy_pct": 98.0,
+      "gpu_MiB": 13126.0,
+      "power_W": 112.9,
+      "ram_bytes": 114490929152,
+      "disk_free_GiB": 762.7,
+      "retained_substeps": 54891974,
+      "window_s": 15.295867938548326,
+      "busy_cpu_cores": 2.0323241626359305,
+      "retained_substeps_per_s": 1873.3817600362688
+    },
+    "details": "F/resources.jsonl and each native case wall_s, native_s, render_s, io_s; learning and DAgger optimizer/checkpoint/IPC in their receipts."
+  },
+  "equivalent_cpu_estimate": {
+    "elapsed_s": 10532,
+    "substeps_per_s": 5211.923091530573,
+    "assumed_single_core_steps_per_s": 1100,
+    "equivalent_cores": 4.738111901391431,
+    "not_measured_cpu_average": true
+  },
+  "manifest_states": {
+    "teacher_prefix": true,
+    "teacher_gate": true,
+    "teacher_512": true,
+    "teacher_evidence": true,
+    "estimator": 3,
+    "A": true,
+    "trained": 15,
+    "dagger": 12,
+    "dev": 15,
+    "visual_admission": {
+      "admitted": false,
+      "admit_pilot": false,
+      "seed": 1701,
+      "max_dagger_round": 0,
+      "estimator_sha256": "7e9be3181c5c2cb8a142b2cb34039bfd4bd426ba0cbf88a8b5c2a5fafa438d9f",
+      "A_full_gate": false,
+      "navigation_evidence": {
+        "supports_limited_pilot": false,
+        "navigation_passed": false,
+        "threshold": 0.9,
+        "eligible_frozen_estimator": "7e9be3181c5c2cb8a142b2cb34039bfd4bd426ba0cbf88a8b5c2a5fafa438d9f",
+        "numerator": 0,
+        "denominator": 8,
+        "same_start_teacher_numerator": 8,
+        "side_counts": {
+          "pull": [
+            0,
+            4
+          ],
+          "push": [
+            0,
+            4
+          ]
+        },
+        "paired_draws": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "valid_sustained_wrist_both_sides": true,
+        "failures": [
+          {
+            "draw": "A-estP6-navigation-dev000",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev001",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev002",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev003",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev004",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev005",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev006",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          },
+          {
+            "draw": "A-estP6-navigation-dev007",
+            "first_failure": null,
+            "budget_truncated": true,
+            "events": 0
+          }
+        ],
+        "basis": "Visible, actual wrist path on both sides; at least one independently settled estimated-navigation prefix per side supports only a limited pilot; registered 90% target reported separately."
+      },
+      "Oracle_navigation_fraction": 0.046875,
+      "Oracle_denominator": 128,
+      "Oracle_suite": "/root/autodl-tmp/mm06-obs-20261203/F/dev/O-ANA/1703/r4/score.json",
+      "reason": "Actual native Oracle navigation and measured wrist coverage/calibration",
+      "excluded_results": null
+    },
+    "video": 2,
+    "first": false,
+    "frozen": true,
+    "formal": 3,
+    "complete": true,
+    "faults": []
+  },
+  "inputs": {
+    "results/multimodal/mm06_observability_20261203/cases.jsonl": "bbede260af5ee03b4633c6be4e689eee531005514b1f06d4d9f768b029eb0827",
+    "results/multimodal/mm06_observability_20261203/budget.json": "e6e4b8f1f3cf56b34d57e411eac91ddfd28af3c5454a2d2ca481683d2b9333eb",
+    "results/multimodal/mm06_observability_20261203/F/frozen.json": "59d79096e006e368485f37317d9cefc64085860684bbeadd8a5fac27e814f76f",
+    "results/multimodal/mm06_observability_20261203/B/teacher-quality.json": "c491eee19ed0d5d324e193ce27de23e84797045b29d2b02f08214c2a7bbe65e0"
+  }
+}
