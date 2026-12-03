@@ -105,6 +105,12 @@ def candidates(root):
         add('engineering-formal','obs_formal_teacher',['--workers',4],'F/formal/engineering/summary.json',4)
         if all(exists(f"F/{op}/{a['method']}/{a['seed']}/summary.json") for a in packs for op in ('formal','conditional')) and exists('F/formal/engineering/summary.json'):
             add('finish','obs_followthrough',['finish','--workers',4],'F/complete.json',4)
+    if exists('B/gate.json') and not exists('B/initial.json') and read(root/'B/gate.json')['passed']:
+        for batch in range(56):
+            ids=range(504-8*batch,512-8*batch);receipt=f'B/borrowed/{batch:02d}.json'
+            if exists(receipt) or all(exists(f'B/full/{i:04d}/result.json') for i in ids):continue
+            add(f'teacher-borrow-{batch:02d}','obs_teacher_fill',['--batch',batch,'--workers',4],receipt,4)
+            break
     return result
 
 def pid_start(pid):

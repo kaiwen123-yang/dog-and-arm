@@ -10,6 +10,23 @@ METHOD_NAMES={"O-ANA":"特权几何与阶段的学习高层＋解析低层","V-A
 ORACLE_DIM=25
 LANG=4
 BASE=52+23+4+LANG+2
+def schema():
+    return dict(version=ABI,physical_low="OBS-P6-shadow-local-vxwz-2ms-20ms-v1",
+        common=["52 allowed proprioception values (joint positions/velocities, gravity and angular velocity)",
+                "previous 23 actually applied normalized commands","previous actual vx,wz plus low PI integral and stance yaw",
+                "4-way encoding of the pull/push, 15/25 degree instruction","actual exposure age and previous elapsed control dt"],
+        oracle25=["station error body x","station error body y","sin heading error","cos heading error",
+            "parking error body x","parking error body y","handle body x","handle body y","handle body z",
+            "hinge rad","hinge rad/s","handle in TCP x","handle in TCP y","handle in TCP z",
+            "body forward speed","planar speed","judge progress / 12","shadow P6 progress / 13",
+            "judge ready duration","shadow P6 good duration","shadow locked reference error body x",
+            "shadow locked reference error body y","sin shadow locked heading error","cos shadow locked heading error","goal / 25"],
+        visual="real wrist RGB-D at selected native resolution, frozen learned spatial features at each real exposure; no oracle columns",
+        excluded=["teacher arm target", "Arm.command", "expert9", "next reference", "episode clock", "absolute frame number"],
+        high9=["body vx m/s","body wz rad/s","absolute arm1..arm6 normalized","absolute jaw normalized"],
+        recurrent="causal GRU128, only reset at original frame0, actual histories restored or re-encoded for suffixes",
+        action_limits=[.07,.08,1,1,1,1,1,1,1])
+
 def language(side,goal):
     if side not in ("push","pull") or goal not in (15,25):raise ValueError("Unknown language task")
     x=np.zeros(4,"f");x[(side=="push")*2+(goal==25)]=1

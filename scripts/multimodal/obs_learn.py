@@ -8,7 +8,7 @@ from scripts.multimodal.mm03_a_train import save
 from scripts.multimodal.mm05_common import read,write,digest,signature
 from scripts.multimodal.mm05_policy import precision
 from scripts.multimodal.obs_budget import result_root,guard
-from scripts.multimodal.obs_actor import sensor,encoder,ABI,Policy,export_info,METHOD_NAMES
+from scripts.multimodal.obs_actor import sensor,encoder,ABI,Policy,export_info,METHOD_NAMES,schema
 from scripts.multimodal.obs_training_data import Data,Segments
 
 def reference_members(root,method,seed,r,update):
@@ -37,6 +37,9 @@ def publish_pilot_members(root):
 def run(root,method,seed,r):
     root=result_root(root);d=root/f"C/{method}/{seed}/r{r}";d.mkdir(exist_ok=True,parents=True)
     with guard(d/"train.lock"):
+        definition=root/"C/actor-schema.json"
+        if not definition.exists():write(definition,schema())
+        elif read(definition)!=schema():raise ValueError("Registered OBS actor semantics changed")
         if (d/"train.json").is_file():return
         precision();torch.manual_seed(seed);torch.cuda.manual_seed_all(seed)
         spec=sensor(method,root,seed,r);v=encoder(spec,"cuda")

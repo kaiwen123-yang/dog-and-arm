@@ -76,12 +76,25 @@ def paired(root,spec):
                 all=metrics(e,np.ones(len(e),bool)),near=metrics(e,a["near"]),center_visible=int(a["view"][:,0].sum()),
                 partial_handle_visible=int(a["view"][:,1].sum()),all_exposures=len(e),evaluation="paired full causal histories with independent rendered appearance; no new physics"))
     write(root/"A/paired-diagnostics.json",dict(selected=spec["sha256"],paired=rows))
+def navigation_diagnosis(root):
+    rows=[]
+    for ep in sorted((root/"A/vp6").glob("*/episode")):
+        native=np.load(ep/"oracle.npy",mmap_mode="r");requests=np.load(ep.parent/"nav-requests.npy",mmap_mode="r")
+        true=np.linalg.norm(native[:,:2],axis=-1);close=int(np.argmin(true))
+        yaw=np.rad2deg(np.arctan2(native[:,2],native[:,3]))
+        rows.append(dict(id=ep.parent.name,closest_station_m=float(true[close]),true_yaw_error_at_closest_deg=float(yaw[close]),
+            end_station_m=float(true[-1]),estimated_station_at_end_m=float(np.linalg.norm(requests[-1,1:3])),
+            end_true_yaw_error_deg=float(yaw[-1]),end_est_yaw_error_deg=float(np.rad2deg(np.arctan2(requests[-1,3],requests[-1,4]))),
+            initial_station_m=float(true[0]),nonzero_forward_rows=int((abs(requests[:,-2])>1.e-5).sum()),
+            nonzero_yaw_rows=int((abs(requests[:,-1])>1.e-5).sum()),rows=len(requests)))
+    write(root/"A/navigation-diagnosis.json",dict(cases=rows,source="Retained native outcomes, online estimates and actually applied analytic-low requests. At last observed pre-action state; not a counterfactual success claim."))
+
 def run(root):
     root=Path(root);best=read(root/"A/estimator-best.json");spec=best["selected"]
     if best["needs_256"]:raise ValueError("Third registered estimation configuration pending")
     write(root/"A/vp6-dependencies.json",DEPENDENCIES)
     rows=[navigation(root,spec,i) for i in range(8)]
-    paired(root,spec)
+    paired(root,spec);navigation_diagnosis(root)
     nav=sum(r["ordered_event_count"]>=2 for r in rows)
     teacher=read(root/"A/dev-members.json")["cases"][:8]
     by_side={side:[sum(r["ordered_event_count"]>=2 for r in rows if r["draw"]["side"]==side),sum(r["draw"]["side"]==side for r in rows)] for side in ("pull","push")}
