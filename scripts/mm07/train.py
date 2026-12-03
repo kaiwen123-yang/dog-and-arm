@@ -75,19 +75,25 @@ def offline(net):
     key=float(np.mean([np.mean(by[str(k)]/scales) for k in (1,2,3) if str(k) in by]))
     return dict(key_phase_scaled_MAE=key,mean_abs_error_by_phase=by,base_units=["m/s","rad/s"],arm_units="normalized position",sources=endpoints)
 
-def train(family,seed,rung,probe=False):
+def train(family,seed,rung,probe=False,visual=None):
     import signal
     stop=[False]
     for sig in (signal.SIGTERM,signal.SIGINT):signal.signal(sig,lambda *a:stop.__setitem__(0,True))
     torch.set_num_threads(1);torch.manual_seed(seed);torch.cuda.manual_seed_all(seed);random.seed(seed)
-    version,data=cohort(rung)
+    if visual:
+        from scripts.mm07.visual import materialize
+        version,data=materialize(visual,rung)
+    else:version,data=cohort(rung)
     mem=[read(ROOT/"data/shards"/k/"ready.json") for k in version["keys"]]
     if probe:mem=[m for m in mem if m["source"]=="teacher"][:4]
     device="cuda";sampler=Sampler(mem,seed,device)
     folder=ROOT/("L0/fit" if probe else f"L2/{family}/{seed}");folder.mkdir(parents=True,exist_ok=True)
+    if visual:
+        variant=Path(visual).parent.name;folder=ROOT/f"L3/visual/{variant}/{seed}";folder.mkdir(parents=True,exist_ok=True)
     base=dict(abi=ABI,family=family,seed=seed,norm=data["normalizer"],arm_offset=data["arm_offset"],arm_scale=data["arm_scale"],
               data_sha=version["sha"],source_revision=os.environ["MM07_REV"],meaning="training-only complete-history fit probe" if probe else "Oracle plus analytic low",role="O-ANA",
               target_count_per_update=256,joint_delta_bound_normalized=2.0,hold="shared original analytic executor; no added HOLD",formal_judge=REG["formal"]["judge_sha256"])
+    if visual:base.update(role="V-ANA",sensor=str(visual),sensor_sha=digest(visual),meaning="onboard recurrent high-level + analytic low")
     net=Actor(family,base["norm"],base["arm_offset"],base["arm_scale"]).to(device)
     opt=torch.optim.AdamW(net.parameters(),lr=3e-4,weight_decay=1e-4,fused=True)
     u=0;dur=folder/"durable.json"
@@ -100,7 +106,8 @@ def train(family,seed,rung,probe=False):
         torch.set_rng_state(cp["cpu_rng"]);torch.cuda.set_rng_state_all(cp["cuda_rng"])
     if u>=rung:return
     role="probe" if probe else f"oracle-{family}-{seed}"
-    aid=budget.begin(f"fit:{role}:{rung}",role);charged=0;room=0;save=Saves(folder,u)
+    if visual:role="visual_updates_total"
+    aid=budget.begin(f"fit:{role}:{family}:{seed}:{visual}:{rung}",role);charged=0;room=0;save=Saves(folder,u)
     def package():return base|dict(model=net.state_dict(),updates=u,dataset=version["sha"])
     def full():return package()|dict(optimizer=opt.state_dict(),sampler=sampler.state(),cpu_rng=torch.get_rng_state(),
                   cuda_rng=torch.cuda.get_rng_state_all(),budget_attempt=aid,targets=256*u)
@@ -137,7 +144,7 @@ def train(family,seed,rung,probe=False):
         if u==rung:
             write(folder/f"rung-{u}.json",dict(at=now(),policy=str(p),sha256=digest(p),updates=u,targets=u*256,data_sha=version["sha"],
               sample_counts={"/".join(map(str,k)):v for k,v in sampler.counts.items()},prefix_burn_rows=sampler.burn,
-              source_revision=base["source_revision"],timing=tim,offline=offline(net)))
+              source_revision=base["source_revision"],timing=tim,offline=offline(net) if not visual else None))
     except BaseException as e:
         save.finish()
         if aid is not None:budget.close(aid,charged,0,"failed",str(e),False,int(outstanding))

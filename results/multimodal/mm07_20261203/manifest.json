@@ -53,10 +53,10 @@
     "gpu_before": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 29516 MiB, 97887 MiB, 98 %",
     "hardware_commands": 0
   },
-  "at": "2026-12-03T22:04:19+08:00",
-  "code": "e17c9f34f12b423247a5a259b3cc1358c5a36c47",
+  "at": "2026-12-03T22:13:11+08:00",
+  "code": "01177afd69b5a93c3e05bc9d70510615155a8598",
   "tmux": "dog-arm-mm07-20261203",
-  "launcher": null,
+  "launcher": "bash scripts/mm07/session.sh",
   "components": {
     "train": {
       "path": "/root/autodl-tmp/mm07-20261203/versions/0938f0e86820e169a5b8d2c0c962724d160c2178",
@@ -97,6 +97,21 @@
       "path": "/root/autodl-tmp/mm07-20261203/versions/e17c9f34f12b423247a5a259b3cc1358c5a36c47",
       "revision": "e17c9f34f12b423247a5a259b3cc1358c5a36c47",
       "manifest_sha256": "b20a15f9a84f203036d518a062b67ffdef47cdbd04f7a06b2fde4a4e2441f322"
+    },
+    "warp": {
+      "path": "/root/autodl-tmp/mm07-20261203/versions/e3bbcb83cf0d88c0668f16145801c94ca4209ddd",
+      "revision": "e3bbcb83cf0d88c0668f16145801c94ca4209ddd",
+      "manifest_sha256": "66f89b8781bd77549d66afda86dc7885b06466c75a956bdfb34161c90577d33e"
+    },
+    "production": {
+      "path": "/root/autodl-tmp/mm07-20261203/versions/8597e5dd2087010b4f7416fc783d20fc7bb0c498",
+      "revision": "8597e5dd2087010b4f7416fc783d20fc7bb0c498",
+      "manifest_sha256": "5f4cb51b33ff2225d91e8dbbeb2333c4514e6260d8fc4896b8f528bb47446fec"
+    },
+    "publisher-live": {
+      "path": "/root/autodl-tmp/mm07-20261203/versions/01177afd69b5a93c3e05bc9d70510615155a8598",
+      "revision": "01177afd69b5a93c3e05bc9d70510615155a8598",
+      "manifest_sha256": "a47bbbb1960470f7074e1d18c684eeaad254fde96ffcec2b57a9528dcb932b8a"
     }
   },
   "draw_panels": {
@@ -1612,24 +1627,128 @@
     },
     "L3/E0": {
       "latest": {
-        "at": "2026-12-03T22:04:14+08:00",
-        "updates": 12480,
+        "at": "2026-12-03T22:05:55+08:00",
+        "updates": 16384,
         "durable": 12288,
-        "loss": 0.004015984944999218,
+        "loss": 0.002326271031051874,
         "member_count": 619,
         "cohort": "b2f6c84290c1483928c298ec82841472c26235ce134b1798f4b5a9298831db79"
       },
       "full_recovery": {
-        "update": 12288,
-        "path": "/root/autodl-tmp/mm07-20261203/L3/E0/resume-u0012288.pt",
-        "sha256": "f1db12f5f283cb233ba6fd03041d8dabeaca459ec284f5f4ecf67ed6585e6086",
-        "at": "2026-12-03T22:04:09+08:00"
+        "update": 16384,
+        "path": "/root/autodl-tmp/mm07-20261203/L3/E0/resume-u0016384.pt",
+        "sha256": "dab94718e6650c29c42459c07eb0c81786cba62792c72620a87f7b1c1009b262",
+        "at": "2026-12-03T22:05:55+08:00"
       },
+      "rungs": [
+        {
+          "path": "/root/autodl-tmp/mm07-20261203/L3/E0/deploy-u0016384.pt",
+          "sha256": "85c47b8d444b19e0193ce755802e11e59bada99b4768aa1aed752b1d8c178dbc",
+          "updates": 16384,
+          "variant": "E0",
+          "offline": {
+            "development_episodes": 8,
+            "near_n": 295,
+            "op_n": 2013,
+            "xy_p95_m": 0.020902227610349655,
+            "yaw_p95_deg": 4.551531791687012,
+            "handle_p95_m": 0.06413687020540237,
+            "strict_precision": false
+          },
+          "at": "2026-12-03T22:05:57+08:00"
+        }
+      ]
+    },
+    "L3/E1": {
+      "latest": {
+        "at": "2026-12-03T22:13:05+08:00",
+        "updates": 1472,
+        "durable": 0,
+        "loss": 0.011482392437756062,
+        "member_count": 619,
+        "cohort": "b2f6c84290c1483928c298ec82841472c26235ce134b1798f4b5a9298831db79"
+      },
+      "full_recovery": null,
+      "rungs": []
+    },
+    "L3/E2": {
+      "latest": {
+        "at": "2026-12-03T22:12:56+08:00",
+        "updates": 192,
+        "durable": 0,
+        "loss": 0.1364036649465561,
+        "member_count": 619,
+        "cohort": "b2f6c84290c1483928c298ec82841472c26235ce134b1798f4b5a9298831db79"
+      },
+      "full_recovery": null,
+      "rungs": []
+    },
+    "L3/E3": {
+      "latest": {
+        "at": "2026-12-03T22:12:56+08:00",
+        "updates": 192,
+        "durable": 0,
+        "loss": 0.13655367493629456,
+        "member_count": 619,
+        "cohort": "b2f6c84290c1483928c298ec82841472c26235ce134b1798f4b5a9298831db79"
+      },
+      "full_recovery": null,
       "rungs": []
     }
   },
   "closest_current_first": {},
-  "automated_job_status": {},
+  "automated_job_status": {
+    "at": "2026-12-03T22:13:00+08:00",
+    "pid": 117034,
+    "running": [
+      "E1-16384",
+      "E2-16384",
+      "E3-16384",
+      "L0-dz-1702",
+      "L1-b01",
+      "L4-E0-u16384",
+      "L5-cal-0",
+      "L5-cal-1",
+      "L5-cal-2",
+      "L5-cal-3",
+      "history-fit",
+      "inference",
+      "panels-A-1701-u16384-fast",
+      "panels-A-1701-u4096-dev128",
+      "panels-C-1701-u16384-fast"
+    ],
+    "ready": [
+      "L4-E0-u16384",
+      "panels-A-1701-u16384-fast",
+      "panels-C-1701-u16384-fast",
+      "fit-B-1701-65536",
+      "L1-b01",
+      "E1-16384",
+      "E2-16384",
+      "E3-16384",
+      "panels-A-1701-u4096-dev128",
+      "L0-dz-1702",
+      "L0-factor-1702",
+      "L0-dz-1703",
+      "L0-factor-1703",
+      "L5-cal-0",
+      "L5-cal-1",
+      "L5-cal-2",
+      "L5-cal-3",
+      "L2-dagger-A-1701-4096",
+      "L2-dagger-B-1701-4096",
+      "L2-dagger-B-1701-16384",
+      "L2-dagger-C-1701-4096",
+      "history-fit",
+      "E0-65536"
+    ],
+    "faults": [],
+    "native_limit": 18,
+    "cpu_limit": 25,
+    "heavy_limit": 5,
+    "no_wallclock_deadline": true,
+    "protected_gpu_processes": 1
+  },
   "complete": false,
   "real_motion_commands": 0
 }
