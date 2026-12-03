@@ -25,7 +25,7 @@ PATTERNS=['A/clock.json','A/teacher-observation.json','C/start-check/*.json','F/
  'B/interface/*.json','B/interface/anchors/*.json','B/action-map-v1.json','C/reward-v2.json','C/IQL/*/complete.json',
  'H06-common/*/*.json','D/teacher/ready.json','D/teacher/*/look.json','D/main/*/*/block*/complete.json',
  'D/main/*/*/block*/progress.json','D/main/*/*/block*/fault.json','D/main/*/*/block*/quanta/*.json',
- 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/performance/graph-readback.json','F/authorizations/*.json','F/budget-gate-abi.json','F/paid-reservations/*.json','F/resources/*.json','F/performance/transfer-*.json','F/performance/quantum-runtime/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
+ 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/performance/graph-readback.json','F/authorizations/*.json','F/budget-gate-abi.json','F/funded-blocks.json','F/paid-reservations/*.json','F/resources/*.json','F/performance/transfer-*.json','F/performance/quantum-runtime/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
  'F/*same*block*.json','F/continuation.json','F/formal.json','F/heldout*.json','F/videos.json','F/first-success/*.json',
  'F/first-success/*.mp4','F/videos/*.json','F/videos/*.mp4','F/eval/*/*/*/block*/cases.json','F/resolved/*.json','F/faults/*.json',
  'F/workflow-complete.json','F/*selection*.json','F/confirmations/*.json','F/wm-confirmations/*.json']
@@ -40,6 +40,7 @@ def milestone():
             'WM_fit_seeds':len(list(R.glob('E/*/fit.json'))),'WM_admission':(R/'E/admission.json').exists(),
             'first_video':(F/'first-success/first-frame0-1080p25.mp4').exists(),
             'first_checks':(F/'first-success/checks.json').exists(),'complete':(F/'workflow-complete.json').exists(),
+            'approved_replacements':sorted(p.name for p in (F/'authorizations').glob('*.json')),
             'faults':sorted(p.name for p in (F/'faults').glob('*.json'))}
 
 def window_stats():

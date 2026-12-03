@@ -126,10 +126,12 @@ def final():
     wm=read(ROOT/"E/admission.json")["admitted"]
     ext=set(cont["extend"])
     if wm:ext.update(["M06-CUR","M06-CUR-WM"])
+    from scripts.multimodal.mm06_caps import funded_last_block
+    last=funded_last_block(sorted(ext))
     methods=(*METHODS,"M06-CUR-WM") if wm else METHODS
     frozen=[];same=[]
     for m,s in itertools.product(methods,SEEDS):
-        blocks=[3,4] if m=="M06-CUR-WM" else range(1,5 if m in ext else 3)
+        blocks=range(3,last+1) if m=='M06-CUR-WM' else range(1,last+1 if m in ext else 3)
         suites=[read(location("dev",m,s,b)/"cases.json") for b in blocks]
         for x in suites:same.append({k:x[k] for k in ("seed","method","block","sha256","selection_tuple","cases")})
         x=max(suites,key=lambda x:x["selection_tuple"])

@@ -9,6 +9,7 @@ from pathlib import Path
 from dataclasses import asdict, dataclass
 
 from scripts.multimodal.mm05_common import SEEDS, REPO, read, write
+from scripts.multimodal.mm06_caps import funded_last_block
 from scripts.multimodal.mm06_account import R, F, get, now, gpu
 
 METHODS=('M06-BC','M06-RL','M06-CUR')
@@ -89,7 +90,7 @@ def auxiliary():
     if all((R/f'E/{s}/screen.json').exists() for s in SEEDS):
         yield job('world-admission','mm06_world',['admission'],R/'E/admission.json')
     ext=extension()
-    if ext is not None and all(suite('dev',m,s,b).exists() for m in ext for s in SEEDS for b in (3,4)):
+    if ext is not None and all(suite('dev',m,s,b).exists() for m in ext for s in SEEDS for b in range(3,funded_last_block(ext)+1)):
         yield job('final-physics','mm06_eval',['final'],F/'formal.json',12,0,12)
 
 def prep():
@@ -111,6 +112,7 @@ def quantum_group(inflight):
     for s in SEEDS:
         if not (R/f'H06-common/{s}/best.json').exists() or not (R/'C/reward-v2.json').exists():continue
         for b in (1,2,3,4):
+            if b>2 and extensions is not None and b>funded_last_block(extensions):break
             methods=list(METHODS if b<=2 else (extensions or []))
             if b<=2 and requires_reservation(s) and (main_dir('M06-CUR',s,1)/'paid-hold.json').exists():
                 methods=[m for m in methods if m!='M06-CUR']
