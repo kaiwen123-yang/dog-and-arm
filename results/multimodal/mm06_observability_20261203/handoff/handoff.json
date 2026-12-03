@@ -1,0 +1,1971 @@
+{
+  "requested": {
+    "at": "2026-12-03T15:10:49+08:00",
+    "commit": "75f317a2a690a60b3b941da66572c501545e2128",
+    "old_source": "bc8740ed9801fbc72676a54904e8c8d92736e39f",
+    "old_registration_sha256": "dab5ee35cd45f86256f76a340037b8ad435f6edc57b4eb75754cc13ff7e4663d",
+    "queue": {
+      "at": "2026-12-03T15:10:49+08:00",
+      "pid": 6351,
+      "running": {
+        "train-M06-BC-1701-b1-q19": {
+          "pid": 20054,
+          "job": {
+            "key": "train-M06-BC-1701-b1-q19",
+            "command": [
+              "/root/autodl-tmp/.mm04-py312/bin/python",
+              "-u",
+              "-m",
+              "scripts.multimodal.mm06_fast_worker",
+              "quantum",
+              "--seed",
+              "1701",
+              "--method",
+              "M06-BC",
+              "--block",
+              "1",
+              "--worlds",
+              "6",
+              "--target",
+              "155648"
+            ],
+            "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/quantum-19.json",
+            "native": 6,
+            "heavy": 1,
+            "width": 1
+          }
+        },
+        "train-M06-RL-1701-b1-q19": {
+          "pid": 20057,
+          "job": {
+            "key": "train-M06-RL-1701-b1-q19",
+            "command": [
+              "/root/autodl-tmp/.mm04-py312/bin/python",
+              "-u",
+              "-m",
+              "scripts.multimodal.mm06_fast_worker",
+              "quantum",
+              "--seed",
+              "1701",
+              "--method",
+              "M06-RL",
+              "--block",
+              "1",
+              "--worlds",
+              "6",
+              "--target",
+              "155648"
+            ],
+            "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/quantum-19.json",
+            "native": 6,
+            "heavy": 1,
+            "width": 1
+          }
+        },
+        "train-M06-CUR-1701-b1-q19": {
+          "pid": 20061,
+          "job": {
+            "key": "train-M06-CUR-1701-b1-q19",
+            "command": [
+              "/root/autodl-tmp/.mm04-py312/bin/python",
+              "-u",
+              "-m",
+              "scripts.multimodal.mm06_fast_worker",
+              "quantum",
+              "--seed",
+              "1701",
+              "--method",
+              "M06-CUR",
+              "--block",
+              "1",
+              "--worlds",
+              "6",
+              "--target",
+              "155648"
+            ],
+            "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/quantum-19.json",
+            "native": 6,
+            "heavy": 1,
+            "width": 1
+          }
+        }
+      },
+      "queued": {},
+      "paid_reservations": {},
+      "ready_wait_s": {},
+      "max_native": 18,
+      "max_heavy_gpu": 3,
+      "wall_clock_stop": false
+    },
+    "ledger": {
+      "at": "2026-12-03T15:10:39+08:00",
+      "teacher_attempts": 48,
+      "teacher_finished": 48,
+      "teacher_success": 48,
+      "teacher_actual_substeps_lower_bound": 1261898,
+      "common_BC": {
+        "1701": {
+          "updates": 8192,
+          "best": true
+        },
+        "1702": {
+          "updates": 8192,
+          "best": true
+        },
+        "1703": {
+          "updates": 8192,
+          "best": true
+        }
+      },
+      "main_retained_decisions": 1332736,
+      "main_retained_substeps": 13285465,
+      "main_chains": {
+        "D/main/M06-BC/1701/block1": {
+          "students": 150016,
+          "substeps": 1498705,
+          "updates": {
+            "warm_Q": 0,
+            "Q": 0,
+            "joint_actor": 0,
+            "BC": 586,
+            "pure_BC": 586,
+            "H8": 0
+          },
+          "frame0": 150016
+        },
+        "D/main/M06-BC/1702/block1": {
+          "students": 147456,
+          "substeps": 1473462,
+          "updates": {
+            "warm_Q": 0,
+            "Q": 0,
+            "joint_actor": 0,
+            "BC": 576,
+            "pure_BC": 576,
+            "H8": 0
+          },
+          "frame0": 147456
+        },
+        "D/main/M06-BC/1703/block1": {
+          "students": 147456,
+          "substeps": 1473200,
+          "updates": {
+            "warm_Q": 0,
+            "Q": 0,
+            "joint_actor": 0,
+            "BC": 576,
+            "pure_BC": 576,
+            "H8": 0
+          },
+          "frame0": 147456
+        },
+        "D/main/M06-CUR/1701/block1": {
+          "students": 148224,
+          "substeps": 1471844,
+          "updates": {
+            "warm_Q": 2048,
+            "Q": 3608,
+            "joint_actor": 451,
+            "BC": 579,
+            "pure_BC": 128,
+            "H8": 0
+          },
+          "frame0": 74112
+        },
+        "D/main/M06-CUR/1702/block1": {
+          "students": 147456,
+          "substeps": 1463417,
+          "updates": {
+            "warm_Q": 2048,
+            "Q": 3584,
+            "joint_actor": 448,
+            "BC": 576,
+            "pure_BC": 128,
+            "H8": 0
+          },
+          "frame0": 73728
+        },
+        "D/main/M06-CUR/1703/block1": {
+          "students": 147456,
+          "substeps": 1464484,
+          "updates": {
+            "warm_Q": 2048,
+            "Q": 3584,
+            "joint_actor": 448,
+            "BC": 576,
+            "pure_BC": 128,
+            "H8": 0
+          },
+          "frame0": 73728
+        },
+        "D/main/M06-RL/1701/block1": {
+          "students": 149760,
+          "substeps": 1495175,
+          "updates": {
+            "warm_Q": 2048,
+            "Q": 3656,
+            "joint_actor": 457,
+            "BC": 585,
+            "pure_BC": 128,
+            "H8": 0
+          },
+          "frame0": 149760
+        },
+        "D/main/M06-RL/1702/block1": {
+          "students": 147456,
+          "substeps": 1472726,
+          "updates": {
+            "warm_Q": 2048,
+            "Q": 3584,
+            "joint_actor": 448,
+            "BC": 576,
+            "pure_BC": 128,
+            "H8": 0
+          },
+          "frame0": 147456
+        },
+        "D/main/M06-RL/1703/block1": {
+          "students": 147456,
+          "substeps": 1472452,
+          "updates": {
+            "warm_Q": 2048,
+            "Q": 3584,
+            "joint_actor": 448,
+            "BC": 576,
+            "pure_BC": 128,
+            "H8": 0
+          },
+          "frame0": 147456
+        }
+      },
+      "public_cases": null,
+      "public_success": null,
+      "heldout": null,
+      "outstanding_faults": [],
+      "payment_note": "Committed main receipts. In-flight or interrupted work is accounted separately by its owner; absence of a receipt is not a zero cost."
+    },
+    "requested": true
+  },
+  "old_admissions_held": {
+    "at": "2026-12-03T15:10:49+08:00",
+    "before": {},
+    "after": {
+      "M06-BC": "MM06-OBS handoff at 75f317a: suspend further old training admissions",
+      "M06-RL": "MM06-OBS handoff at 75f317a: suspend further old training admissions",
+      "M06-CUR": "MM06-OBS handoff at 75f317a: suspend further old training admissions",
+      "M06-CUR-WM": "MM06-OBS handoff at 75f317a: suspend further old training admissions"
+    },
+    "scope": "new train jobs only",
+    "queue_at_hold": {
+      "at": "2026-12-03T15:10:49+08:00",
+      "pid": 6351,
+      "running": {
+        "train-M06-BC-1701-b1-q19": {
+          "pid": 20054,
+          "job": {
+            "key": "train-M06-BC-1701-b1-q19",
+            "command": [
+              "/root/autodl-tmp/.mm04-py312/bin/python",
+              "-u",
+              "-m",
+              "scripts.multimodal.mm06_fast_worker",
+              "quantum",
+              "--seed",
+              "1701",
+              "--method",
+              "M06-BC",
+              "--block",
+              "1",
+              "--worlds",
+              "6",
+              "--target",
+              "155648"
+            ],
+            "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/quantum-19.json",
+            "native": 6,
+            "heavy": 1,
+            "width": 1
+          }
+        },
+        "train-M06-RL-1701-b1-q19": {
+          "pid": 20057,
+          "job": {
+            "key": "train-M06-RL-1701-b1-q19",
+            "command": [
+              "/root/autodl-tmp/.mm04-py312/bin/python",
+              "-u",
+              "-m",
+              "scripts.multimodal.mm06_fast_worker",
+              "quantum",
+              "--seed",
+              "1701",
+              "--method",
+              "M06-RL",
+              "--block",
+              "1",
+              "--worlds",
+              "6",
+              "--target",
+              "155648"
+            ],
+            "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/quantum-19.json",
+            "native": 6,
+            "heavy": 1,
+            "width": 1
+          }
+        },
+        "train-M06-CUR-1701-b1-q19": {
+          "pid": 20061,
+          "job": {
+            "key": "train-M06-CUR-1701-b1-q19",
+            "command": [
+              "/root/autodl-tmp/.mm04-py312/bin/python",
+              "-u",
+              "-m",
+              "scripts.multimodal.mm06_fast_worker",
+              "quantum",
+              "--seed",
+              "1701",
+              "--method",
+              "M06-CUR",
+              "--block",
+              "1",
+              "--worlds",
+              "6",
+              "--target",
+              "155648"
+            ],
+            "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/quantum-19.json",
+            "native": 6,
+            "heavy": 1,
+            "width": 1
+          }
+        }
+      },
+      "queued": {},
+      "paid_reservations": {},
+      "ready_wait_s": {},
+      "max_native": 18,
+      "max_heavy_gpu": 3,
+      "wall_clock_stop": false
+    }
+  },
+  "old_work_drained": {
+    "at": "2026-12-03T15:13:46+08:00",
+    "old_work_drained": true,
+    "queue_observation": "2026-12-03T15:13:44+08:00",
+    "old_source_sha": "bc8740ed9801fbc72676a54904e8c8d92736e39f",
+    "old_registration_sha256": "dab5ee35cd45f86256f76a340037b8ad435f6edc57b4eb75754cc13ff7e4663d",
+    "chain_count": 9,
+    "chains": [
+      {
+        "method": "M06-BC",
+        "seed": 1701,
+        "paid_retained": {
+          "students": 155648,
+          "substeps": 1554951,
+          "frame0": 155648,
+          "true_terminals": 350,
+          "short_terminals": 320,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 0,
+          "Q": 0,
+          "joint_actor": 0,
+          "BC": 608,
+          "pure_BC": 608,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/full.pt",
+        "sha256": "1ba2bc0e11e9255876cce7d5ea7f7eb85e6109bd9c25d2f36be3eb494f3a0d71",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/quantum-19.json",
+        "quantum_sha256": "f9ae34613eaf0a724b38276d6a5a81730445a30982f2f0e0e1adce2ace625bcc",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/replay",
+            155648
+          ]
+        ],
+        "retained_decisions": 155648,
+        "committed_transactions": 608,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/rollouts/00607/native-1.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/rollouts/00607/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/rollouts/00607/native-4.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/rollouts/00607/native-5.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/rollouts/00607/native-3.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/rollouts/00607/native-0.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "7a7ac3ebe5a545bb2f5dedd957705b9018b9b539b8ddcafe68ebd389034ac0e0"
+      },
+      {
+        "method": "M06-BC",
+        "seed": 1702,
+        "paid_retained": {
+          "students": 147456,
+          "substeps": 1473462,
+          "frame0": 147456,
+          "true_terminals": 261,
+          "short_terminals": 225,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 0,
+          "Q": 0,
+          "joint_actor": 0,
+          "BC": 576,
+          "pure_BC": 576,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/full.pt",
+        "sha256": "8c401077a4d990c55bafd541fca6eea26a291da19a590bc16002653d2102b027",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/quantum-18.json",
+        "quantum_sha256": "6af66a09b10c046ca25dd929764a50e21fcc1d8da6d2b77f63f7774abf0fe087",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/replay",
+            147456
+          ]
+        ],
+        "retained_decisions": 147456,
+        "committed_transactions": 576,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/rollouts/00575/native-3.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/rollouts/00575/native-5.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/rollouts/00575/native-1.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/rollouts/00575/native-0.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/rollouts/00575/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1702/block1/rollouts/00575/native-4.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "1afa3fd771f13bb2c06871fa911e4fb280d9df6000a981eff32f8d2bbe9f5ed0"
+      },
+      {
+        "method": "M06-BC",
+        "seed": 1703,
+        "paid_retained": {
+          "students": 147456,
+          "substeps": 1473200,
+          "frame0": 147456,
+          "true_terminals": 313,
+          "short_terminals": 278,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 0,
+          "Q": 0,
+          "joint_actor": 0,
+          "BC": 576,
+          "pure_BC": 576,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/full.pt",
+        "sha256": "980f2f1f9d01056adad066b6bf3494c695fb87be41c4313e0515ac36a23f3df3",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/quantum-18.json",
+        "quantum_sha256": "16a52a02d2b5fba2dcbab69fca0e78c0c4fc396864b2bb2870d72edd4429d588",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/replay",
+            147456
+          ]
+        ],
+        "retained_decisions": 147456,
+        "committed_transactions": 576,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/rollouts/00575/native-3.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/rollouts/00575/native-5.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/rollouts/00575/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/rollouts/00575/native-4.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/rollouts/00575/native-0.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1703/block1/rollouts/00575/native-1.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "2a2878c7e65a651401ff98053e392f08b555116353ef6c2aa80eadbc53efdd1f"
+      },
+      {
+        "method": "M06-CUR",
+        "seed": 1701,
+        "paid_retained": {
+          "students": 155648,
+          "substeps": 1545540,
+          "frame0": 77824,
+          "true_terminals": 2242,
+          "short_terminals": 2063,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3840,
+          "joint_actor": 480,
+          "BC": 608,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/full.pt",
+        "sha256": "f1c3946613ecc27a3f0c397d010e471f8848c0f87e9237078891b64a04161c66",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/quantum-19.json",
+        "quantum_sha256": "13772d66a2f8fa3b82b36f5d433761693a4d25e82f721c9dbfc7763188846c2d",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/replay",
+            155648
+          ]
+        ],
+        "retained_decisions": 155648,
+        "committed_transactions": 608,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/rollouts/00607/native-4.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/rollouts/00607/native-2.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/rollouts/00607/native-0.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/rollouts/00607/native-3.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/rollouts/00607/native-1.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "7a7ac3ebe5a545bb2f5dedd957705b9018b9b539b8ddcafe68ebd389034ac0e0"
+      },
+      {
+        "method": "M06-CUR",
+        "seed": 1702,
+        "paid_retained": {
+          "students": 147456,
+          "substeps": 1463417,
+          "frame0": 73728,
+          "true_terminals": 2337,
+          "short_terminals": 2123,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/full.pt",
+        "sha256": "c4f8ead8d6f575c6164cf05b278577a6af8456d970dfa6c8a0fcf5386f5756b6",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/quantum-18.json",
+        "quantum_sha256": "eae511dee89b8852de1c5c08804fb1db631d953118cc5db27550f14bad768684",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/replay",
+            147456
+          ]
+        ],
+        "retained_decisions": 147456,
+        "committed_transactions": 576,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/rollouts/00575/native-4.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/rollouts/00575/native-0.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/rollouts/00575/native-2.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/rollouts/00575/native-1.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/rollouts/00575/native-3.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1702/block1/rollouts/00575/native-5.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "1afa3fd771f13bb2c06871fa911e4fb280d9df6000a981eff32f8d2bbe9f5ed0"
+      },
+      {
+        "method": "M06-CUR",
+        "seed": 1703,
+        "paid_retained": {
+          "students": 147456,
+          "substeps": 1464484,
+          "frame0": 73728,
+          "true_terminals": 1961,
+          "short_terminals": 1773,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/full.pt",
+        "sha256": "9dc2c924fdb7d4209138c75fba6b5a354eee53c1d346df5b556e866e5f4ae5bf",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/quantum-18.json",
+        "quantum_sha256": "2999d33d8209df6a3cda61a6dc5b360bf5e043a3b9e342e584abb5b49aa167af",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/replay",
+            147456
+          ]
+        ],
+        "retained_decisions": 147456,
+        "committed_transactions": 576,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/rollouts/00575/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/rollouts/00575/native-4.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/rollouts/00575/native-3.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/rollouts/00575/native-0.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/rollouts/00575/native-5.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1703/block1/rollouts/00575/native-1.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "2a2878c7e65a651401ff98053e392f08b555116353ef6c2aa80eadbc53efdd1f"
+      },
+      {
+        "method": "M06-RL",
+        "seed": 1701,
+        "paid_retained": {
+          "students": 155648,
+          "substeps": 1553924,
+          "frame0": 155648,
+          "true_terminals": 576,
+          "short_terminals": 506,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3840,
+          "joint_actor": 480,
+          "BC": 608,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/full.pt",
+        "sha256": "2490a3990daffe6dab4d9308a443f334e7225e3b83a2a6c101c0ff44c701dc9a",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/quantum-19.json",
+        "quantum_sha256": "26af8249c028d7a3a873f6895e479e9d91f9da1d78a824c18cf61aa2a658577f",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/replay",
+            155648
+          ]
+        ],
+        "retained_decisions": 155648,
+        "committed_transactions": 608,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/rollouts/00607/native-1.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/rollouts/00607/native-0.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/rollouts/00607/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/rollouts/00607/native-4.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/rollouts/00607/native-5.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/rollouts/00607/native-3.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "7a7ac3ebe5a545bb2f5dedd957705b9018b9b539b8ddcafe68ebd389034ac0e0"
+      },
+      {
+        "method": "M06-RL",
+        "seed": 1702,
+        "paid_retained": {
+          "students": 147456,
+          "substeps": 1472726,
+          "frame0": 147456,
+          "true_terminals": 406,
+          "short_terminals": 349,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/full.pt",
+        "sha256": "40b36f5b6da69b382a4a49b1b1100d40504b48336fc2dc89ec941695a5368521",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/quantum-18.json",
+        "quantum_sha256": "35162b53dbbfd669546ed70e0c532b243ed4795ee993673b5a34cb5e8eb99211",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/replay",
+            147456
+          ]
+        ],
+        "retained_decisions": 147456,
+        "committed_transactions": 576,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/rollouts/00575/native-5.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/rollouts/00575/native-1.pkl.zst",
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/rollouts/00575/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/rollouts/00575/native-4.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/rollouts/00575/native-3.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1702/block1/rollouts/00575/native-0.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "1afa3fd771f13bb2c06871fa911e4fb280d9df6000a981eff32f8d2bbe9f5ed0"
+      },
+      {
+        "method": "M06-RL",
+        "seed": 1703,
+        "paid_retained": {
+          "students": 147456,
+          "substeps": 1472452,
+          "frame0": 147456,
+          "true_terminals": 480,
+          "short_terminals": 409,
+          "truncated": 0
+        },
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "checkpoint": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/full.pt",
+        "sha256": "3adfb7acfd454eb99ed3e7e1dbebe2e46eb8d12a49a40a1d8296ee831ec00604",
+        "last_quantum": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/quantum-18.json",
+        "quantum_sha256": "74bd92821e722794de28b665d61fdfe47ebaba25cf84cf4ff1cb4f056bec891c",
+        "replay": [
+          [
+            "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/replay",
+            147456
+          ]
+        ],
+        "retained_decisions": 147456,
+        "committed_transactions": 576,
+        "unconsumed_queue": [],
+        "credits": {
+          "normal_Q": 0,
+          "actor": 0
+        },
+        "fields": [
+          "schema",
+          "seed",
+          "block",
+          "method",
+          "identity",
+          "learner",
+          "paid",
+          "chunk",
+          "baseline",
+          "draw",
+          "replay",
+          "replay_cursor",
+          "sampler",
+          "unconsumed_queue",
+          "credit",
+          "torch_rng",
+          "cuda_rng",
+          "np_rng",
+          "python_rng",
+          "BC_cursor",
+          "BC_members_sha"
+        ],
+        "optimizers_and_RNG": [
+          "actor",
+          "q",
+          "target",
+          "q_target",
+          "a_opt",
+          "q_opt",
+          "counts",
+          "noise",
+          "last"
+        ],
+        "native_snapshots": {
+          "2": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/rollouts/00575/native-2.pkl.zst",
+          "4": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/rollouts/00575/native-4.pkl.zst",
+          "3": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/rollouts/00575/native-3.pkl.zst",
+          "1": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/rollouts/00575/native-1.pkl.zst",
+          "5": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/rollouts/00575/native-5.pkl.zst",
+          "0": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1703/block1/rollouts/00575/native-0.pkl.zst"
+        },
+        "history_fields": [
+          "abi",
+          "hist",
+          "prev",
+          "last_t",
+          "fresh",
+          "visual",
+          "text",
+          "hidden",
+          "previous_dt"
+        ],
+        "BC_members_sha": "2a2878c7e65a651401ff98053e392f08b555116353ef6c2aa80eadbc53efdd1f"
+      }
+    ],
+    "retained": 1351680,
+    "retained_native_substeps": 13474156,
+    "paid_unretained_decision_interval": [
+      10,
+      512
+    ],
+    "paid_unretained_substep_interval": [
+      10,
+      5118
+    ],
+    "paid_total_decision_interval": [
+      1351690,
+      1352192
+    ],
+    "unknown_incidents": [
+      {
+        "seed": 1702,
+        "method": "M06-CUR",
+        "block": 1,
+        "chunk": 0,
+        "reserved_decisions": 256,
+        "initial_block_effective_ceiling": 524032,
+        "student_decisions_lower_bound": 5,
+        "student_decisions_upper_bound": 256,
+        "physics_substeps_lower_bound": 5,
+        "physics_substeps_upper_bound": 2559,
+        "reason": "Atomic collection was interrupted by short absorbing terminal while finishing a native restored suffix; no committed training rows or optimizer step. At least one interval was shorter than ten native substeps.",
+        "paid_unretained_exact": null,
+        "optimizer_steps": 0,
+        "retained_student_decisions": 0,
+        "original_fault": "/root/autodl-tmp/mm06-20261203/F/incidents/1702-CUR-00000/fault.json",
+        "original_log": "/root/autodl-tmp/mm06-20261203/F/incidents/1702-CUR-00000/native-worker.log",
+        "original_transaction": "/root/autodl-tmp/mm06-20261203/F/incidents/1702-CUR-00000/transaction-00000",
+        "behavior_sha": "9593ade6fcbaeb6ac754a9d83603710caf69078055432664d9fc5f4b6c145650",
+        "pending_authorization": "/root/autodl-tmp/mm06-20261203/F/authorizations/1702-CUR-replacement.json"
+      },
+      {
+        "seed": 1703,
+        "method": "M06-CUR",
+        "block": 1,
+        "chunk": 0,
+        "reserved_decisions": 256,
+        "initial_block_effective_ceiling": 524032,
+        "student_decisions_lower_bound": 5,
+        "student_decisions_upper_bound": 256,
+        "physics_substeps_lower_bound": 5,
+        "physics_substeps_upper_bound": 2559,
+        "reason": "Atomic collection was interrupted by short absorbing terminal while finishing a native restored suffix; no committed training rows or optimizer step. At least one interval was shorter than ten native substeps.",
+        "paid_unretained_exact": null,
+        "optimizer_steps": 0,
+        "retained_student_decisions": 0,
+        "original_fault": "/root/autodl-tmp/mm06-20261203/F/incidents/1703-CUR-00000/fault.json",
+        "original_log": "/root/autodl-tmp/mm06-20261203/F/incidents/1703-CUR-00000/native-worker.log",
+        "original_transaction": "/root/autodl-tmp/mm06-20261203/F/incidents/1703-CUR-00000/transaction-00000",
+        "behavior_sha": "390cfa8d7bba0b4156a900a3ec9de14a1e7307ac507cccb90115de995076380f",
+        "pending_authorization": "/root/autodl-tmp/mm06-20261203/F/authorizations/1703-CUR-replacement.json"
+      }
+    ],
+    "auxiliary": {
+      "teacher": 48,
+      "common_BC_updates": {
+        "1701": 8192,
+        "1702": 8192,
+        "1703": 8192
+      },
+      "closed_native_dev_suites": [
+        "/root/autodl-tmp/mm06-20261203/F/eval/common/H06-common/1702/block1/cases.json",
+        "/root/autodl-tmp/mm06-20261203/F/eval/common/H06-common/1702/block2/cases.json",
+        "/root/autodl-tmp/mm06-20261203/F/eval/common/H06-common/1703/block1/cases.json",
+        "/root/autodl-tmp/mm06-20261203/F/eval/common/H06-common/1703/block2/cases.json",
+        "/root/autodl-tmp/mm06-20261203/F/eval/common/H06-common/1701/block1/cases.json",
+        "/root/autodl-tmp/mm06-20261203/F/eval/common/H06-common/1701/block2/cases.json"
+      ],
+      "closed_preparation_jobs": 194,
+      "world_startup_present": true,
+      "world_fit": [],
+      "iql": [],
+      "world_or_iql_processes": [],
+      "complete_blocks": [],
+      "first_success": false,
+      "continuation": false,
+      "formal": false,
+      "aux_admission": "Existing prep/teacher complete. No unfinished eligible auxiliary job in queue. Frozen old blocks cannot meet unopened block-2 prerequisites. The method hold applies only to train workers."
+    },
+    "active_old_processes": [
+      {
+        "pid": 4060,
+        "module": "scripts.multimodal.mm06_account",
+        "command": "/root/autodl-tmp/.mm04-py312/bin/python -u -m scripts.multimodal.mm06_account watch"
+      },
+      {
+        "pid": 6351,
+        "module": "scripts.multimodal.mm06_queue",
+        "command": "/root/autodl-tmp/.mm04-py312/bin/python -m scripts.multimodal.mm06_queue"
+      },
+      {
+        "pid": 11028,
+        "module": "scripts.multimodal.mm06_publish",
+        "command": "/root/autodl-tmp/.mm04-py312/bin/python -m scripts.multimodal.mm06_publish watch"
+      },
+      {
+        "pid": 13381,
+        "module": "scripts.multimodal.mm06_account",
+        "command": "/root/autodl-tmp/.mm04-py312/bin/python -u -m scripts.multimodal.mm06_account screen"
+      }
+    ],
+    "initial_effective_budget_suspended": 8085504,
+    "absolute_old_total_remaining_conservative": 20667904,
+    "original_unspent": "suspended; not transferred",
+    "old_open_faults": []
+  },
+  "new_work_started": {
+    "at": "2026-12-03T15:26:11+08:00",
+    "first_static": {
+      "utc": "2026-12-03T07:12:45.475247+00:00",
+      "native_steps": 0,
+      "candidates_per_side": 6
+    },
+    "first_native_reservation": {
+      "case_id": "A-look0-dev000",
+      "category": "prefix",
+      "ordinal": 2,
+      "started": "2026-12-03T15:20:09+08:00",
+      "maximum_steps": 10000,
+      "pid": 21595
+    },
+    "A_dynamic": {
+      "selected": "look0",
+      "dynamic_passed": true,
+      "candidate_scores": {
+        "look0": [
+          2,
+          2,
+          383,
+          -0.064
+        ],
+        "look1": [
+          2,
+          2,
+          380,
+          -0.064
+        ]
+      },
+      "cases": [
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look0-dev000",
+          "case": "A-look0-dev000",
+          "side": "pull",
+          "look": "look0",
+          "goal": 15,
+          "pose": {
+            "dx": -0.024470979107409727,
+            "dy": 0.02876111092954419,
+            "yaw": 3.953116068814235
+          },
+          "panel_rgb": [
+            0.5916564906458215,
+            0.5448727622454219,
+            0.6070636739941763
+          ],
+          "events": 2,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 10000,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.13568115234375,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 19,
+              "center": 7,
+              "partial_grip": 7,
+              "mean_depth_valid": 0.34857498972039475,
+              "max_unseen_s": 1.2000000000000002
+            },
+            "approach_early": {
+              "frames": 39,
+              "center": 39,
+              "partial_grip": 39,
+              "mean_depth_valid": 0.7411514673477564,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 15,
+              "center": 15,
+              "partial_grip": 15,
+              "mean_depth_valid": 0.7619710286458333,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 39,
+              "center": 39,
+              "partial_grip": 39,
+              "mean_depth_valid": 0.7302668644831731,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 12,
+              "center": 12,
+              "partial_grip": 12,
+              "mean_depth_valid": 0.6715037027994791,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 76,
+              "center": 3,
+              "partial_grip": 43,
+              "mean_depth_valid": 0.6702688116776315,
+              "max_unseen_s": 3.3000000000000003
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look0-dev001",
+          "case": "A-look0-dev001",
+          "side": "pull",
+          "look": "look0",
+          "goal": 25,
+          "pose": {
+            "dx": 0.026678271900259128,
+            "dy": -0.033204742608397446,
+            "yaw": -3.489462131920681
+          },
+          "panel_rgb": [
+            0.5286867694941826,
+            0.6949253997386671,
+            0.6883963548520478
+          ],
+          "events": 2,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 10000,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.21820068359375,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 19,
+              "center": 10,
+              "partial_grip": 10,
+              "mean_depth_valid": 0.4794793379934211,
+              "max_unseen_s": 0.9
+            },
+            "approach_early": {
+              "frames": 40,
+              "center": 40,
+              "partial_grip": 40,
+              "mean_depth_valid": 0.7140121459960938,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 15,
+              "center": 15,
+              "partial_grip": 15,
+              "mean_depth_valid": 0.6354085286458333,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 41,
+              "center": 41,
+              "partial_grip": 41,
+              "mean_depth_valid": 0.5991062071265244,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 11,
+              "center": 11,
+              "partial_grip": 11,
+              "mean_depth_valid": 0.6564553000710227,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 74,
+              "center": 4,
+              "partial_grip": 41,
+              "mean_depth_valid": 0.6545665844066723,
+              "max_unseen_s": 3.3000000000000003
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look0-dev002",
+          "case": "A-look0-dev002",
+          "side": "push",
+          "look": "look0",
+          "goal": 15,
+          "pose": {
+            "dx": -0.02257230117200171,
+            "dy": -0.022625325957868078,
+            "yaw": -0.6708424046846666
+          },
+          "panel_rgb": [
+            0.5478379068177899,
+            0.427295362026008,
+            0.5022966998912117
+          ],
+          "events": 3,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 9090,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.25128173828125,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 19,
+              "center": 8,
+              "partial_grip": 9,
+              "mean_depth_valid": 0.4960391395970395,
+              "max_unseen_s": 1.0
+            },
+            "approach_early": {
+              "frames": 24,
+              "center": 24,
+              "partial_grip": 24,
+              "mean_depth_valid": 0.7511266072591146,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 16,
+              "center": 16,
+              "partial_grip": 16,
+              "mean_depth_valid": 0.7163734436035156,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 34,
+              "center": 34,
+              "partial_grip": 34,
+              "mean_depth_valid": 0.6803481158088235,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 11,
+              "center": 11,
+              "partial_grip": 11,
+              "mean_depth_valid": 0.7090398615056818,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 77,
+              "center": 18,
+              "partial_grip": 37,
+              "mean_depth_valid": 0.7173018022017046,
+              "max_unseen_s": 3.6
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look0-dev003",
+          "case": "A-look0-dev003",
+          "side": "push",
+          "look": "look0",
+          "goal": 25,
+          "pose": {
+            "dx": -0.01826790055341216,
+            "dy": -0.030140789706859482,
+            "yaw": 1.043532711831876
+          },
+          "panel_rgb": [
+            0.8130545694980271,
+            0.42805532695892673,
+            0.3822986206557938
+          ],
+          "events": 3,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 9130,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.2867431640625,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 19,
+              "center": 8,
+              "partial_grip": 9,
+              "mean_depth_valid": 0.5193320826480263,
+              "max_unseen_s": 1.0
+            },
+            "approach_early": {
+              "frames": 26,
+              "center": 26,
+              "partial_grip": 26,
+              "mean_depth_valid": 0.7608525202824519,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 17,
+              "center": 17,
+              "partial_grip": 17,
+              "mean_depth_valid": 0.7230763154871324,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 31,
+              "center": 31,
+              "partial_grip": 31,
+              "mean_depth_valid": 0.6870471585181451,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 12,
+              "center": 12,
+              "partial_grip": 12,
+              "mean_depth_valid": 0.7089894612630209,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 77,
+              "center": 18,
+              "partial_grip": 37,
+              "mean_depth_valid": 0.7169427252435064,
+              "max_unseen_s": 3.6
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look1-dev000",
+          "case": "A-look1-dev000",
+          "side": "pull",
+          "look": "look1",
+          "goal": 15,
+          "pose": {
+            "dx": -0.024470979107409727,
+            "dy": 0.02876111092954419,
+            "yaw": 3.953116068814235
+          },
+          "panel_rgb": [
+            0.5916564906458215,
+            0.5448727622454219,
+            0.6070636739941763
+          ],
+          "events": 2,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 10000,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.13568115234375,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 26,
+              "center": 12,
+              "partial_grip": 13,
+              "mean_depth_valid": 0.4152479905348558,
+              "max_unseen_s": 1.3
+            },
+            "approach_early": {
+              "frames": 38,
+              "center": 38,
+              "partial_grip": 38,
+              "mean_depth_valid": 0.8206160695929277,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 15,
+              "center": 15,
+              "partial_grip": 15,
+              "mean_depth_valid": 0.8413736979166667,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 39,
+              "center": 39,
+              "partial_grip": 39,
+              "mean_depth_valid": 0.8120085887419872,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 12,
+              "center": 12,
+              "partial_grip": 12,
+              "mean_depth_valid": 0.7569732666015625,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 70,
+              "center": 4,
+              "partial_grip": 38,
+              "mean_depth_valid": 0.6503505161830357,
+              "max_unseen_s": 3.2
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look1-dev001",
+          "case": "A-look1-dev001",
+          "side": "pull",
+          "look": "look1",
+          "goal": 25,
+          "pose": {
+            "dx": 0.026678271900259128,
+            "dy": -0.033204742608397446,
+            "yaw": -3.489462131920681
+          },
+          "panel_rgb": [
+            0.5286867694941826,
+            0.6949253997386671,
+            0.6883963548520478
+          ],
+          "events": 2,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 10000,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.21820068359375,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 26,
+              "center": 15,
+              "partial_grip": 16,
+              "mean_depth_valid": 0.5404780461237981,
+              "max_unseen_s": 1.0
+            },
+            "approach_early": {
+              "frames": 39,
+              "center": 39,
+              "partial_grip": 39,
+              "mean_depth_valid": 0.7919796674679487,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 15,
+              "center": 15,
+              "partial_grip": 15,
+              "mean_depth_valid": 0.7240559895833333,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 42,
+              "center": 42,
+              "partial_grip": 42,
+              "mean_depth_valid": 0.6962483723958334,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 11,
+              "center": 11,
+              "partial_grip": 11,
+              "mean_depth_valid": 0.7418712269176136,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 67,
+              "center": 4,
+              "partial_grip": 34,
+              "mean_depth_valid": 0.6280071201609142,
+              "max_unseen_s": 3.3000000000000003
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look1-dev002",
+          "case": "A-look1-dev002",
+          "side": "push",
+          "look": "look1",
+          "goal": 15,
+          "pose": {
+            "dx": -0.02257230117200171,
+            "dy": -0.022625325957868078,
+            "yaw": -0.6708424046846666
+          },
+          "panel_rgb": [
+            0.5478379068177899,
+            0.427295362026008,
+            0.5022966998912117
+          ],
+          "events": 3,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 9390,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.25128173828125,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 26,
+              "center": 13,
+              "partial_grip": 14,
+              "mean_depth_valid": 0.5539198655348557,
+              "max_unseen_s": 1.2000000000000002
+            },
+            "approach_early": {
+              "frames": 23,
+              "center": 23,
+              "partial_grip": 23,
+              "mean_depth_valid": 0.8266999617866848,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 16,
+              "center": 16,
+              "partial_grip": 16,
+              "mean_depth_valid": 0.7933502197265625,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 34,
+              "center": 34,
+              "partial_grip": 34,
+              "mean_depth_valid": 0.7626019646139706,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 11,
+              "center": 11,
+              "partial_grip": 11,
+              "mean_depth_valid": 0.7929632013494318,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 77,
+              "center": 19,
+              "partial_grip": 38,
+              "mean_depth_valid": 0.724087009182224,
+              "max_unseen_s": 3.5
+            }
+          }
+        },
+        {
+          "path": "/root/autodl-tmp/mm06-obs-20261203/A/prefixes/A-look1-dev003",
+          "case": "A-look1-dev003",
+          "side": "push",
+          "look": "look1",
+          "goal": 25,
+          "pose": {
+            "dx": -0.01826790055341216,
+            "dy": -0.030140789706859482,
+            "yaw": 1.043532711831876
+          },
+          "panel_rgb": [
+            0.8130545694980271,
+            0.42805532695892673,
+            0.3822986206557938
+          ],
+          "events": 3,
+          "terminal": null,
+          "shadow_failure": null,
+          "missing_support_s": 0.016,
+          "largest_exposure_age_s": 0.08000000000002672,
+          "substeps": 9440,
+          "stats": {
+            "home": {
+              "frames": 1,
+              "center": 0,
+              "partial_grip": 0,
+              "mean_depth_valid": 0.2867431640625,
+              "max_unseen_s": 0.1
+            },
+            "raising": {
+              "frames": 26,
+              "center": 13,
+              "partial_grip": 15,
+              "mean_depth_valid": 0.576141357421875,
+              "max_unseen_s": 1.1
+            },
+            "approach_early": {
+              "frames": 25,
+              "center": 25,
+              "partial_grip": 25,
+              "mean_depth_valid": 0.83730712890625,
+              "max_unseen_s": 0.0
+            },
+            "approach_mid": {
+              "frames": 17,
+              "center": 17,
+              "partial_grip": 17,
+              "mean_depth_valid": 0.8002103917738971,
+              "max_unseen_s": 0.0
+            },
+            "approach_late": {
+              "frames": 31,
+              "center": 31,
+              "partial_grip": 31,
+              "mean_depth_valid": 0.7691571635584677,
+              "max_unseen_s": 0.0
+            },
+            "settle": {
+              "frames": 12,
+              "center": 12,
+              "partial_grip": 12,
+              "mean_depth_valid": 0.792510986328125,
+              "max_unseen_s": 0.0
+            },
+            "pregrasp": {
+              "frames": 77,
+              "center": 19,
+              "partial_grip": 38,
+              "mean_depth_valid": 0.7234663529829546,
+              "max_unseen_s": 3.5
+            }
+          }
+        }
+      ],
+      "original_physics": true,
+      "formal_test_opened": false,
+      "meaning": "Registration engineering visibility and paired-prefix outcomes; not the station estimator gate"
+    },
+    "teacher_prefix": {
+      "path": "/root/autodl-tmp/mm06-obs-20261203/B/prefix.json",
+      "passed": true,
+      "successes": 48
+    },
+    "initial_learning": {
+      "method": "O-ANA",
+      "seed": 1701,
+      "round": 0,
+      "optimizer_updates": 3200,
+      "valid_sampled_decisions": 819200,
+      "training_episodes": 25,
+      "action_loss": 0.001218448975123465,
+      "geometry_loss": 0.016925645992159843,
+      "phase_loss": 0.015237173065543175,
+      "valid": 256
+    },
+    "new_session": "dog-arm-mm06-obs-20261203",
+    "executed_commands": [
+      ".venv/bin/python -m scripts.multimodal.obs_look --root /root/autodl-tmp/mm06-obs-20261203",
+      ".venv/bin/python -m scripts.multimodal.obs_teacher --root /root/autodl-tmp/mm06-obs-20261203 --stage prefix --workers 6",
+      ".venv/bin/python -m scripts.multimodal.obs_teacher --root /root/autodl-tmp/mm06-obs-20261203 --stage gate --workers 6",
+      "/root/autodl-tmp/.mm04-py312/bin/python -m scripts.multimodal.obs_learn --root /root/autodl-tmp/mm06-obs-20261203 --method O-ANA --seed 1701 --round 0"
+    ]
+  },
+  "source_commit": "75f317a2a690a60b3b941da66572c501545e2128",
+  "new_registration_sha256": "d48b91906edfff0ebfb26d07c5b982da7e07c1bae97c9e05285d71ac32db92a2",
+  "new_repository": "/root/autodl-tmp/dog-and-arm-mm06-obs",
+  "new_root": "/root/autodl-tmp/mm06-obs-20261203",
+  "new_session": "dog-arm-mm06-obs-20261203",
+  "runtime": {
+    "abi": "OBS-P6-shadow-local-vxwz-2ms-20ms-v1",
+    "run_id": "MM06-OBS-20261203",
+    "data": "continuous pose plus independent appearance, nominal physics v1",
+    "sensor": "wrist RGB-D with measured source resolution, 100ms exposures",
+    "policy": "recurrent supervised high9 plus actual analytic low; shadow queried causally",
+    "execution": "2ms actual low state/bias, 20ms held leg-wheel target, original 12-event judge",
+    "roots": {
+      "train": 2026120301,
+      "development": 2026120302,
+      "test": 2026120303
+    },
+    "repo": "/root/autodl-tmp/dog-and-arm-mm06-obs",
+    "output": "/root/autodl-tmp/mm06-obs-20261203",
+    "new_RL_Q_WM_IQL": 0,
+    "registration": "results/planning/multimodal_mm06_observability_20261203/registration.json",
+    "registration_sha256": "d48b91906edfff0ebfb26d07c5b982da7e07c1bae97c9e05285d71ac32db92a2",
+    "initial_code": "75f317a2a690a60b3b941da66572c501545e2128"
+  },
+  "at": "2026-12-03T15:26:12+08:00"
+}

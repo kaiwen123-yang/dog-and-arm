@@ -1,0 +1,247 @@
+{
+  "at": "2026-12-03T15:10:49+08:00",
+  "commit": "75f317a2a690a60b3b941da66572c501545e2128",
+  "old_source": "bc8740ed9801fbc72676a54904e8c8d92736e39f",
+  "old_registration_sha256": "dab5ee35cd45f86256f76a340037b8ad435f6edc57b4eb75754cc13ff7e4663d",
+  "queue": {
+    "at": "2026-12-03T15:10:49+08:00",
+    "pid": 6351,
+    "running": {
+      "train-M06-BC-1701-b1-q19": {
+        "pid": 20054,
+        "job": {
+          "key": "train-M06-BC-1701-b1-q19",
+          "command": [
+            "/root/autodl-tmp/.mm04-py312/bin/python",
+            "-u",
+            "-m",
+            "scripts.multimodal.mm06_fast_worker",
+            "quantum",
+            "--seed",
+            "1701",
+            "--method",
+            "M06-BC",
+            "--block",
+            "1",
+            "--worlds",
+            "6",
+            "--target",
+            "155648"
+          ],
+          "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-BC/1701/block1/quantum-19.json",
+          "native": 6,
+          "heavy": 1,
+          "width": 1
+        }
+      },
+      "train-M06-RL-1701-b1-q19": {
+        "pid": 20057,
+        "job": {
+          "key": "train-M06-RL-1701-b1-q19",
+          "command": [
+            "/root/autodl-tmp/.mm04-py312/bin/python",
+            "-u",
+            "-m",
+            "scripts.multimodal.mm06_fast_worker",
+            "quantum",
+            "--seed",
+            "1701",
+            "--method",
+            "M06-RL",
+            "--block",
+            "1",
+            "--worlds",
+            "6",
+            "--target",
+            "155648"
+          ],
+          "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-RL/1701/block1/quantum-19.json",
+          "native": 6,
+          "heavy": 1,
+          "width": 1
+        }
+      },
+      "train-M06-CUR-1701-b1-q19": {
+        "pid": 20061,
+        "job": {
+          "key": "train-M06-CUR-1701-b1-q19",
+          "command": [
+            "/root/autodl-tmp/.mm04-py312/bin/python",
+            "-u",
+            "-m",
+            "scripts.multimodal.mm06_fast_worker",
+            "quantum",
+            "--seed",
+            "1701",
+            "--method",
+            "M06-CUR",
+            "--block",
+            "1",
+            "--worlds",
+            "6",
+            "--target",
+            "155648"
+          ],
+          "output": "/root/autodl-tmp/mm06-20261203/D/main/M06-CUR/1701/block1/quantum-19.json",
+          "native": 6,
+          "heavy": 1,
+          "width": 1
+        }
+      }
+    },
+    "queued": {},
+    "paid_reservations": {},
+    "ready_wait_s": {},
+    "max_native": 18,
+    "max_heavy_gpu": 3,
+    "wall_clock_stop": false
+  },
+  "ledger": {
+    "at": "2026-12-03T15:10:39+08:00",
+    "teacher_attempts": 48,
+    "teacher_finished": 48,
+    "teacher_success": 48,
+    "teacher_actual_substeps_lower_bound": 1261898,
+    "common_BC": {
+      "1701": {
+        "updates": 8192,
+        "best": true
+      },
+      "1702": {
+        "updates": 8192,
+        "best": true
+      },
+      "1703": {
+        "updates": 8192,
+        "best": true
+      }
+    },
+    "main_retained_decisions": 1332736,
+    "main_retained_substeps": 13285465,
+    "main_chains": {
+      "D/main/M06-BC/1701/block1": {
+        "students": 150016,
+        "substeps": 1498705,
+        "updates": {
+          "warm_Q": 0,
+          "Q": 0,
+          "joint_actor": 0,
+          "BC": 586,
+          "pure_BC": 586,
+          "H8": 0
+        },
+        "frame0": 150016
+      },
+      "D/main/M06-BC/1702/block1": {
+        "students": 147456,
+        "substeps": 1473462,
+        "updates": {
+          "warm_Q": 0,
+          "Q": 0,
+          "joint_actor": 0,
+          "BC": 576,
+          "pure_BC": 576,
+          "H8": 0
+        },
+        "frame0": 147456
+      },
+      "D/main/M06-BC/1703/block1": {
+        "students": 147456,
+        "substeps": 1473200,
+        "updates": {
+          "warm_Q": 0,
+          "Q": 0,
+          "joint_actor": 0,
+          "BC": 576,
+          "pure_BC": 576,
+          "H8": 0
+        },
+        "frame0": 147456
+      },
+      "D/main/M06-CUR/1701/block1": {
+        "students": 148224,
+        "substeps": 1471844,
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3608,
+          "joint_actor": 451,
+          "BC": 579,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "frame0": 74112
+      },
+      "D/main/M06-CUR/1702/block1": {
+        "students": 147456,
+        "substeps": 1463417,
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "frame0": 73728
+      },
+      "D/main/M06-CUR/1703/block1": {
+        "students": 147456,
+        "substeps": 1464484,
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "frame0": 73728
+      },
+      "D/main/M06-RL/1701/block1": {
+        "students": 149760,
+        "substeps": 1495175,
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3656,
+          "joint_actor": 457,
+          "BC": 585,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "frame0": 149760
+      },
+      "D/main/M06-RL/1702/block1": {
+        "students": 147456,
+        "substeps": 1472726,
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "frame0": 147456
+      },
+      "D/main/M06-RL/1703/block1": {
+        "students": 147456,
+        "substeps": 1472452,
+        "updates": {
+          "warm_Q": 2048,
+          "Q": 3584,
+          "joint_actor": 448,
+          "BC": 576,
+          "pure_BC": 128,
+          "H8": 0
+        },
+        "frame0": 147456
+      }
+    },
+    "public_cases": null,
+    "public_success": null,
+    "heldout": null,
+    "outstanding_faults": [],
+    "payment_note": "Committed main receipts. In-flight or interrupted work is accounted separately by its owner; absence of a receipt is not a zero cost."
+  },
+  "requested": true
+}
