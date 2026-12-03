@@ -37,7 +37,7 @@ def admission(root):
     if not (pilot or all_oracle or (not a['gate_passed'] and not nav.get('supports_limited_pilot'))):return
     dest=root/'F/visual-admission.json'
     selected=a.get('selected',{})
-    spec=dict(admitted=allow,admit_pilot=pilot,seed=1701,max_dagger_round=4 if allow else 1,
+    spec=dict(admitted=allow,admit_pilot=pilot,seed=1701,max_dagger_round=4 if allow else (1 if pilot else 0),
            estimator_sha256=selected.get('sha256'),A_full_gate=a['gate_passed'],navigation_evidence=nav,
            Oracle_navigation_fraction=good[0],Oracle_denominator=good[1],Oracle_suite=good[2],
            reason='Actual native Oracle navigation and measured wrist coverage/calibration',excluded_results=None)

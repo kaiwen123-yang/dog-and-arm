@@ -14,7 +14,7 @@ REPORT=REPO/'reports/MM06_OBSERVABILITY_RESULTS_20261203.md'
 SMALL=['runtime.json','handoff/*.json','A/kinematic.json','A/selection.json','A/dev-members.json','A/dev-full.json','A/old-look-pairs.json',
        'A/estimators/*/fit.json','A/estimators/*/development.json','A/estimator-best.json','A/estimator-selection.json','A/paired-diagnostics.json',
        'A/vp6*.json','A/navigation-diagnosis.json','B/prefix.json','B/gate.json','B/initial.json','B/teacher-quality.json','B/draw-registry.json','B/restore.json',
-       'C/matched-initial-sequence.json','C/matched-initial-readback.json','C/*/stream-readback.json','C/*/*/r*/conditional-restore-check.json','C/*/*/r*/dagger/query-diagnostics.json','C/*/*/r*/answer-leakage-check.json','C/*/*/r*/supervision*.json','C/*/*/r*/members/*.json','C/*/*/r*/train.json','C/*/*/r*/dagger/complete.json',
+       'C/actor-schema.json','C/matched-initial-sequence.json','C/matched-initial-readback.json','C/*/stream-readback.json','C/*/*/r*/conditional-restore-check.json','C/*/*/r*/dagger/query-diagnostics.json','C/*/*/r*/answer-leakage-check.json','C/*/*/r*/supervision*.json','C/*/*/r*/members/*.json','C/*/*/r*/train.json','C/*/*/r*/dagger/complete.json',
        'F/*admission*.json','F/frozen.json','F/complete.json','F/heldout-open.json','F/*/*/*/*/score.json','F/conditional/*/*/*/conditional.json',
        'F/formal/*/*/summary.json','F/formal/engineering/summary.json','F/first-success/source.json','F/first-success/checks.json',
        'F/videos/*.json','F/videos/*.mp4','F/resources-summary.json','F/faults/*.json','F/repairs/*.json']
@@ -91,6 +91,13 @@ def snapshot(root,label):
         if evid:
             report+=f"选定估计器的实际导航短前缀停稳 {evid['numerator']}/{evid['denominator']}，相同初态教师停稳 {evid['same_start_teacher_numerator']}/{evid['denominator']}。部分特权控制器仍使用 P6 的臂与阶段状态，达到子步额度按截断登记。\n\n"
     if sel:report+=f"腕视精度与短闭环总体门槛通过状态为 {sel.get('gate_passed')}。完整逐阶段误差在 A/estimator-selection.json。\n\n"
+    if (root/'B/gate.json').is_file():
+        report+='首 64 个完整教师回合的拉/推与 15°/25° 四项任务各 16 案，首批 512 尝试包含这 64 案。\n\n'
+    if sel.get('selected'):
+        model=sel['selected'];ev=read(root/f"A/estimators/{model['resolution']}/development.json",{}).get('groups',{})
+        near,operation=ev.get('near_station',{}),ev.get('operation',{})
+        if near.get('xy_p95_m') is not None and near.get('yaw_p95_deg') is not None and operation.get('handle_p95_m') is not None:
+            report+=f"实际选择 {model['resolution']}×{model['resolution']}。相同开发初态近停车区平移 p95 为 {near['xy_p95_m']*1000:.2f} mm，朝向 p95 为 {near['yaw_p95_deg']:.3f}°，操作区把手位置 p95 为 {operation['handle_p95_m']*1000:.2f} mm。\n\n"
     report+=('O-ANA 使用相对几何与进度真值。V-ANA 单列为“视觉学习高层＋解析低层、无教师接管”。教师与两种学生采用相同实际低层，影子教师随实际轨迹积分并提供标签。\n\n'
              '[现场交接](../results/multimodal/mm06_observability_20261203/handoff/handoff.json) · [逐案记录](../results/multimodal/mm06_observability_20261203/cases.jsonl) · [预算](../results/multimodal/mm06_observability_20261203/budget.json)\n')
     if done:report+=f"\n冻结新域 V-ANA 完整成功数 {done['new_visual_full_success']}，分母 {done['new_visual_test_denominator']}。旧保留集开启情况见 F/complete.json。\n"

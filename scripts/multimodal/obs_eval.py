@@ -112,6 +112,8 @@ def conditional(root,m,s,w):
     out=root/f'F/conditional/{m}/{s}'
     for kind,files in [('teacher',sorted((root/'B/full').glob('*/result.json'))),('upstream-student',sorted(src.glob('*/result.json')))]:
         valid=[];seen=Counter()
+        upstream=[read(f) for f in files]
+        reached=sum(v['ordered_event_count']>=2 for v in upstream)
         for f in files:
             case=read(f);snap=f.parent/'settled.pkl.zst'
             if not snap.is_file() or case['ordered_event_count']<2:continue
@@ -122,7 +124,9 @@ def conditional(root,m,s,w):
             valid.append(dict(id=f'{kind}-{len(valid):04}',job=j|dict(method=m,role='conditional'),origin=kind,snapshot=str(snap),upstream_result=str(f)))
         d=run_suite(root,policy,out/kind,valid,'conditional-grasp','conditional',w)
         put(out/kind/'conditional.json',dict(source=kind,opportunities=len(files),actual_settled_exits=sum((f.parent/'settled.pkl.zst').exists() for f in files),
-            attempted=len(valid),grip_success=d['grip'],conditional_grip_rate=d['grip']/len(valid) if valid else None,full_frame0=False))
+            upstream_unreached=len(upstream)-reached,upstream_frame0_full_success=sum(v['success'] for v in upstream),
+            upstream_frame0_denominator=len(upstream),joint_reach_grip_success=sum(v['ordered_event_count']>=4 for v in upstream),
+            joint_reach_grip_denominator=len(upstream),attempted=len(valid),grip_success=d['grip'],conditional_grip_rate=d['grip']/len(valid) if valid else None,full_frame0=False))
     put(out/'summary.json',dict(method=m,seed=s,teacher=read(out/'teacher/conditional.json'),student=read(out/'upstream-student/conditional.json')))
 def main():
     p=argparse.ArgumentParser();p.add_argument('op',choices=['dev','freeze','formal','conditional']);p.add_argument('--root',type=Path,required=True)
