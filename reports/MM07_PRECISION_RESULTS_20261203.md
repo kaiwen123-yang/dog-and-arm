@@ -1,12 +1,14 @@
 # MM07 精确控制实验正在 D54 运行
 
-北京时间 2026-12-03T22:13:11+08:00。保留原 12 事件裁判。以下为各策略独立开发面板，从头开始。
+北京时间 2026-12-03T22:16:03+08:00。保留原 12 事件裁判。以下为各策略独立开发面板，从头开始。
 
 | 策略和面板 | 案例 | 驶近 | 停稳 | 从头完整 |
 |---|---:|---:|---:|---:|
+| panels/A/1701/u16384/fast | 32 | 32 | 31 | 0 |
 | panels/A/1701/u4096/fast | 32 | 15 | 15 | 0 |
 | panels/B/1701/u16384/fast | 32 | 0 | 0 | 0 |
 | panels/B/1701/u4096/fast | 32 | 0 | 0 | 0 |
+| panels/C/1701/u16384/fast | 32 | 21 | 20 | 0 |
 | panels/C/1701/u4096/fast | 32 | 21 | 0 | 0 |
 
 [运行清单](../results/multimodal/mm07_20261203/manifest.json) · [预算](../results/multimodal/mm07_20261203/budget.json) · [逐案](../results/multimodal/mm07_20261203/cases.jsonl) · [视频](../results/multimodal/mm07_20261203/videos)
