@@ -35,6 +35,7 @@ def splice_tree(tree,changes):
             src=entries.get(name,"").split()
             obj=splice_tree(src[-1] if src else None,item)
             entries[name]="040000 tree "+obj
+        elif isinstance(item,tuple):entries[name]=item[0]+" blob "+item[1]
         else:entries[name]="100644 blob "+item
     raw=b"".join((fields+"\t"+name).encode()+b"\0" for name,fields in entries.items())
     return git("mktree","--missing","-z",input=raw).stdout.decode().strip()
@@ -90,9 +91,11 @@ def publish(force=False):
             for raw in names:
                 if not raw:continue
                 path=raw.decode();before=val("ls-tree",ancestor,"--",path);after=val("ls-tree",head,"--",path);current=val("ls-tree",remote,"--",path)
-                if current not in (before,after):raise RuntimeError("Concurrent source change needs a true merge: "+path)
+                if current not in (before,after):
+                    known_mode_loss=path=="scripts/mm07/session.sh" and before.startswith("100755 ") and current==before.replace("100755 ","100644 ",1)
+                    if not known_mode_loss:raise RuntimeError("Concurrent source change needs a true merge: "+path)
                 if not after:raise RuntimeError("Unexpected scientific source deletion: "+path)
-                additions[path]=after.split()[2]
+                additions[path]=(after.split()[0],after.split()[2])
             base=splice_tree(val("rev-parse",remote+"^{tree}"),additions);parents=[remote,head]
         always=read(ROOT/"identity.json")
         public_id={k:always[k] for k in ("run_id","hostname","owner","at","plan_commit","registration_sha256","formal","worktree","root","session","old_publisher","obs_publisher","legacy_tests","legacy_conditional","cpu_max","gpu_before","hardware_commands")}

@@ -32,6 +32,13 @@ ensure(){
  fi
 }
 ensure inference "$(component native1)" inference "" ""
-ensure publication "$(component publisher-live)" publish watch "source /etc/network_turbo >/dev/null 2>&1;"
+ensure publication "$(component publisher-mode)" publish watch "source /etc/network_turbo >/dev/null 2>&1;"
 ensure coordinator "$(component production)" controller "" ""
+ensure assets "$(component assets)" assets "" ""
+if [[ ! -f "$R/F/functional-service-finished" ]]; then
+ loc="$(component admission)"
+ if ! tmux list-windows -t "$S" -F '#W' | grep -Fxq functional; then
+   tmux new-window -d -t "$S" -n functional -c "$loc" "export PYTHONPATH='$loc:$loc/scripts' OPENBLAS_NUM_THREADS=1; $P -u -m scripts.mm07.admit functional functional L5-functional 1 0 1.5 0 >>'$R/logs/functional.log' 2>&1 && touch '$R/F/functional-service-finished'" 9>&-
+ fi
+fi
 tmux list-windows -t "$S" -F '#W pid=#{pane_pid} dead=#{pane_dead}'
