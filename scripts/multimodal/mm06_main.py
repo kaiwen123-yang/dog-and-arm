@@ -173,6 +173,9 @@ def transfer(args,folder):
             timer["checkpoint_write_s"]+=time.perf_counter()-ts
             write(dest/"consumed.json",dict(chunk=chunk-1,physics=actual,updates=learner.counts,identity=ident,behavior_sha=batch["behavior_sha"]))
             write(folder/"progress.json",progress())
+            if warm:
+                from scripts.multimodal.mm06_learner import check_calibration
+                check_calibration(learner,folder,chunk)
         snapshot=progress()|dict(seconds=time.perf_counter()-start,timing=timer|sampler.timing|pool.timing|replay.timing,
             H2D_D2H_separate_s=None,transfer_note="Host copies included in policy inference and replay decode; no GPU profiler enabled",
             optimizer_lock_s=0.,optimizer_lock="independent per-chain optimizer",barrier_s=None)

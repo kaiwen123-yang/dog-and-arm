@@ -162,3 +162,40 @@ class Learner:
         self.q.requires_grad_(True);self.counts["BC"]+=1
         self.soft_update()
 
+
+@torch.no_grad()
+def check_calibration(learner,folder,chunks):
+    """Finite same-low ranking of solved student returns after the real warm critic."""
+    rows=[read(p) for p in sorted((folder/"episodes").glob("*/result.json"))]
+    groups={}
+    for ep in rows:
+        key=(ep["origin"],ep["ordered_event_count"],(ep["first_failure"] or {}).get("reason","completed"))
+        if ep["terminated"] and len(groups.setdefault(key,[]))<3:groups[key].append(ep)
+    keep={e["id"]:dict(origin=e["origin"],ordered_events=e["ordered_event_count"],
+        failure=(e["first_failure"] or {}).get("reason"),return_sum=0.,factor=1.,decisions=0)
+        for _,items in sorted(groups.items()) for e in items}
+    for i in range(chunks):
+        path=folder/f"rollouts/{i:05d}/rows.npz"
+        with np.load(path) as a:
+            ids=a["episode_id"];r=a["reward"];discount=a["discount"]
+            for episode in set(ids)&keep.keys():
+                rec=keep[episode];sel=np.flatnonzero(ids==episode)
+                if not rec["decisions"]:
+                    index=sel[0]
+                    tensors=[torch.tensor(a[k][index],dtype=torch.float32,device="cuda")[None] for k in
+                        ("state","priv","low_features150","act")]
+                    q=learner.q[0](critic_input(*tensors)).item();rec["Q1_first_action"]=q
+                for j in sel:
+                    rec["return_sum"]+=rec["factor"]*float(r[j]);rec["factor"]*=float(discount[j]);rec["decisions"]+=1
+    values=[];match=0;ties=0;pairs=0
+    for episode,rec in keep.items():
+        if rec["decisions"] and not rec["factor"]:values.append(dict(episode=episode,**rec))
+    for i,one in enumerate(values):
+        for two in values[i+1:]:
+            if one["origin"]!=two["origin"]:continue
+            order=(one["Q1_first_action"]-two["Q1_first_action"])*(one["return_sum"]-two["return_sum"])
+            if not order:ties+=1;continue
+            pairs+=1;match+=int(order>0.)
+    write(folder/"Q-warm-ranking.json",dict(examples=values,comparable_within_origin_pairs=pairs,correct=match,ties=ties,
+        Q_warm=learner.counts["warm_Q"],physics_substeps_added=0,optimizer_updates_added=0,
+        scope="same-low completed student paths in prefill; old teacher histories do not enter online Q"))

@@ -1,0 +1,80 @@
+{
+  "source": "MM05 physical telemetry sample and MM06 column schema; estimate, not actual future disk consumption",
+  "inherited_samples": {
+    "M05-BC": {
+      "block": "/root/autodl-tmp/mm05-20261202/D/main/M05-BC/1701/block2",
+      "sample_chunks": [
+        20,
+        200,
+        500,
+        900,
+        1200,
+        1700,
+        2000
+      ],
+      "raw_sample_episodes": 12,
+      "bytes_per_control": {
+        "native-*": 2510.6311383928573,
+        "rows.npz": 4314.820870535715,
+        "behavior.pt": 2142.01953125,
+        "collected.pt": 719.2762276785714,
+        "raw_episode": 8946.316514781063
+      }
+    },
+    "M05-RL": {
+      "block": "/root/autodl-tmp/mm05-20261202/D/main/M05-RL/1701/block2",
+      "sample_chunks": [
+        20,
+        200,
+        500,
+        900,
+        1200,
+        1700,
+        2000
+      ],
+      "raw_sample_episodes": 21,
+      "bytes_per_control": {
+        "native-*": 3035.061941964286,
+        "rows.npz": 4298.640625,
+        "behavior.pt": 2142.01953125,
+        "collected.pt": 563.4347098214286,
+        "raw_episode": 8966.567402245451
+      }
+    },
+    "M05-CUR": {
+      "block": "/root/autodl-tmp/mm05-20261202/D/main/M05-CUR/1701/block2",
+      "sample_chunks": [
+        20,
+        200,
+        500,
+        900,
+        1200,
+        1700,
+        2000
+      ],
+      "raw_sample_episodes": 12,
+      "bytes_per_control": {
+        "native-*": 2069.6077008928573,
+        "rows.npz": 4330.60546875,
+        "behavior.pt": 2142.01953125,
+        "collected.pt": 735.34765625,
+        "raw_episode": 8960.340135261195
+      }
+    }
+  },
+  "MM06_uncompressed_memmap_bytes_per_decision": 3100,
+  "first_two_blocks_decisions": 9437184,
+  "estimated_first_two_blocks_GiB": [
+    175.9036269892278,
+    248.54985646117004
+  ],
+  "assumptions": [
+    "MM06 corrected data pays compressed rows 4096..8192 B/control",
+    "MM05 average frames/deltas/queue bytes; 1..1.5x overhead on delta/queue/head",
+    "5/6 to all controls have equivalent full raw episodes; restored suffixes are delta-linked"
+  ],
+  "excluded": [
+    "WM, helper fits, dev/formal/camera videos and filesystem overhead"
+  ],
+  "free_GiB": 974.5516624450684
+}

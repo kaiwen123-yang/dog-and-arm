@@ -239,15 +239,28 @@ def teacher_video():
     write(out.with_suffix(".json"),rec)
 
 
+def common_video():
+    suites=[read(location("common","H06-common",s,1)/"cases.json") for s in SEEDS]
+    candidates=[p for suite in suites for p in suite["cases"]]
+    chosen=max(candidates,key=lambda p:(read(p)["ordered_event_count"],read(p)["peak_continuous_settle_s"],
+                                      read(p)["constraint_valid_grip_open_deg"],-candidates.index(p)))
+    out=ROOT/"F/videos/common-bc-half1-dev.mp4"
+    rec=video(out,chosen,"H06 common BC 4096 updates","common-parent development")
+    rec.update(selection="Deepest ordered prefix in the first 4 frozen nominal tasks per seed; ties use legal settle, constraint-valid angle, then registered order.",
+               evaluated_cases=len(candidates),formal_evaluation=False,student_all_23=True)
+    write(out.with_suffix(".json"),rec)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("role",choices=["common","dev","iql","first","decision","final","history","teacher-video"])
+    parser.add_argument("role",choices=["common","dev","iql","first","decision","final","history","teacher-video","common-video"])
     parser.add_argument("--seed",type=int,choices=SEEDS)
     parser.add_argument("--block",type=int,default=1)
     parser.add_argument("--method")
     parser.add_argument("--policy",type=Path)
     args=parser.parse_args()
     if args.role=="teacher-video":return teacher_video()
+    if args.role=="common-video":return common_video()
     if args.role=="first":return first_checks()
     if args.role in ("decision","final","history"):
         from scripts.multimodal.mm06_eval_selection import decision,final,history

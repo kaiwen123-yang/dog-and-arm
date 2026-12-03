@@ -21,7 +21,7 @@ SOURCE='ssh://git@ssh.github.com:443/kaiwen123-yang/dog-and-arm.git'
 SESSION='dog-arm-mm06-20261203'
 START='cd '+str(REPO)+' && bash scripts/multimodal/mm06_session.sh '
 DOCS=['DAILY_WORK_LOG.md','PROJECT_STATE.md','prompts/NEXT_RUN.txt',str(REPORT.relative_to(REPO))]
-PATTERNS=['A/clock.json','A/members.json','A/fixed-histories/*.json','A/*manifest*.json','A/features/*/ready.json','A/*/*fixed*.json','A/*estimate*.json',
+PATTERNS=['A/clock.json','A/teacher-observation.json','C/start-check/*.json','F/resources/main-disk-estimate.json','A/members.json','A/fixed-histories/*.json','A/*manifest*.json','A/features/*/ready.json','A/*/*fixed*.json','A/*estimate*.json',
  'B/interface/*.json','B/interface/anchors/*.json','B/action-map-v1.json','C/reward-v2.json','C/IQL/*/complete.json',
  'H06-common/*/*.json','D/teacher/ready.json','D/teacher/*/look.json','D/main/*/*/block*/complete.json',
  'D/main/*/*/block*/progress.json','D/main/*/*/block*/fault.json','D/main/*/*/block*/quanta/*.json',
@@ -135,6 +135,23 @@ def artifacts(m,label):
                  'teacher':'D/teacher','WM':'E/{seed}','IQL':'C/IQL/{seed}','queue':'F/queue.json','resource_series':'F/resources.jsonl',
                  'asset_index':str(asset) if asset else None,'asset_index_sha256':digest(asset) if asset else None})
     write(DEST/'manifest.json',manifest)
+    B=get(R/'B/interface/frozen.json',{})
+    E={str(seed):dict(fit=get(R/f'E/{seed}/fit.json'),coverage=get(R/f'E/{seed}/collection/sealed.json'),
+                      screen=get(R/f'E/{seed}/screen.json')) for seed in [1701,1702,1703]}
+    roles=collections.Counter();counts=collections.Counter()
+    for suite in (F/'eval').glob('*/*/*/block*/cases.json'):
+        record=read(suite);role=suite.relative_to(F/'eval').parts[0]
+        roles[role]+=record['physics_substeps'];counts[role]+=record['denominator']
+    unknown={k:read(k) for k in R.glob('D/main/*/*/block*/fault.json')}
+    write(DEST/'ledger.json',dict(at=a['at'],main=a['main_chains'],committed_main_decisions=a['main_retained_decisions'],
+          common_BC=a['common_BC'],engineering_teacher=dict(attempts=a['teacher_attempts'],complete=a['teacher_finished'],
+               actual_confirmed_substeps=a['teacher_actual_substeps_lower_bound']),
+          local_anchors=dict(total=B.get('anchor_count'),complete=B.get('complete_anchors'),retained_substeps=B.get('paid_substeps'),
+               interrupted_substeps_upper_bound=B.get('unknown_max_substeps')),
+          restoration=dict(comparisons=len(B.get('restore_checks',[])),substeps=sum(c.get('paid_substeps',0) for c in B.get('restore_checks',[]))),
+          closed_eval_suite_cases=counts,closed_eval_suite_substeps=roles,
+          E=E,IQL={str(s):get(R/f'C/IQL/{s}/complete.json') for s in (1701,1702,1703)},
+          unknown_main_transactions={str(k):v for k,v in unknown.items()},heldout_denominator=a['heldout']))
     p=read(R/'F/origin.json')
     b=get(R/'B/interface/frozen.json',{})
     formal=get(F/'formal.json')
@@ -160,6 +177,11 @@ def artifacts(m,label):
         report+=f"48 个局部锚点有 {b.get('complete_anchors')} 个完整对照。第一次快照恢复异常涉及其余锚点，计费的不确定上限为 {b.get('unknown_max_substeps',0):,} 个物理子步。\n\n"
         report+=f"最终执行接口选择与锚点计费见 receipts/B/interface/frozen.json。已保留的局部响应支付 {b.get('paid_substeps','NA')} 子步。\n\n"
     if a['outstanding_faults']:report+='待恢复的作业为 '+', '.join(a['outstanding_faults'])+'。\n\n'
+    first=[get(F/f'eval/common/H06-common/{seed}/block1/cases.json') for seed in [1701,1702,1703]]
+    if all(first):
+        report+=f"共同 BC 第一段原生开发合计 {sum(x['event_reach_counts'][0] for x in first)}/12 到站，{sum(x['settled'] for x in first)}/12 停稳，{sum(x['success'] for x in first)}/12 完整成功。\n\n"
+    teacher=get(R/'A/teacher-observation.json',{})
+    if teacher:report+='腕部有效曝光与各阶段监督行数见 receipts/A/teacher-observation.json。\n\n'
     report+=('三方法共享各自种子的 H06 父包。前两块登记总额 9,437,184 个学生决策。延续和接触模型增强服从同块进展及配对验证。\n\n'
           '[逐案成绩](../results/multimodal/mm06_20261203/all_case_results.jsonl) · [预算](../results/multimodal/mm06_20261203/budget.json) · '
           '[恢复位置与命令](../results/multimodal/mm06_20261203/manifest.json) · [历史回执](../results/multimodal/mm06_20261203/mm05-readback/inventory.json)\n')
