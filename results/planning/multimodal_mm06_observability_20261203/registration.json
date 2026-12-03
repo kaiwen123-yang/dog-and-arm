@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "run_id": "MM06-OBS-20261203",
+  "registered_date_cst": "2026-12-03",
+  "status": "plan_registered_runtime_handoff_unconfirmed",
+  "source_commit": "bc8740ed9801fbc72676a54904e8c8d92736e39f",
+  "purpose": "在途保留旧MM06，优先验证有效观察、连续起点及同接口BC/DAgger；不是宣告新版已运行",
+  "plan": "docs/MM06_OBSERVABILITY_REDIRECT_20261203.md",
+  "report": "reports/MM06_OBSERVABILITY_REVIEW_20261203.md",
+  "continue_prompt": "prompts/MM06_RUNNING_REDIRECT.txt",
+  "current_run": {
+    "run_id": "MM06-20261203",
+    "ssh_alias": "d54",
+    "code": "/root/autodl-tmp/dog-and-arm-mm06",
+    "output": "/root/autodl-tmp/mm06-20261203",
+    "tmux": "dog-arm-mm06-20261203",
+    "registration": "results/planning/multimodal_mm06_20261203/registration.json",
+    "registration_sha256": "dab5ee35cd45f86256f76a340037b8ad435f6edc57b4eb75754cc13ff7e4663d",
+    "preserve_registration_bytes": true,
+    "snapshot_at_cst": "2026-12-03T13:51:15+08:00",
+    "snapshot_is_live_readback": false,
+    "retained_student_decisions_snapshot": 299776,
+    "retained_student_substeps_snapshot": 2991937,
+    "teacher_attempts_snapshot": 48,
+    "teacher_successes_snapshot": 48,
+    "common_BC_updates_per_seed_snapshot": 8192,
+    "finished_main_blocks_snapshot": 0,
+    "formal_denominator_snapshot": null,
+    "heldout_denominator_snapshot": null,
+    "unretained_student_decisions_snapshot_interval": [
+      10,
+      512
+    ],
+    "runtime_hold_performed_by_this_chat": false,
+    "runtime_stopped_by_this_chat": false,
+    "next_required_action": "running executor reads actual queue/progress/full/receipts/budget and records all paid/retained/unknown costs"
+  },
+  "handoff": {
+    "supersedes": "future old main/auxiliary learning admissions; not historical definitions or paid costs",
+    "existing_method_hold_file": "F/method-holds.json",
+    "hold_methods": [
+      "M06-BC",
+      "M06-RL",
+      "M06-CUR",
+      "M06-CUR-WM"
+    ],
+    "merge_rule": "atomic read-merge-replace, preserve existing keys, retry if concurrent modification",
+    "holds_scope": "new train-* admissions only",
+    "auxiliary_jobs_not_covered": [
+      "teacher",
+      "prep/common",
+      "dev",
+      "world",
+      "iql",
+      "decision",
+      "world-admission",
+      "first-success",
+      "formal"
+    ],
+    "global_pause_cli_exists_at_source": false,
+    "already_admitted_quantum_decision_cap": 8192,
+    "allow_inflight_natural_checkpoint_exit": true,
+    "force_kill": false,
+    "active_training_source_hot_patch": false,
+    "minimal_auxiliary_admission_patch_if_needed": "scoped scheduler-only change after live worker-adoption review; keep existing workers monitored; record patch SHA",
+    "receipt_states": [
+      "requested",
+      "old_admissions_held",
+      "old_work_drained",
+      "new_work_started"
+    ],
+    "required_receipt_fields": [
+      "actual_time_cst",
+      "old_source_sha",
+      "old_registration_sha256",
+      "holds_before_after",
+      "active_ready_jobs",
+      "last_full_checkpoints_with_hashes",
+      "paid_retained_unknown",
+      "auxiliary_status",
+      "old_unspent_budget_suspended",
+      "new_source_data_low_action_sensor_ABI",
+      "new_start_command_and_receipt"
+    ],
+    "old_unspent_budget_auto_carryover": false,
+    "publication_alone_changes_remote_execution": false
+  },
+  "new_runtime": {
+    "suggested_code": "/root/autodl-tmp/dog-and-arm-mm06-obs",
+    "suggested_output": "/root/autodl-tmp/mm06-obs-20261203",
+    "suggested_tmux": "dog-arm-mm06-obs-20261203",
+    "check_existing_identity_before_create_or_resume": true,
+    "explicit_run_root_required": true,
+    "start_resume_status_commands": "not implemented by this publication; execution session implements and verifies before reporting",
+    "separate_namespace": true,
+    "reuse_native_judge_sensor_teacher_core": true,
+    "no_changes_to_NX_or_other_jobs": true
+  },
+  "physics": {
+    "mujoco_version": "3.3.0",
+    "physics_dt_s": 0.002,
+    "control_dt_s": 0.02,
+    "camera_dt_s": 0.1,
+    "physical_channels": 23,
+    "high_level_dimensions": 9,
+    "high_level_order": [
+      "body_vx_m_s",
+      "body_wz_rad_s",
+      "arm_target_1",
+      "arm_target_2",
+      "arm_target_3",
+      "arm_target_4",
+      "arm_target_5",
+      "arm_target_6",
+      "jaw_target"
+    ],
+    "judge_events": 12,
+    "judge_unchanged": true,
+    "frame0_original_home": true,
+    "final_original_stow_home": true,
+    "stance_xy_tolerance_m": 0.01,
+    "stance_yaw_tolerance_deg": 1.0,
+    "net_door_force_limit_N": 6.0,
+    "grasp_tolerance_m": 0.005,
+    "original_stage_time_limits_retained": true,
+    "low_controller": "LocalVelocityTeacher command interface; MM03-local-vx-wz-v1 as source reference; new identity after adapter validation",
+    "actual_low_integrator_update_s": 0.002,
+    "leg_wheel_targets_emit_and_hold_s": 0.02,
+    "dynamic_bias_update_s": 0.002,
+    "actual_low_and_shadow_teacher_state_separate": true,
+    "teacher_or_student_via_same_actual_9D_executor": true,
+    "old_World_step_None_is_new_same_interface_teacher": false,
+    "new_reward_control_changes_this_stage": false
+  },
+  "distribution": {
+    "version": "continuous_pose_independent_appearance_v1",
+    "canonical_origin": "tr_nominal canonical parking initial state per door side; do not add tr_offset/tr_load offsets",
+    "tasks": [
+      "pull15",
+      "pull25",
+      "push15",
+      "push25"
+    ],
+    "balanced_tasks": true,
+    "dx_m": [
+      -0.04,
+      0.04
+    ],
+    "dy_m": [
+      -0.04,
+      0.04
+    ],
+    "yaw_deg": [
+      -4.0,
+      4.0
+    ],
+    "sampling": "independent uniform draws once per episode",
+    "root_seeds": {
+      "train": 2026120301,
+      "development": 2026120302,
+      "test": 2026120303
+    },
+    "independent_streams": [
+      "pose",
+      "appearance",
+      "physics"
+    ],
+    "appearance": {
+      "door_color_independent_of_pose_and_task": true,
+      "floor_texture": "non-identifying repeatable random texture",
+      "lighting_texture": "bounded, recorded and independent"
+    },
+    "physics_stage1": "original nominal door and friction; later one-factor bounded changes only after teacher feasibility",
+    "domain_shrink_requires_new_version_and_original_domain_failure_report": true,
+    "split_unit": "physical initial-state draw and all episode/view/augmentation/suffix siblings",
+    "formal_old_scenes_train_allowed": false,
+    "test_selection_usage_allowed": false,
+    "requested_invalid_attempted_succeeded_labelled_counts_separate": true
+  },
+  "observation": {
+    "primary": "physically executed sustained wrist look from original home through approach/settle",
+    "static_pose_candidates_per_side_cap": 6,
+    "dynamic_pose_combinations_cap": 2,
+    "teacher_may_use_true_geometry_for_demonstrations": true,
+    "V_ANA_true_phase_arm_override_allowed": false,
+    "resolutions": [
+      64,
+      128,
+      256
+    ],
+    "first_new_resolution": 128,
+    "upsampling_counts_as_new_sensor_information": false,
+    "estimator_selection_data": "development stream only; formal test sealed",
+    "measurements": [
+      "original_home_visibility",
+      "post_look_coverage",
+      "approach_early_mid_late",
+      "settle",
+      "pregrasp",
+      "both_sides",
+      "pose_bins",
+      "unseen_appearance",
+      "depth_validity",
+      "exposure_age",
+      "longest_unobserved_gap",
+      "position_bias",
+      "xy_p50_p95",
+      "yaw_p50_p95",
+      "handle_3d_p50_p95"
+    ],
+    "invalid_frames_dropped_from_coverage_denominator": false,
+    "existing_visible_label": "handle-site centre projection plus 3x3 depth agreement; not semantic whole-target visibility",
+    "optional_front_camera": "one finite RGB feasibility branch within prefix budget if wrist candidates fail; declared nominal extrinsics/latency, independent sensor ABI; not assumed RGB-D or hardware-verified"
+  },
+  "methods": [
+    {
+      "id": "O-ANA",
+      "name": "privileged recurrent BC/DAgger with analytic low",
+      "policy_seeds": [
+        1701,
+        1702,
+        1703
+      ],
+      "privileged": true,
+      "input": "deployable history plus true relative geometry/progress and explicitly declared non-action teacher context",
+      "not_deployable_score": true
+    },
+    {
+      "id": "V-ANA",
+      "name": "visual learned high-level plus analytic low, no teacher takeover",
+      "policy_seeds": [
+        1701,
+        1702,
+        1703
+      ],
+      "privileged": false,
+      "input": "RGB-D, language, allowed proprioception and causal deployable execution history",
+      "not_same_method_as_historical_learned_low_student": true
+    },
+    {
+      "id": "V-P6",
+      "name": "visual estimation plus engineering controller",
+      "policy_seeds": [
+        1701
+      ],
+      "privileged": false,
+      "conditional_on": "all runtime geometry/contact/phase dependencies enumerated and replaced by allowed sensing/estimation; otherwise label partially privileged diagnostic",
+      "not_pure_learned_actor": true
+    }
+  ],
+  "teacher_and_DAgger": {
+    "causal_shadow_advanced_on_actual_student_substeps": true,
+    "single_frame_teacher_reinitialization_allowed": false,
+    "P6_phase_equals_judge_event_index": false,
+    "label_fields": [
+      "expert_vx_wz_SI",
+      "expert_arm_jaw_targets",
+      "high9_valid",
+      "shadow_low16_valid",
+      "actual_executor_feasible",
+      "invalid_reason",
+      "teacher_context_identity"
+    ],
+    "report_validity_by_stage": true,
+    "report_teacher_failure_before_judge": true,
+    "silent_teacher_failure_reset_allowed": false,
+    "snapshot_preferred": "pre-query; post-query pending snapshots must save and consume pending label/context exactly once",
+    "save_states": [
+      "actual_low_state",
+      "teacher_shadow_state",
+      "native_state",
+      "camera_exposure",
+      "policy_hidden",
+      "action_reference",
+      "RNG",
+      "dataset_cursor",
+      "optimizer",
+      "pending_query_and_transactions"
+    ],
+    "forbidden_oracle_action_answer_inputs": [
+      "teacher.q_arm",
+      "Arm.command",
+      "expert9",
+      "expert_next_reference"
+    ],
+    "main_collection": "student driven; teacher queried for labels",
+    "optional_intervention": "explicit separate training-only identity and cost; disabled during no-takeover evaluations",
+    "stage_balanced_sampling": true,
+    "full_memory_not_reset_per_phase_or_chunk": true,
+    "first_seed_pilot_before_all_seeds": 1701,
+    "old_replay_as_new_low_Q_data": false
+  },
+  "actor_input_restrictions": {
+    "V_ANA_forbidden": [
+      "episode_total_time",
+      "absolute_frame_counter",
+      "true_world_xy",
+      "true_world_yaw",
+      "true_door_angle",
+      "true_handle_pose",
+      "true_wheel_load",
+      "judge_phase",
+      "true_reward",
+      "teacher_reference_or_action"
+    ],
+    "allowed_time_features": [
+      "actual_dt",
+      "camera_exposure_age"
+    ],
+    "auxiliary_true_geometry_phase": "training targets only",
+    "H06_reuse": "architecture and validated causal/restoration tools; new task heads and new-train-only normalization; any weight reuse explicitly identified"
+  },
+  "gates": {
+    "A": {
+      "near_station_xy_p95_m": 0.005,
+      "near_station_yaw_p95_deg": 0.5,
+      "operation_handle_xyz_p95_m_target": 0.005,
+      "threshold_kind": "engineering margin, neither theoretical necessity nor full-task sufficiency",
+      "coverage_and_closed_loop_required": true,
+      "original_home_missing_view_reported_not_claimed_estimable": true
+    },
+    "teacher_feasibility": {
+      "nav_settle_successes_target": 46,
+      "nav_settle_attempts": 48,
+      "full_successes_target": 58,
+      "full_attempts": 64,
+      "local_evidence_based_repair_cap": 2,
+      "all_attempts_within_total_caps": true
+    },
+    "B": {
+      "oracle_nav_settle_target": 0.9,
+      "oracle_full_success_gap_to_matched_teacher_max_pp": 10,
+      "navigation_can_enable_visual_navigation_before_full_oracle_pass": true,
+      "failure_does_not_prove_only_bug": true
+    },
+    "C": {
+      "visual_nav_settle_target": 0.9,
+      "conditional_grasp_target": 0.8,
+      "grasp_start_sources": [
+        "teacher_settled",
+        "actual_upstream_student_exit"
+      ],
+      "also_report_joint_end_to_end_success": true
+    },
+    "RL_reopen": {
+      "new_domain_visual_full_success_target": 0.3,
+      "seeds_passing_minimum": 2,
+      "seeds_total": 3,
+      "all_four_tasks_have_success": true,
+      "frozen_protocol_and_independent_reloads": true,
+      "next_reliability_milestone": 0.5,
+      "new_registration_required": true
+    },
+    "bounded_failure_exit": "record failed gate; keep informative Oracle/offline work; no automatic extra estimator/visual long run. Exception to metric target requires matched closed-loop evidence and explicit finite amended allocation."
+  },
+  "budgets": {
+    "counts_are_caps_not_spend_targets": true,
+    "failed_interrupted_replacement_work_counted": true,
+    "prefix": {
+      "attempts_cap": 192,
+      "substeps_per_attempt_cap": 10000,
+      "P6_original_low_diagnostic_attempts_included_cap": 16
+    },
+    "teacher": {
+      "initial_full_attempts": 512,
+      "full_attempts_cap": 2048,
+      "per_attempt_native_substeps_cap": 100000,
+      "feasibility_first_64_included": true,
+      "throughput_first_16_to_24_included": true
+    },
+    "perception": {
+      "configurations_cap": 3,
+      "updates_per_config_cap": 4096,
+      "updates_total_cap": 12288
+    },
+    "main_supervision": {
+      "methods": 2,
+      "seeds": 3,
+      "initial_BC_per_method_seed": 4096,
+      "DAgger_rounds_cap": 4,
+      "updates_per_round": 2048,
+      "updates_total_cap": 73728
+    },
+    "DAgger_collection": {
+      "per_method_seed_round_episode_attempts_cap": 128,
+      "per_method_seed_round_student_decisions_cap": 262144,
+      "stop_at_first_cap": true,
+      "student_decisions_total_cap": 6291456,
+      "expert_queries_and_interventions_separately_counted": true
+    },
+    "development": {
+      "early_checkpoints_per_method_seed": 4,
+      "cases_per_early_checkpoint": 32,
+      "last_checkpoint_cases": 128,
+      "full_attempts_total_cap": 1536
+    },
+    "conditional_grasp": {
+      "methods": 2,
+      "seeds": 3,
+      "origins": 2,
+      "attempts_per_origin": 64,
+      "suffix_attempts_total_cap": 768
+    },
+    "frozen_evaluation": {
+      "learned_methods_new_and_legacy_attempts_cap": 720,
+      "engineering_new_and_legacy_attempts_cap": 120,
+      "legacy_heldout_conditional_cap": 48,
+      "reload_and_first_success_attempts_cap": 24,
+      "total_attempts_cap": 912
+    },
+    "RL_updates": 0,
+    "Q_updates": 0,
+    "IQL_updates": 0,
+    "WM_updates": 0,
+    "teacher_or_suffix_or_eval_steps_not_counted_as_main_training": true,
+    "physical_timeouts": "original episode/phase limits retained; prefix budget truncation separately labelled, not fabricated judge failure",
+    "global_wall_clock_deadline": null,
+    "wall_clock_kill": false,
+    "finish_time_rate_control": false
+  },
+  "evaluation": {
+    "development_distinct_initial_draws": 128,
+    "development_draws_per_task": 32,
+    "new_test_distinct_initial_draws": 100,
+    "new_test_draws_per_task": 25,
+    "shared_initial_draws_across_methods_and_seeds": "paired comparisons; repeated draws are not independent extra samples",
+    "new_test_open_rule": "freeze all selected candidates, observation/interface and protocol before single opening",
+    "legacy_public_cases_per_candidate": 20,
+    "legacy_heldout_conditions": 16,
+    "legacy_heldout_open_rule": "same visual family at least 2/3 seeds have public full success reproduced; freeze all candidates and protocol; open once",
+    "not_run_value": null,
+    "selection_priority": [
+      "full_success",
+      "ordered_events",
+      "settle_success"
+    ],
+    "report_counts_intervals_by_seed_task_domain": true,
+    "full_success_requires": "original frame0 through all original 12 ordered events, no reset or teacher takeover",
+    "V_ANA_name_in_every_result": true,
+    "first_success": "save same-run raw trajectory/weights/synchronized continuous video immediately; 3 independent reloads and all four tasks; include all attempts"
+  },
+  "resources": {
+    "requested_cpu_cores": 25,
+    "requested_gpu_memory_GB": 96,
+    "native_pool_cap": 18,
+    "support_cpu_nominal": 7,
+    "heavy_gpu_tasks_initial": 2,
+    "heavy_gpu_tasks_cap": 3,
+    "transient_gpu_reserve_GiB": 12,
+    "reserve_live_old_jobs_and_other_projects_first": true,
+    "example_native_allocation": {
+      "look_or_eval": 6,
+      "teacher": 6,
+      "student": 6
+    },
+    "logical_work_packages": [
+      "look/perception",
+      "sampler/teacher",
+      "oracle/visual",
+      "evaluation/video",
+      "resource/restoration",
+      "publication"
+    ],
+    "stream_data_shards": true,
+    "load_all_historical_arrays_into_RAM": false,
+    "measure_waits": [
+      "native",
+      "render",
+      "IPC",
+      "batch_ready",
+      "optimizer",
+      "checkpoint",
+      "IO"
+    ],
+    "measure_full_teacher_throughput_before_scaling": true,
+    "fill_GPU_by_unrelated_training_or_UTD_increase": false
+  },
+  "delivery": {
+    "normal_git_push_and_remote_readback": true,
+    "do_not_edit_auto_written_report_or_NEXT_RUN_from_parallel_planner": true,
+    "large_assets_stay_AutoDL_with_restore_manifest": true,
+    "additional_user_PC_archive": false,
+    "hardware_motion_commands": 0,
+    "required_small_artifacts": [
+      "handoff receipt",
+      "runtime ABI manifest",
+      "data draw/split registry",
+      "per-stage visibility and estimator results",
+      "teacher and DAgger validity reports",
+      "per-case outcomes",
+      "paid/retained/unknown ledger",
+      "resource windows",
+      "video sidecars",
+      "resume commands after actual verification"
+    ]
+  }
+}

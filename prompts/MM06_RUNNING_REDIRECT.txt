@@ -1,0 +1,44 @@
+这是给当前正在运行 MM06 的 Codex 会话的接续指令，不是另开第二个旧 MM06，也不是让你立即强杀重跑。请在保留所有已付工作、检查点和身份的前提下，将后续研究主线转到“有效观察＋连续随机起点＋同接口 BC/DAgger”。用户已明确当前任务正在进行中；此前启动词中“尚未启动”“必须先跑完两块”的要求由本次接续修订覆盖。
+
+先从独立、不会热改活跃源码的位置读取 GitHub 最新 main 的：
+1. docs/MM06_OBSERVABILITY_REDIRECT_20261203.md（当前权威执行修订）。
+2. results/planning/multimodal_mm06_observability_20261203/registration.json。
+3. reports/MM06_OBSERVABILITY_REVIEW_20261203.md 和同目录复算JSON/source_snapshot。
+4. AGENTS.md、PROJECT_STATE.md 中 mm06-observability-redirect-20261203 段。
+原 docs/MULTIMODAL_MM06_EXECUTION_20261203.md、原 registration 和原 MM06_START 下方正文保留为历史身份。旧自动实况段报告已发生的进度，不恢复旧预算继续准入的优先级。
+
+一、先处理正在运行的工作，禁止盲目 pull 热改训练文件。
+旧工作树 /root/autodl-tmp/dog-and-arm-mm06，输出 /root/autodl-tmp/mm06-20261203，tmux dog-arm-mm06-20261203。先只读核对现场代码/改动、PID与命令、F/queue.json、各链progress/full/quantum回执、预算和未消费事务、world/IQL等辅助状态。Git发布快照13:51只证明48教师、3个共同父和299,776保留主学生决策，不是当前实时值。NX、其他工作树和作业独立保护。
+
+现成F/method-holds.json能动态阻止新train-*准入。核对现场代码后，原子合并 M06-BC、M06-RL、M06-CUR、M06-CUR-WM 四个方法的hold理由，保留已有hold条目，防止并发覆盖。让已准入量子正常完成并保存全状态；原实现单量子至多8,192决策，不需补齐完整524,288工作块，更不必补完原2,202万预算。不要kill -9、不要墙钟timeout、不要伪造complete文件或删除checkpoint。
+
+注意：method-hold不是全局暂停，不挡teacher/prep/common/dev/world/IQL/decision/admission/formal/first-success。若现场已有这些任务，按任务逐一收束到真实可恢复边界；确需禁止辅助新准入而现成机制不支持，就在审查接管已有worker行为后做最小调度准入开关，记录补丁，不混改算法。mm06_session.sh只有start/resume/status，没有现成pause/drain。不要编造调用已经成功。
+
+原 results/planning/multimodal_mm06_20261203/registration.json 的SHA256必须保持 dab5ee35cd45f86256f76a340037b8ad435f6edc57b4eb75754cc13ff7e4663d；它受恢复身份校验。保留旧Actor/Q/优化器/replay/RNG/环境相机/hidden/filter/BC cursor/未消费事务，已付、保留、未知分列，中断和替代成本不清零。原剩余预算记suspended，不自动转成新额度。队列和publisher有mtime热重载，不在活跃工作树直接覆盖算法模块。
+
+在新输出中写现场handoff回执，明确requested、old_admissions_held、old_work_drained、new_work_started分别何时有证据；登记各链最后checkpoint和hash、旧最终已付/未知计数、辅助任务和未消费预算状态。没有回执不要声称已切换。
+
+二、从独立身份接续，不丢掉可复用成果。
+建议新代码 /root/autodl-tmp/dog-and-arm-mm06-obs，新输出 /root/autodl-tmp/mm06-obs-20261203，独立分支/session；先核已有目录身份。新模块显式接收ROOT，不以monkey-patch让旧模块偷偷写回MM06。复用原生仿真、裁判、相机、P6和保存/统计工具，H06去钟/持续记忆结构可以保留。旧48条和共同父作为旧设定基线；新任务头/归一化按新训练数据训练，权重复用明示。旧learned-low replay不得作为新analytic-low的Q/动力学数据。
+
+三、并行推进三个主工作包，实际采集和学习，不只交新的审计。
+A：保持原frame0 home，在停车点真实抬头后持续覆盖驶近与停稳，连续过渡到预抓。最多每侧6个运动学候选、2套动态候选；检查碰撞、限位、四轮支撑、相机覆盖及原判。不能只用J5短脉冲或静态preview宣布有效。用真实RGB-D＋本体历史估计相对站位xy/yaw和把手位置；按阶段/门侧/起点/外观报告覆盖、无效深度、偏差和p95。64作基线、先试128、必要时256，最多3配置×4,096更新；选型只用开发流，不提前打开测试。近停车5mm/0.5°是工程目标，非所有算法理论必要条件。腕姿态无解时才做有限、明示外参假设的前视RGB分支，不能擅自增加普通M1未证实的深度。
+B：以tr_nominal两门侧的标称停车初态为中心，每回合连续采dx/dy±4cm、yaw±4°，四任务均衡；不是3场景各加微小噪声。pose、appearance、physics用独立流，门色与起点解绑；先保持主要动力学标称，再按证据逐项加入摩擦/门参数。整episode/物理初态及其重渲染、增广、后缀同分区，train/dev/test根种子2026120301/02/03。先约48案同接口驶近停稳验证，首64完整教师检查任务过渡；全部尝试占分母。首批512、最多2,048完整教师尝试，含16–24条真实渲染/保存吞吐测量。流式供数，GPU不用等采完所有示范。
+C：采用P6高层＋LocalVelocityTeacher解析低层，先特权O-ANA做BC/DAgger，再视觉V-ANA。高层9D＝vx/wz＋六臂目标＋夹爪，全部分支经同一个实际执行器到原23通道。actual_low与shadow_teacher的积分器分开：actual只跟实际施加请求，每2ms推进内部状态；腿轮目标仍只在20ms边界生成并保持，bias按原每2ms语义。不要用旧World.step(None)或直接执行shadow23D伪装同接口教师。
+
+DAgger复用已有每2ms随真实学生轨迹推进的有状态影子教师，不在任意单帧new teacher/仅设置phase。P6的13阶段和judge的12事件不能整数互换。完整保存阶段计时、站位/门角/臂参考、PI/IK等状态；pre-query优先，post-query/pending快照恢复直接消费原label/context，不再before()推进一次。分阶段报告标签查询/有效率/教师先失败，区分shadow low16越界、高9标签失效和actual executor不可行。不得静默清teacher.failure。
+
+Oracle只用于诊断，允许登记的真相对几何/阶段和因果历史；禁止把teacher.q_arm、Arm.command、expert9、下一参考等动作答案喂进去。视觉输入只用合法RGB-D、语言、本体、前动作/实际执行状态和全回合因果GRU，去掉总时钟/绝对帧号，真几何/phase只作辅助训练标签。老师按真phase保持观察姿态只可用于示范；运行时真phase锁臂属于特权工程辅助，不能算V-ANA。V-ANA的成绩名始终为“视觉学习高层＋解析低层、无教师接管”，与旧全学习低层纯学生分开。
+
+先1701试通同接口和一轮纠正，随后另两seed并行。两方法×3seed，每支初始BC4,096＋最多4轮DAgger×2,048更新，总监督上限73,728。每轮最多128回合尝试或262,144有效学生决策，以先到者为准；总主学生上限6,291,456。按阶段和偏差均衡，保留完整教师后缀，避免驶近样本压倒其他阶段。当前阶段新增RL/Q/IQL/WM优化均为0。Oracle导航通过就可并行视觉导航；Oracle全程未好不能自动推断只有bug。
+
+四、评测、资源和交付。
+导航＋停稳目标90%；条件抓持目标80%，分别测教师停稳态和学生真实上游出口，报告上游未达及联合全链成功。新100起点测试在候选与协议冻结后一次开启；开发128起点和旧20公开回归分开，旧16保留集按登记门槛封存，未开记NA。新域视觉完整成功至少30%、至少2/3seed复现且四任务都有成功后，再新登记恢复RL/WM，50%为后续可靠性里程碑；不自动继续旧预算。A额度用完仍无有效观测/短闭环，记录未通过并保留Oracle定位，不无限加配置/长跑。所有局部修正计入已有额度，预算不是必须烧完的目标。
+
+共享最多18个native worker，扣除旧任务收束和其他作业占用；典型6观察/评测＋6教师＋6学生，空闲动态回补。其余CPU做渲染、批量推理、数据和保存；2个重GPU任务起步、按实测峰值与至少12GiB余量扩到最多3个，不开9个或6个各自满配学习器。记录physics/render/IPC/batch/optimizer/checkpoint/IO等待，不用无关UTD填显存。
+
+原native3.3.0、2/20/100ms、原23执行和12事件、支撑/zone/10mm/1°/6N/5mm及阶段时限不变。另报门角、力峰值/RMS/冲量、TCP和支撑诊断；6N早停后的轨迹是截断，不能冒充本可完成。真实Piper/M1运动0，实机由用户择时。
+
+首次V-ANA从原home无接管完成12事件，立即保存同回合权重、原轨迹、原速总览＋同步腕视视频；独立重载3次公布全部结果，再查同包四任务。每个阶段保存每案结果、paid/retained/unknown、版本和恢复清单，实际验证后写start/resume/status命令。GitHub普通推送并读回；大数组/权重留AutoDL。不要给后台设置完成时间、deadline、墙钟强杀或赶时刻调速，推送后不要在用户电脑/桌面/H盘额外归档。
+
+优先回复现场核对后的真实进度、已准入任务如何正常收束、哪条观察/教师/学习工作已经实际开始；不要把仅拉到新文档写成切换成功，也不要再只提交一份计划后结束。

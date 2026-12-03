@@ -1,5 +1,7 @@
 # MM06：有效观察、稳定执行与保留技能的完整任务学习
 
+> 运行中接续修订：MM06已经启动。后续准入与研究顺序以 [MM06_OBSERVABILITY_REDIRECT_20261203.md](MM06_OBSERVABILITY_REDIRECT_20261203.md) 为准；本文原方案/研究核读保留为历史依据，不要求继续旧大预算。原registration不修改，旧结果和成本保留。
+
 登记日期：2026-12-03，北京时间。实验依据固定为`74f8af7101c3d55e01a257bdc375f63928f32564`。**本文件是下一执行轮计划，尚未实施MM06训练/物理积分。** 配套[MM05审查](../reports/MULTIMODAL_MM05_REVIEW_20261203.md)、[研究依据](MM06_RESEARCH_BASIS_20261203.md)、[机器登记](../results/planning/multimodal_mm06_20261203/registration.json)、[启动词](../prompts/MM06_START.txt)。
 
 ## 1. 目标与本轮决策
