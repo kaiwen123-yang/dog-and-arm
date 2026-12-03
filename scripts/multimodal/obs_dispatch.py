@@ -93,7 +93,7 @@ def candidates(root):
                 if exists(d+'/train.json'):
                     add(f'dev-{method}-{s}-{i}','obs_eval',['dev',*args,'--workers',4],dev+'/score.json',4)
     applicable=['O-ANA','V-ANA'] if visual.get('admitted') else ['O-ANA']
-    if visual and all(exists(f'F/dev/{m}/{s}/r4/score.json') for m in applicable for s in SEEDS) and (
+    if visual and all(exists(f'F/dev/{m}/{s}/r{i}/score.json') for m in applicable for s in SEEDS for i in range(5)) and (
         not visual['admit_pilot'] or visual['admitted'] or exists('F/dev/V-ANA/1701/r1/score.json')):
         add('freeze','obs_eval',['freeze'],'F/frozen.json')
     if exists('F/frozen.json'):

@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from scripts.multimodal.obs_budget import read,put,digest,result_root
-from scripts.multimodal.obs_eval import SEEDS,TASKS,REG,REPO,locked,formal,frame_cases,run_suite,legacy_draw
+from scripts.multimodal.obs_eval import SEEDS,TASKS,REG,REPO,locked,formal,frame_cases,run_suite,legacy_draw,verify_freeze
 from scripts.multimodal.obs_video import render
 
 def repeat(root,policy,where,job):
@@ -19,7 +19,7 @@ def first(root):
         four.append(repeat(root,policy,base/f'{side}{g}',job))
     put(base/'checks.json',dict(reloads=results,four_nominal_tasks=four,sha256=a['sha256']))
 def finish(root,w):
-    frozen=read(root/'F/frozen.json');reports=[]
+    frozen=verify_freeze(root);reports=[]
     visual=[a for a in frozen['packages'] if a['method']=='V-ANA']
     eligible=[]
     for a in frozen['packages']:

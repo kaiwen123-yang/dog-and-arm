@@ -65,32 +65,48 @@ def candidates(root):
             for r in range(5):
                 p=root/f'F/dev/{m}/{s}/r{r}'
                 d=read(p/'score.json')
-                if not d:raise ValueError('Required development suite missing')
+                if not d or d['sha256']!=digest(path(root,m,s,r)):raise ValueError('Required development suite or exact deploy digest missing')
                 # The first 32 draws are the common selection panel at every checkpoint.
                 v=summarize(d['cases'][:32])
                 scores.append(((v['full'],v['events'],v['settle'],-r),r))
             rank,r=max(scores);policy=path(root,m,s,r)
             selected.append(dict(method=m,seed=s,round=r,rank=list(rank),policy=str(policy),sha256=digest(policy)))
     return selected
+def scientific_sources():
+    # Include the actual plant/judge, expert/numerical action, input and scoring definitions.
+    modules=['obs_native','obs_look','obs_actor','obs_frames','obs_training_data','obs_rollout','obs_rollout_worker',
+             'obs_estimator','obs_suffix_camera','obs_eval','obs_followthrough','obs_formal_teacher','obs_teacher','obs_learn']
+    paths=['scripts/multimodal/'+m+'.py' for m in modules]
+    paths+=['learning/multimodal/judge.py','scripts/multimodal/mm03_adapter.py','scripts/multimodal/correction_teacher.py',
+            'scripts/multimodal/mm03_b_physics.py','scripts/multimodal/collect_feasibility.py','scripts/p6_scene.py']
+    return {name:digest(REPO/name) for name in paths}
+def verify_freeze(root):
+    f=read(root/'F/frozen.json')
+    if not f or f['protocol']!=digest(REG) or f['sources']!=scientific_sources():raise ValueError('Frozen scientific code or protocol drift')
+    for name,sha in f['sensor_and_plant'].items():
+        if digest(root/name)!=sha:raise ValueError('Changed native estimator/observation/plant: '+name)
+    if f['look']!=look(root):raise ValueError('Changed frozen sustained-look selection')
+    return f
 def freeze(root):
     selected=candidates(root)
     if (root/'F/frozen.json').exists():return
     locked(root/'F/frozen.json',dict(packages=selected,protocol=digest(REG),look=look(root),
-           sources={p.name:digest(p) for p in sorted((REPO/'scripts/multimodal').glob('obs*.py'))},
+           sources=scientific_sources(),sensor_and_plant={n:digest(root/n) for n in
+           ['A/kinematic.json','A/selection.json','A/estimator-selection.json','B/native-models/pull.mjb','B/native-models/push.mjb']}, 
            selection='Same first 32 development draws for each checkpoint, full success then ordered events then settle, earliest tie. Final round additionally measured on all 128.'))
 def formal(root,m,s,w):
-    frozen=read(root/'F/frozen.json');a=next(x for x in frozen['packages'] if x['method']==m and x['seed']==s)
+    frozen=verify_freeze(root);a=next(x for x in frozen['packages'] if x['method']==m and x['seed']==s)
     policy=Path(a['policy']);assert digest(policy)==a['sha256']
     where=root/f'F/formal/{m}/{s}'
-    case=frame_cases(jobs(root,m,'frozen','test',100))
+    case=frame_cases([draw('test',i)|dict(look=frozen['look'],method=m,role='frozen') for i in range(100)])
     new=run_suite(root,policy,where/'new-test',case,'new-test','frozen',w)
-    old=frame_cases([legacy_draw(sc,side,goal)|dict(method=m,role='legacy-public',look=look(root)) for sc in PUBLIC for side,goal in TASKS])
+    old=frame_cases([legacy_draw(sc,side,goal)|dict(method=m,role='legacy-public',look=frozen['look']) for sc in PUBLIC for side,goal in TASKS])
     public=run_suite(root,policy,where/'legacy-public',old,'legacy-public','frozen',w)
     put(where/'summary.json',dict(method=m,seed=s,test=new,public=public))
 
 def conditional(root,m,s,w):
     # Use actual settled exits from the 128 locked dev starts and matched same-interface teacher snapshots.
-    frozen=read(root/'F/frozen.json')
+    frozen=verify_freeze(root)
     a=next(x for x in frozen['packages'] if x['method']==m and x['seed']==s);policy=Path(a['policy'])
     src=root/f"F/dev/{m}/{s}/r{a['round']}"
     out=root/f'F/conditional/{m}/{s}'

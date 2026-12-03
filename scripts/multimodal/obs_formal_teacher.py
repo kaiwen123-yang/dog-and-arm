@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 import multiprocessing as mp
 from pathlib import Path
 from scripts.multimodal.obs_budget import guard,digest,put,read,REG,REPO,result_root
-from scripts.multimodal.obs_eval import summarize
+from scripts.multimodal.obs_eval import summarize,verify_freeze
 from scripts.multimodal.obs_native import draw,legacy_draw,PUBLIC,TASKS
 from scripts.multimodal.obs_teacher import run_case
 
@@ -22,12 +22,9 @@ def run(root,workers):
     root=result_root(root);scope=root/"F/formal/engineering"
     with guard(scope/"suite.lock"):
         if (scope/"summary.json").exists():return read(scope/"summary.json")
-        frozen=read(root/"F/frozen.json")
+        frozen=verify_freeze(root)
         if not frozen or not frozen["packages"] or frozen["protocol"]!=digest(REG):
             raise RuntimeError("Full protocol/candidate freeze required before loading test draws")
-        for name,sha in frozen["sources"].items():
-            if digest(REPO/"scripts/multimodal"/name)!=sha:raise RuntimeError(f"Frozen code changed: {name}")
-        if frozen["look"]!=read(root/"A/selection.json")["selected"]:raise ValueError("Frozen teacher view changed")
         budget=read(REG)["budgets"]["frozen_evaluation"]["engineering_new_and_legacy_attempts_cap"]
         # Enumeration occurs only after comparing the code, protocol and selected view with the freeze.
         suites={"new-test":[draw("test",i) for i in range(100)],
