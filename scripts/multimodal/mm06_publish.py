@@ -25,7 +25,7 @@ PATTERNS=['A/clock.json','A/teacher-observation.json','C/start-check/*.json','F/
  'B/interface/*.json','B/interface/anchors/*.json','B/action-map-v1.json','C/reward-v2.json','C/IQL/*/complete.json',
  'H06-common/*/*.json','D/teacher/ready.json','D/teacher/*/look.json','D/main/*/*/block*/complete.json',
  'D/main/*/*/block*/progress.json','D/main/*/*/block*/fault.json','D/main/*/*/block*/quanta/*.json',
- 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/performance/graph-readback.json','F/authorizations/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
+ 'E/*/directions/summary.json','E/*/collection/sealed.json','E/*/pair/*/dev/cases.json','E/*.json','E/*/*.json','F/cpu-pool.json','F/performance/graph-readback.json','F/authorizations/*.json','F/budget-gate-abi.json','F/paid-reservations/*.json','F/resources/*.json','F/performance/transfer-*.json','F/performance/quantum-runtime/*.json','F/incidents/*/*.json','D/main/*/*/block*/paid-hold.json','F/history-dev.json','F/origin.json','F/MM05-readback.json','F/*best*.json','F/*frozen*.json',
  'F/*same*block*.json','F/continuation.json','F/formal.json','F/heldout*.json','F/videos.json','F/first-success/*.json',
  'F/first-success/*.mp4','F/videos/*.json','F/videos/*.mp4','F/eval/*/*/*/block*/cases.json','F/resolved/*.json','F/faults/*.json',
  'F/workflow-complete.json','F/*selection*.json','F/confirmations/*.json','F/wm-confirmations/*.json']
@@ -153,6 +153,8 @@ def artifacts(m,label):
           restoration=dict(comparisons=len(B.get('restore_checks',[])),substeps=sum(c.get('paid_substeps',0) for c in B.get('restore_checks',[]))),
           closed_eval_suite_cases=counts,closed_eval_suite_substeps=roles,
           E=E,IQL={str(s):get(R/f'C/IQL/{s}/complete.json') for s in (1701,1702,1703)},
+          paid_unretained_reservations={f.stem:read(f) for f in (F/'paid-reservations').glob('*.json')},
+          approved_replacements={f.stem:read(f) for f in (F/'authorizations').glob('*.json')},
           unknown_main_transactions={str(k):v for k,v in unknown.items()},heldout_denominator=a['heldout']))
     p=read(R/'F/origin.json')
     b=get(R/'B/interface/frozen.json',{})
@@ -178,6 +180,12 @@ def artifacts(m,label):
     if b:
         report+=f"48 个局部锚点有 {b.get('complete_anchors')} 个完整对照。第一次快照恢复异常涉及其余锚点，计费的不确定上限为 {b.get('unknown_max_substeps',0):,} 个物理子步。\n\n"
         report+=f"最终执行接口选择与锚点计费见 receipts/B/interface/frozen.json。已保留的局部响应支付 {b.get('paid_substeps','NA')} 子步。\n\n"
+    losses=[read(x) for x in sorted((F/'paid-reservations').glob('*.json'))]
+    if losses:
+        n=sum(x['reserved_decisions'] for x in losses)
+        paid_lo=sum(x['student_decisions_lower_bound'] for x in losses)
+        approvals=[x['seed'] for x in losses if get(F/f"authorizations/{x['seed']}-CUR-replacement.json",{}).get('approved') is True]
+        report+=f"CUR 首个事务的短终止记录曾中断，{len(losses)} 个种子合计已付未留存 {paid_lo}–{n} 个学生决策，优化更新 0。原日志和事务已保全。每链以完整预算先预扣其不确定上限，已确认可补采的种子为 {approvals or '无'}。\n\n"
     if a['outstanding_faults']:report+='待恢复的作业为 '+', '.join(a['outstanding_faults'])+'。\n\n'
     first=[get(F/f'eval/common/H06-common/{seed}/block1/cases.json') for seed in [1701,1702,1703]]
     if all(first):
@@ -249,6 +257,7 @@ def publish(label):
         print(json.dumps(receipt,ensure_ascii=False),flush=True)
 if __name__=='__main__':
     if sys.argv[1]=='watch':
+        version=Path(__file__).stat().st_mtime_ns
         while not (F/'published-final.json').is_file():
             if (F/'release-enabled.json').exists() and get(F/'published.json',{}).get('milestone')!=milestone():
                 try:publish('原生数据、学习与评测进展')
@@ -256,5 +265,7 @@ if __name__=='__main__':
                     write(F/'publish-failure.json',{'at':now(),'error':str(exc)})
                     print(repr(exc),flush=True)
                     time.sleep(45)
+            if Path(__file__).stat().st_mtime_ns!=version:
+                os.execv(sys.executable,[sys.executable,'-m','scripts.multimodal.mm06_publish','watch'])
             time.sleep(15)
     else:publish(' '.join(sys.argv[1:]))

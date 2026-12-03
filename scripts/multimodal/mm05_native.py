@@ -151,7 +151,11 @@ class World:
     def snapshot(self):
         return dict(schema="mm05-native-boundary-v1",job=self.job,physics=capture_physics(self.m,self.d),
              judge=deepcopy({k:getattr(self.j,k) for k in JUDGE_DYNAMIC}),
-             teacher=self.teacher.snapshot(pending_boundary=True) if self.teacher else None,label=self.last_label,
+             # A short true terminal has no next control-boundary teacher query. Its native
+             # physics, arrays, last command and original judge remain fully inspectable.
+             teacher=self.teacher.snapshot(pending_boundary=True) if self.teacher and
+                     (not self.obs["done"] or not self.teacher.step%10) else None,label=self.last_label,
+             teacher_inactive_at_absorbing_terminal=bool(self.teacher and self.obs["done"] and self.teacher.step%10),
              original_label=self.teacher.original_boundary_label if self.teacher else None,
              arrays=self.writer.arrays,phases=self.writer.phases,last_image=self.writer.last_image,
              prev=self.prev,force=self.force,wheel=self.wheel,obs=self.obs,ticks=self.ticks,
