@@ -124,6 +124,8 @@
 2026-12-06T16:57:42+08:00 已保留 2667 份逐案、56 个面板、6 部核验视频。 [预算和模型](results/multimodal/mm07_20261203/manifest.json)
 
 2026-12-06T17:01:35+08:00 已保留 2771 份逐案、57 个面板、6 部核验视频。 [预算和模型](results/multimodal/mm07_20261203/manifest.json)
+
+2026-12-06T17:05:47+08:00 已保留 2875 份逐案、57 个面板、6 部核验视频。 [预算和模型](results/multimodal/mm07_20261203/manifest.json)
 <!-- mm07-live-end -->
 
 <!-- mm07-independent-review-log-20261203 -->
