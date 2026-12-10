@@ -25,7 +25,7 @@ class Ledger:
     def __init__(self, path, caps):
         _check(caps and all(isinstance(k, str) and k.strip() and type(v) is int and v >= 0
                             for k, v in caps.items()), "invalid caps")
-        self.db = sqlite3.connect(path, isolation_level=None)
+        self.db = sqlite3.connect(path, isolation_level=None, timeout=30)
         try:
             self.db.executescript("""
                 PRAGMA foreign_keys=ON;
@@ -66,7 +66,7 @@ class Ledger:
     def register(self, job, pool, reserve, spec, max_tries=1):
         """Same registration returns False. Reusing a key for different work fails."""
         _check(isinstance(job, str) and job.strip() and isinstance(pool, str)
-               and type(reserve) is int and reserve > 0
+               and type(reserve) is int and (reserve > 0 or (pool == "io" and reserve == 0))
                and type(max_tries) is int and max_tries > 0, "invalid job")
         fields = (pool, reserve, _json(spec), max_tries)
         with self._write() as db:
@@ -93,9 +93,15 @@ class Ledger:
             db.execute("UPDATE jobs SET state='active' WHERE job=?", (job,))
             db.execute("""INSERT INTO attempts(token,job,num,owner)
                           SELECT ?,?,count(*)+1,? FROM attempts WHERE job=?""", (token, job, owner, job))
+            spec = json.loads(db.execute("SELECT spec FROM jobs WHERE job=?",(job,)).fetchone()[0])
+            if spec.get("aux"):
+                pool2, amount2 = spec["aux"]
+                _check(amount2 > 0 and db.execute("UPDATE pools SET held=held+? WHERE name=? AND cap-spent-held>=?",
+                       (amount2,pool2,amount2)).rowcount, "insufficient second budget")
+                db.execute("INSERT INTO aux VALUES(?,?,?,NULL)",(token,pool2,amount2))
             return token
 
-    def settle(self, token, paid, verdict, evidence_sha):
+    def settle(self, token, paid, verdict, evidence_sha, secondary=0):
         """A verified retry charges this attempt, then allows a separately billed claim."""
         _check(type(paid) is int and paid >= 0 and verdict in ("done", "failed", "retry")
                and isinstance(evidence_sha, str) and re.fullmatch("[0-9a-f]{64}", evidence_sha),
@@ -109,13 +115,18 @@ class Ledger:
             state = ("ready" if num < limit else "failed") if verdict == "retry" else verdict
             body = _json(dict(token=token, job=job, attempt=num, owner=owner, pool=pool,
                               spec_sha=sha256(spec.encode()).hexdigest(), paid=paid, verdict=verdict,
-                              evidence_sha=evidence_sha, next_state=state)).encode()
+                              evidence_sha=evidence_sha, next_state=state,secondary=secondary)).encode()
             digest = sha256(body).hexdigest()
             if previous is not None:
                 _check(db.execute("SELECT digest FROM receipts WHERE token=?", (token,)).fetchone()
                        == (digest,), "inconsistent replay")
                 return digest
             db.execute("UPDATE pools SET held=held-?,spent=spent+? WHERE name=?", (reserve, paid, pool))
+            if json.loads(spec).get("aux"):
+                pool2,amount2=db.execute("SELECT pool,held FROM aux WHERE token=?",(token,)).fetchone()
+                _check(0 <= secondary <= amount2,"second pool exceeded")
+                db.execute("UPDATE pools SET held=held-?,spent=spent+? WHERE name=?",(amount2,secondary,pool2))
+                db.execute("UPDATE aux SET paid=? WHERE token=?",(secondary,token))
             db.execute("UPDATE attempts SET paid=? WHERE token=?", (paid, token))
             db.execute("UPDATE jobs SET state=? WHERE job=?", (state, job))
             # The immutable receipt is itself the publication outbox entry.
