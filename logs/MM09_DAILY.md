@@ -84,3 +84,12 @@
 - 22:20:40，控制连接与启动命令退出后，原会话 $58/%142 的协调器 903784 接续。22:20:41–22:21:13 四任务各两个全程教师均通过 12 事件。22:21:13–20，V1-A 1901 进行 512 次更新，共 131,072 有效目标。冻结并重载 f31ed4f420c028a7ed779aec307debace9959cad80dbe5e16a19b4d1d6b9d5b5。22:21:20–25 八条闭环后缀均因操作站位漂移而失败，新增抓持 0/8。服务器在 22:21:26 自行派发 A3-hold 两案，22:21:36 均以到达超时结束，随即自行扩量。19 份验收回执、文件 SHA 和结算逐项回读。首份自动发布 72711f33f01eed542e43ca93a013c07b23d0c7f5。该链仅为断线验收。
 - 扩量时个别新进程的 /proc 命令行暂为空，进程身份断言在物理执行前拒绝。Warp 批量回放还缺旧窗口的运行内路径。22:23:14 暂停发新任务，已领取的作业继续完成，两个视觉训练块累计 10,000 更新。待活动数归零后，仅重载本轮空闲协调器。修正命令行有效性和输入链接的 SHA 检查，36 次并发启动身份复测通过，原有 15 项测试和隔离故障验收重跑通过。保留首次失败的全部账项，未确认部分仍按上界占用，单列在 decisions/worker-repair.json。六项失败任务按修订实现重新领取，未经再次执行不能认定已恢复。
 - 原 B-local 实测关节增量的在线教师重编码在推门上触发意外接触、到达超时。前四条干净训练轨迹的关节 6 绝对参考与实测差可达 0.266 rad。新增 Bcmd 用上次实际下发的命令作基准，仍使用 1.4 rad/s、每拍 0.05 归一化上限，单独编号重验。旧 B-local 的未通过结果保留。
+
+<!-- MM09 0000162-0000261 -->
+### 22:27:57 · 回执 0000162-0000261
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 b8639849a59e924497eb93df274b4fb24569f654。各线新结算 {'L1': 58, 'L2': 16, 'L5': 16, 'L4': 10}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000162-0000261/receipts.jsonl)。
+- 物理回合与后缀共 99 次，分组 clean/pull15 3、clean/pull25 3、clean/push15 2、clean/push25 1、codec/pull15 4、codec/pull25 4、codec/push15 4、codec/push25 4、engine/pull15 1、engine/pull25 1、engine/push15 1、hybrid/pull25 1、old/pull15 11、old/pull25 11、old/push15 13、old/push25 14、visible/pull15 1、visible/pull25 1、visible/push15 2、visible/push25 2、vision/pull15 2、vision/pull25 2、vision/push15 6、vision/push25 5。首败 {'unexpected_contact:finger_non_grasp_handle': 2, 'timeout:settle': 1, 'timeout:reach_handle': 48, 'door_contact_outside_manipulation': 2, 'unexpected_contact:robot_frame': 4, 'timeout:approach_base': 5, 'grip_base_handle_or_load_limit': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 291795（预留 97020），L2 122584（预留 19404），L3 3600（预留 0），L4 97042（预留 29106），L5 26645（预留 3904），L6 12836（预留 0），student 512（预留 49152），vision 15000（预留 5000），warp 3600（预留 1200）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.943285697639208 核，GPU 98%，显存 14995 MiB，剩余盘 371.1 GiB。
+- 新权重 ['visionfit-02']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- visionfit-02，22:26:21 至 22:27:52。实付 5000，actor_sha=7e00b37fbffa432a2dad0f2fe4a3d5163a6dc12e9ca49074aeaa9451ec5d4a18，updates=15000，reloaded=True。
