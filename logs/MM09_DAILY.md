@@ -802,3 +802,11 @@
 - 累计实付 L1 3162078（预留 126126），L2 930754（预留 46512），L3 332405（预留 0），L4 904344（预留 0），L5 493246（预留 8256），L6 12836（预留 0），student 459264（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.525286482792065 核，GPU 1%，显存 438 MiB，剩余盘 364.2 GiB。
 - 新权重 ['pilot-Servo-A-c0-r1']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
 - pilot-Servo-A-c0-r1，23:20:28 至 23:22:04。实付 16384，actor_sha=47c305a40f6f2f99d03b59c78ae98eff6528053fce3a77940e6af13a5f97e166，cohort=c8321f54f677256ae9692cdcc4a903837afc631a631152d7bfd9081a8cac02a4，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 2870523}，eligible=120801，reloaded=True。
+
+<!-- MM09 0007320-0007369 -->
+### 23:23:05 · 回执 0007320-0007369
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 66f428565cab013bb64af240c3a1a547e805e6bb。各线新结算 {'L5': 13, 'L1': 20, 'L2': 11, 'L6': 6}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0007320-0007369/receipts.jsonl)。
+- 物理回合与后缀共 44 次，分组 clean/pull15 5、clean/pull25 5、clean/push15 4、clean/push25 6、measure/pull15 4、measure/pull25 3、measure/push15 3、measure/push25 3、student/pull15 3、student/pull25 3、student/push15 3、student/push25 2。首败 {'timeout:reach_handle': 9, 'unexpected_contact:finger_non_grasp_handle': 2}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 3223740（预留 174636），L2 939403（预留 0），L3 332405（预留 0），L4 904344（预留 0），L5 505583（预留 11008），L6 12836（预留 0），student 459264（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.504230341602796 核，GPU 4%，显存 653 MiB，剩余盘 364.1 GiB。
+- 新权重 []，影片 ['film-pilot-Servo-A-c0-r1-test-0011', 'film-pilot-Servo-A-c0-r1-test-0009', 'film-pilot-Servo-A-c0-r1-test-0005', 'film-pilot-Servo-A-c0-r1-test-0006', 'film-pilot-Servo-A-c0-r1-test-0007', 'film-pilot-Servo-A-c0-r1-test-0008']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
