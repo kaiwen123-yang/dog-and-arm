@@ -93,3 +93,15 @@
 - 累计实付 L1 291795（预留 97020），L2 122584（预留 19404），L3 3600（预留 0），L4 97042（预留 29106），L5 26645（预留 3904），L6 12836（预留 0），student 512（预留 49152），vision 15000（预留 5000），warp 3600（预留 1200）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.943285697639208 核，GPU 98%，显存 14995 MiB，剩余盘 371.1 GiB。
 - 新权重 ['visionfit-02']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
 - visionfit-02，22:26:21 至 22:27:52。实付 5000，actor_sha=7e00b37fbffa432a2dad0f2fe4a3d5163a6dc12e9ca49074aeaa9451ec5d4a18，updates=15000，reloaded=True。
+
+<!-- MM09 0000262-0000301 -->
+### 22:28:46 · 回执 0000262-0000301
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 4891ab79301488ed0b7a3cfc81ac9bc98ee24894。各线新结算 {'L1': 15, 'L4': 8, 'L2': 5, 'L5': 5, 'L3': 6, 'L6': 1}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000262-0000301/receipts.jsonl)。
+- 物理回合与后缀共 35 次，分组 clean/pull15 4、clean/pull25 3、clean/push15 4、clean/push25 4、codec/push15 1、codec/push25 1、contact/pull15 2、engine/pull15 1、engine/pull25 1、engine/push15 1、engine/push25 2、entry/pull15 1、entry/pull25 1、entry/push15 1、hybrid/pull15 1、hybrid/pull25 1、hybrid/push15 1、vision/pull15 1、vision/pull25 1、vision/push15 1、vision/push25 2。首败 {'door_contact_outside_manipulation': 2, 'timeout:approach_base': 6, 'unexpected_contact:finger_non_grasp_handle': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 333676（预留 106722），L2 131073（预留 2752），L3 7078（预留 7752），L4 113051（预留 29106），L5 34645（预留 1952），L6 12836（预留 0），student 512（预留 49152），vision 15000（预留 5000），rl 4（预留 4），warp 8000（预留 3200）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 22.02925583444978 核，GPU 100%，显存 18210 MiB，剩余盘 370.6 GiB。
+- 新权重 ['ppo-pull-3-128', 'ppo-push-3-128']，影片 ['film-estimated-0003']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- pair-gpu，22:26:21 至 22:28:32。实付 1200，。
+- pair-compare，22:28:33 至 22:28:35。实付 0，passed={'native-matched': 14, 'native-gpu': 14, 'matched-gpu': 32}。
+- ppo-pull-3-128，22:28:35 至 22:28:43。实付 3200，actor_sha=ef1f342ca3db990a7a1b448e43b0c79f2abf47860246d85877bbef17b6336667，wins=0，denominator=128，reloaded=True。
+- ppo-push-3-128，22:28:44 至 22:28:46。实付 3200，actor_sha=240d9f34e442a67a3655ff64d0ab4b50a7bd6ffdfcb3fe574c0060ad3914ac10，wins=0，denominator=128，reloaded=True。
