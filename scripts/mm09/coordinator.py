@@ -108,7 +108,7 @@ class Runner:
                     or m['gpu']['free_MiB']-vram-need<16384):continue
             if j['pool'] in C['native_conditional'] and not (R/'release'/j['pool']).exists():continue
             if j['pool']=='confirm' and not j.get('permit'):raise ValueError('unsealed confirmation attempt')
-            if m['disk_GiB']<18 or not admit(m,(1.5+reserved)*G)[0]:break
+            if m['disk_GiB']<18 or not admit(m["memory"],(1.5+reserved)*G)[0]:break
             if j.get('warp_env'):exe=WENV
             else:exe=sys.executable
             typ='warp' if j.get('warp_env') else ('cuda' if j.get('heavy') else 'cpu')
