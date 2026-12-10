@@ -152,12 +152,12 @@ def run(j,d,cost):
             if mode=='old':
                 cmd=old_action(w,o,model,pkg,buf,x)
             elif mode in ('student','dagger','visual','distill','explore'):
-                cmd=student.act(x,mp)
+                cmd=student.act(x,mp) if mode!="distill" else clean.copy()
                 if j.get('record') or j.get('delta'):
                     base=cmd.copy();active=mode=='visual' or 1<=seq.stage<=3
                     state=np.r_[student.norm(x)[:111],base].astype('f')
                     if active and j.get('delta'):cmd+=delta(state)
-                    elif active and mode=='explore':cmd+=rng.normal(size=9)*np.array([.001,.001]+[.002]*6+[.01])
+                    elif active and (mode=='explore' or j.get('explore')):cmd+=rng.normal(size=9)*np.array([.001,.001]+[.002]*6+[.01])
                 if mode=='distill':
                     oracle=privileged(feature(w,o),nav.reference,draw['goal'])
                     cmd=student.act(oracle,mp);clean=cmd.copy()
@@ -168,7 +168,7 @@ def run(j,d,cost):
                 if mode=='visible':hold=hold or seq.stage>=1
                 else:hold=ph>=2
                 if not hold:cmd=pilot(o)
-            elif mode in ('engine','vision'):
+            elif mode in ('engine','vision','capture'):
                 cmd=nav.action(o,est,visible)
             elif mode=='contact' and 3<=ph<=5:
                 cmd[2:]=w.prev[16:]+j['gain']*(clean[2:]-w.prev[16:])
@@ -195,7 +195,7 @@ def run(j,d,cost):
                         cmd[2:8]=w.prev[16:22]+np.clip(clean[2:8]-w.prev[16:22],-.008,.008);assisted=True
                 if assisted:targeted+=1
             cmd=np.clip(cmd,-SCALE,SCALE)
-            if j.get('model') and student.head=='B' and not assisted:
+            if j.get('model') and student.head=='B' and not assisted and mode!='distill':
                 q=(o['p'][16:22]-off)/sc
                 cap=np.minimum(.05,.028/sc)
                 cmd[2:8]=np.clip(q+np.clip(cmd[2:8]-q,-cap,cap),-1,1)
@@ -225,6 +225,18 @@ def run(j,d,cost):
         with atomic(d/'motion.npz') as f:
             np.savez_compressed(f,qpos=np.asarray(arr['qpos'])[origin:],qvel=np.asarray(arr['qvel'])[origin:],
                 t=np.asarray(arr['t'])[origin:],commands=np.asarray(arr['high9_applied'])[origin:],trace=trace,force=wave)
+        if j.get('warp_input'):
+            parts={};phase_series=np.asarray(arr['judge_phase'])
+            for stage in (2,3,4,5,6,7):
+                qix=np.flatnonzero(phase_series==stage)
+                if len(qix)==0:continue
+                start_index=int(qix[0])
+                if stage==2:start_index=max(start_index,int(qix[-1])-24)
+                if len(arr['applied_ctrl'])-start_index<25:continue
+                parts[f'{stage}_q']=arr['qpos'][start_index]
+                parts[f'{stage}_v']=arr['qvel'][start_index]
+                parts[f'{stage}_ctrl']=np.asarray(arr['applied_ctrl'][start_index:start_index+25])
+            with atomic(d/'warp.npz') as f:np.savez_compressed(f,**parts)
         if transitions:
             with atomic(d/'transitions.npy') as f:np.save(f,np.asarray(transitions,'f'))
         if camera:
@@ -237,6 +249,7 @@ def run(j,d,cost):
         if j.get('collect'):
             ax=np.asarray(xs,'f');y=np.asarray(ys,'f');good=np.asarray(valid,bool)
             B=y.copy();B[:,2:8],sat=encode_local((ax[:,16:22]-off)/sc,y[:,2:8],sc)
+            if mode=='warp-transfer':y=trace[:,18:27].copy();B=y.copy();B[:,2:8],sat=encode_local((ax[:,16:22]-off)/sc,y[:,2:8],sc)
             if mode=='dart' and (not judge.passed or (scale>0 and not pulses)):good[:]=False
             if mode=='dagger':
                 bad=np.where(~good)[0]
