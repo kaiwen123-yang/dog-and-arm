@@ -39,3 +39,13 @@
 ### 22:20 首次断线验收未通过，保留原实例重试
 
 - 22:19:03 同名会话 $58、窗格 %142 启动，SSH 退出已记录。调度器传入整份遥测而非 memory 子项，原有准入函数读取 stat 失败。8 条 A0 均待领取，新增活动租约 0，未放行扩量。更正内存参数后由原监督器重试，保留 queue/first-disconnect-failed.json、logs/coordinator.log 和此前实付。
+
+<!-- MM09 0000001-0000025 -->
+### 22:21:37 · 回执 0000001-0000025
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 03eec0903b2c，登记 c4e75e6cc40f，前序提交 6b546b0c27381e7663187313e6d12c3e8eb2852a。各线新结算 {'L6': 14, 'L1': 10, 'L2': 1}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000001-0000025/receipts.jsonl)。
+- 物理回合与后缀共 23 次，分组 clean/pull15 3、clean/pull25 2、clean/push15 2、clean/push25 3、codec/pull25 1、old/push25 1、student/pull15 3、student/pull25 2、student/push15 2、student/push25 3、vision/pull15 1。首败 {'timeout:reach_handle': 3, 'timeout:approach_base': 1, 'operation_station_drift': 8}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 24116（预留 58212），L2 0（预留 29106），L3 0（预留 1200），L4 0（预留 19404），L5 0（预留 1952），L6 12836（预留 0），student 512（预留 0），vision 0（预留 5000）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 3.2485677975646228 核，GPU 0%，显存 0 MiB，剩余盘 371.3 GiB。
+- 新权重 ['A1-fit']，影片 ['film-replay-0147']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- 控制端退出后在服务器独立完成 8 条教师回归，512 次更新后冻结、重载并评测 8 条后缀，新增抓持 0/8，自动完成 ['A3-hold-0000', 'A3-hold-0003']。这是断线验收，未计入开发或确认。
+- A1-fit，22:21:13 至 22:21:20。实付 512，actor_sha=f31ed4f420c028a7ed779aec307debace9959cad80dbe5e16a19b4d1d6b9d5b5，cohort=ef74103910e0a028f88d6489a68904d0741a25af7fdd9ee3ce94a05571431a88，updates=512，sampled={'clean': 131072, 'DART': 0, 'DAgger': 0, 'specialist': 0, 'change': 46607}，eligible=22228，reloaded=True。
