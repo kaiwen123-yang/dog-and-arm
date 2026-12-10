@@ -708,3 +708,11 @@
 - ppo-push-7-512，23:13:43 至 23:13:45。实付 12800，actor_sha=68efb0bcfe3e1403c997dd2f7320500a8bdc3874978541db04786eb45916210e，wins=0，denominator=512，reloaded=True。
 - ppo-push-7-1024，23:13:46 至 23:13:47。实付 25600，actor_sha=2129ac4eb84a38edb52c0b9996856fd490fa931942845f1d0a840cb2aa4f0d0c，wins=0，denominator=1024，reloaded=True。
 - pilot-V0-A-c1-r1，23:12:26 至 23:13:57。实付 16384，actor_sha=f95078d674e7945fb30fb505e8dd9d7fb10ffc3ea61958e2847c5fe51d8500d4，cohort=76a012f6effe5ba00705bec1d43c38d6794c49bb5a65e10b1f861f13bdcc5b46，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 2893380}，eligible=126284，reloaded=True。
+
+<!-- MM09 0006695-0006752 -->
+### 23:15:07 · 回执 0006695-0006752
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 85d72dc6212a91f1cca4f1cd4c1e616d975e34d7。各线新结算 {'L5': 10, 'L2': 24, 'L6': 10, 'L1': 14}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0006695-0006752/receipts.jsonl)。
+- 物理回合与后缀共 48 次，分组 clean/pull15 4、clean/pull25 3、clean/push15 3、clean/push25 4、measure/pull15 2、measure/pull25 3、measure/push15 2、measure/push25 3、student/pull15 5、student/pull25 4、student/push15 6、student/push25 9。首败 {'unexpected_contact:finger_non_grasp_handle': 1, 'operation_station_drift': 4, 'timeout:reach_handle': 13}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2588280（预留 116424），L2 809886（预留 5260），L3 332405（预留 0），L4 904344（预留 0），L5 390468（预留 8256），L6 12836（预留 0），student 377344（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 22.255446289949656 核，GPU 16%，显存 1077 MiB，剩余盘 365.3 GiB。
+- 新权重 []，影片 ['film-estimated-0016', 'film-estimated-0028', 'film-estimated-0080', 'film-estimated-0001', 'film-estimated-0032', 'film-estimated-0078', 'film-estimated-0002', 'film-estimated-0110', 'film-estimated-0017', 'film-estimated-0018']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
