@@ -759,3 +759,11 @@
 - 物理回合与后缀共 61 次，分组 clean/pull15 6、clean/pull25 6、clean/push15 6、clean/push25 6、entry/pull15 3、entry/pull25 3、entry/push15 2、entry/push25 2、measure/pull15 3、measure/pull25 3、measure/push15 3、measure/push25 3、student/pull15 3、student/pull25 4、student/push15 4、student/push25 4。首败 {'operation_station_drift': 13, 'timeout:reach_handle': 2}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
 - 累计实付 L1 2863832（预留 126126），L2 877662（预留 11008），L3 332405（预留 0），L4 904344（预留 0），L5 440084（预留 8256），L6 12836（预留 0），student 410112（预留 32768），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.1965102282585 核，GPU 79%，显存 2302 MiB，剩余盘 364.7 GiB。
 - 新权重 []，影片 ['film-pilot-V1-A-c1-r1-test-0009', 'film-pilot-V1-A-c1-r1-test-0008', 'film-pilot-V1-A-c1-r1-test-0001', 'film-pilot-V1-A-c1-r1-test-0014', 'film-pilot-V1-A-c1-r1-test-0010', 'film-pilot-V0-Bcmd-c1-r1-test-0010', 'film-pilot-V0-Bcmd-c1-r1-test-0015', 'film-pilot-V0-Bcmd-c1-r1-test-0006', 'film-pilot-V0-Bcmd-c1-r1-test-0004', 'film-pilot-V0-Bcmd-c1-r1-test-0005']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+
+<!-- MM09 0007056-0007101 -->
+### 23:19:32 · 回执 0007056-0007101
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 26d28fbe06b65b91247cf8eda9546f427de8c3f9。各线新结算 {'L1': 17, 'L5': 12, 'L2': 17}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0007056-0007101/receipts.jsonl)。
+- 物理回合与后缀共 46 次，分组 clean/pull15 4、clean/pull25 4、clean/push15 5、clean/push25 4、entry/pull15 4、entry/pull25 4、entry/push15 5、entry/push25 4、measure/pull15 3、measure/pull25 3、measure/push15 3、measure/push25 3。首败 {}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2914036（预留 126126），L2 895916（预留 11008），L3 332405（预留 0），L4 904344（预留 0），L5 451247（预留 8256），L6 12836（预留 0），student 410112（预留 32768），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.356774703702293 核，GPU 69%，显存 2303 MiB，剩余盘 364.6 GiB。
+- 新权重 []，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
