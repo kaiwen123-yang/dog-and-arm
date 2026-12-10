@@ -1,0 +1,174 @@
+{
+  "id": "MM09-20261210",
+  "state": "design_and_offline_replay_only",
+  "baseline": "b2c59b71073c274cbbc82dec1ff675fa654aea7d",
+  "source_cases_sha256": "f1001c5dfedab5f44ca8f357649d77f367aa1a591f7600ec52f6c58585c40e86",
+  "approved": [
+    "onboard_phase_and_dwell",
+    "experts_and_sequencer",
+    "warp_manipulation_teacher_dev",
+    "separate_estimated_hybrid",
+    "idle_only_migration"
+  ],
+  "namespace": "MM09-fresh-lock-before-use",
+  "native": {
+    "mujoco": "3.3.0",
+    "ms": 2,
+    "control_ms": 20,
+    "events": 12,
+    "change_judge": false,
+    "real_commands": 0
+  },
+  "lanes": {
+    "L1": "paired interventions, recovery data",
+    "L2": "A / B-local, V1 / V2 / V3",
+    "L3": "Warp RL specialist + native transfer",
+    "L4": "hybrid replacements",
+    "L5": "state estimation + recovery",
+    "L6": "evaluation, media, ledger, publication"
+  },
+  "cpu_slots": {
+    "L1": 10,
+    "L2": 4,
+    "L3": 1,
+    "L4": 3,
+    "L5": 2,
+    "L6": 2,
+    "system": 3
+  },
+  "gpu": {
+    "ramp": [
+      2,
+      3,
+      5
+    ],
+    "max_heavy": {
+      "L2": 3,
+      "L3": 1,
+      "L5": 1
+    },
+    "min_free_GiB": 16
+  },
+  "mm08_fallbacks": {
+    "A": [
+      "paired_base_zero",
+      "teacher_arm_swap",
+      "V1_phase_x_corrections"
+    ],
+    "B-local": [
+      "replicate_1803_pull_push",
+      "fork_approach_handback",
+      "V2_recurrent"
+    ],
+    "T-IK": [
+      "roundtrip_joint_limits",
+      "V3_experts"
+    ]
+  },
+  "seeds": [
+    1901,
+    1902,
+    1903
+  ],
+  "pilot": {
+    "train": 16,
+    "grip_min": 14,
+    "updates_max": 16384
+  },
+  "scale_rungs": [
+    16384,
+    65536,
+    131072
+  ],
+  "cohort_refreshes_max": 2,
+  "plateau": {
+    "matched_intervals": 2,
+    "n": 128,
+    "grip_gain_lt": 2,
+    "reach_gain_lt": 4,
+    "below20mm_gain_lt": 4
+  },
+  "gates": {
+    "residual_dev_grip": 32,
+    "G3": {
+      "n": 128,
+      "grip": 103,
+      "per_task": 22,
+      "seeds": 2,
+      "independent_repeat": true
+    },
+    "G4": {
+      "n": 128,
+      "full": 64,
+      "full_per_task": 1,
+      "settle": 126,
+      "settle_per_task": 31,
+      "seeds": 2,
+      "independent_repeat": true
+    },
+    "G5": {
+      "dev_min": 64,
+      "confirm_min": 64,
+      "xy_mm_p95_max": 5,
+      "yaw_deg_p95_max": 0.5,
+      "nav": 116,
+      "of": 128
+    },
+    "visual_RL_WM": {
+      "from_start": 39,
+      "of": 128
+    },
+    "engineering": {
+      "from_start": 64,
+      "of": 128,
+      "each_task_min": 1,
+      "independent_repeat": true
+    },
+    "warp": {
+      "dev_then_native": [
+        [
+          103,
+          128
+        ],
+        [
+          23,
+          32
+        ]
+      ]
+    }
+  },
+  "caps": {
+    "native_initial": {
+      "L1": 12000000,
+      "L2": 9000000,
+      "L3": 1000000,
+      "L4": 3000000,
+      "L5": 5000000,
+      "L6": 2000000
+    },
+    "native_conditional": {
+      "G3": 4000000,
+      "G4": 3000000,
+      "G5": 2000000,
+      "visual_RL_WM": 3000000
+    },
+    "native_confirm_only": 4000000,
+    "native_total": 48000000,
+    "warp_dev_decisions": 64000000,
+    "student_optimizer_steps": 6500000,
+    "vision_optimizer_steps": 600000,
+    "rl_optimizer_steps": 500000
+  },
+  "background": {
+    "session": "dog-arm-mm09-20261210",
+    "root": "/root/autodl-tmp/mm09-20261210",
+    "wallclock_deadline": null,
+    "kill_timer": false,
+    "publication_blocks_training": false,
+    "migration": "idle_nonpreemptive",
+    "archive_pc": false,
+    "max_failed_attempts_per_signature": 3,
+    "stop_file": "STOP",
+    "new_branch": "mm09-run-20261210"
+  }
+}
