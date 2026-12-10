@@ -767,3 +767,13 @@
 - 物理回合与后缀共 46 次，分组 clean/pull15 4、clean/pull25 4、clean/push15 5、clean/push25 4、entry/pull15 4、entry/pull25 4、entry/push15 5、entry/push25 4、measure/pull15 3、measure/pull25 3、measure/push15 3、measure/push25 3。首败 {}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
 - 累计实付 L1 2914036（预留 126126），L2 895916（预留 11008），L3 332405（预留 0），L4 904344（预留 0），L5 451247（预留 8256），L6 12836（预留 0），student 410112（预留 32768），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.356774703702293 核，GPU 69%，显存 2303 MiB，剩余盘 364.6 GiB。
 - 新权重 []，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+
+<!-- MM09 0007102-0007150 -->
+### 23:20:14 · 回执 0007102-0007150
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 0feef3e105008541d2efab1ed8d7df9e2cb90192。各线新结算 {'L1': 22, 'L2': 18, 'L5': 9}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0007102-0007150/receipts.jsonl)。
+- 物理回合与后缀共 47 次，分组 clean/pull15 5、clean/pull25 6、clean/push15 5、clean/push25 6、entry/pull15 2、entry/pull25 2、entry/push15 2、entry/push25 2、measure/pull15 2、measure/pull25 2、measure/push15 2、measure/push25 3、student/pull15 2、student/pull25 2、student/push15 2、student/push25 2。首败 {'unexpected_contact:robot_panel': 3, 'unexpected_contact:robot_self': 1, 'operation_station_drift': 1, 'arm_joint_limit:piper_joint4': 2, 'timeout:reach_handle': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2975591（预留 126126），L2 908943（预留 46512），L3 332405（预留 0），L4 904344（预留 0），L5 459792（预留 8256），L6 12836（预留 0），student 442880（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 20.973930582699218 核，GPU 1%，显存 434 MiB，剩余盘 364.5 GiB。
+- 新权重 ['pilot-V1-Bcmd-c1-r1', 'pilot-Servo-Bcmd-c0-r1']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- pilot-V1-Bcmd-c1-r1，23:18:16 至 23:19:54。实付 16384，actor_sha=9e37ba40fa79b08936f03148a338a6b04ecdb6a00d675dfbe6912873620d94e3，cohort=344bd7bce4110d77bcf2a8f513294652ad72512d9e5676910d80ba63c184d39a，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 3155520}，eligible=123432，reloaded=True。
+- pilot-Servo-Bcmd-c0-r1，23:18:18 至 23:19:59。实付 16384，actor_sha=367649cc0502c574cd470ee85f06cf011e13738a3c21597cd17bd75f143b019c，cohort=21483fe6f6efc3e49db0aa7b1058911074f2c9ee9deb3e1fb42a0406beda9858，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 3305709}，eligible=115282，reloaded=True。
