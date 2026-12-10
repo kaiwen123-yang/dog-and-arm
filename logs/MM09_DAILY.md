@@ -105,3 +105,13 @@
 - pair-compare，22:28:33 至 22:28:35。实付 0，passed={'native-matched': 14, 'native-gpu': 14, 'matched-gpu': 32}。
 - ppo-pull-3-128，22:28:35 至 22:28:43。实付 3200，actor_sha=ef1f342ca3db990a7a1b448e43b0c79f2abf47860246d85877bbef17b6336667，wins=0，denominator=128，reloaded=True。
 - ppo-push-3-128，22:28:44 至 22:28:46。实付 3200，actor_sha=240d9f34e442a67a3655ff64d0ab4b50a7bd6ffdfcb3fe574c0060ad3914ac10，wins=0，denominator=128，reloaded=True。
+
+<!-- MM09 0000302-0000355 -->
+### 22:29:30 · 回执 0000302-0000355
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 d1b822f44d2a73fe9cc7b8271aa6b34a2675afbd。各线新结算 {'L2': 12, 'L1': 31, 'L5': 3, 'L3': 4, 'L4': 4}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000302-0000355/receipts.jsonl)。
+- 物理回合与后缀共 52 次，分组 clean/pull15 5、clean/pull25 5、clean/push15 4、clean/push25 5、contact/pull15 4、dagger/pull15 3、dagger/pull25 3、dagger/push15 3、dagger/push25 3、entry/pull15 1、entry/pull25 1、entry/push15 1、entry/push25 1、hybrid/pull15 2、hybrid/pull25 1、hybrid/push25 1、student/pull15 2、student/pull25 2、student/push15 2、student/push25 1、vision/pull15 2。首败 {'timeout:settle': 13, 'operation_station_drift': 4, 'grip_base_handle_or_load_limit': 1, 'unexpected_contact:robot_frame': 3, 'timeout:approach_base': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 387260（预留 93072），L2 136029（预留 15504），L3 13783（预留 7752），L4 122644（预留 29106），L5 37016（预留 1952），L6 12836（预留 0），student 16896（预留 49152），vision 20000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.45504477136929 核，GPU 100%，显存 17430 MiB，剩余盘 370.1 GiB。
+- 新权重 ['pilot-V1-A-c0-r0', 'visionfit-03']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- pilot-V1-A-c0-r0，22:27:11 至 22:29:11。实付 16384，actor_sha=b846ffbaaa947e2b6f3b8523396bfa91933fe1b1631424554aeaa83bce749ef8，cohort=9539c9980e22ef1e4716232c0b818a6f7b48040f992b907e8007600a8ab0dce8，updates=16384，sampled={'clean': 4194304, 'DART': 0, 'DAgger': 0, 'specialist': 0, 'change': 1478949}，eligible=44824，reloaded=True。
+- visionfit-03，22:27:53 至 22:29:26。实付 5000，actor_sha=3fd403c5d3587bd15ddbf86de8992752ffaf698fd9788e2564ee32aa94111b18，updates=20000，reloaded=True。
