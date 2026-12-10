@@ -135,7 +135,7 @@ def retire(i,group,receipt):
     return done
 def main():
     op=sys.argv[1];i=int(sys.argv[2]) if len(sys.argv)>2 else 0
-    with mutex(S/"publish.lock",False):
+    with mutex(S/("stream-%04d.lock"%i if op=="stream" else "publish.lock"),True):
         groups=inventory()
         seal(S/"groups.json",groups)
         if op=="plan":
@@ -146,7 +146,7 @@ def main():
             return
         if op=="status":
             done=[read(p) for p in sorted((S/"done").glob("*.json"))]
-            print(json.dumps(dict(at=now(),total=len(groups),complete=len(done),next=next((j for j in range(len(groups)) if not (S/"done"/f"{j:04}.json").exists()),len(groups)),uploaded=sum(v["members"] for v in done),removed=sum(v["removed"] for v in done),logical_bytes_removed=sum(v["logical_bytes_removed"] for v in done),last=done[-1] if done else None)))
+            print(json.dumps(dict(at=now(),total=len(groups),complete=len(done),completed_indices=sorted(x["index"] for x in done),next=next((j for j in range(len(groups)) if not (S/"done"/f"{j:04}.json").exists()),len(groups)),uploaded=sum(v["members"] for v in done),removed=sum(v["removed"] for v in done),logical_bytes_removed=sum(v["logical_bytes_removed"] for v in done),last=done[-1] if done else None)))
             return
         assert 0<=i<len(groups)
         group=groups[i];p=S/"stage"/group["name"]

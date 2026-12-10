@@ -1,5 +1,11 @@
 # 项目状态：完整多模态腿臂算法主线
 
+## 2026-12-10 · MM08 已过 G2，正式学生仍待抓持突破
+
+[进度与故障复查](reports/MM08_PROGRESS_20261210.md) · [晋级与训练回执](results/multimodal/mm08_20261210/advance/latest.json) · [当前存储迁移](results/multimodal/mm08_20261210/storage/release-receipts.json)。两组 G2 分别 256/256 与 96/96。三表示、三种子 u4096 每包 0/32 新增抓持，u16384 已重载并进入条件复评。原生队列、独立筛选和感知训练的最新进展分别看 D54 的 queue/live.json、advance/eval-status.json、L5/E0-wide-v1/worker.json。下方状态是历史节点。
+
+MM07 清理前索引保留。中间模型的最新实物位置按 release-groups.json 和 release-receipts.json 确认，不能由历史资产清单推断本地仍在。H 盘不新增归档。保护冻结、训练、恢复及在用文件，真实硬件运动为零。
+
 ## 2026-12-10 · MM08 已在 D54 启动
 
 [首批实测报告](reports/MM08_LAUNCH_20261210.md) · [动态回执](results/multimodal/mm08_20261210/status.json) · [接续提示](prompts/MM08_RESUME_20261210.txt)
