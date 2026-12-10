@@ -300,3 +300,12 @@
 - 22:42:18，pilot-V1-A-c0-r1 完成 16,384 次优化并回载，权重 e091c8465e014a362432dc820a1d55814848ab56385aafc4f18d9c7971d0f2ec。实际抽取干净目标 2,188,563 个、DART 1,823,049 个、当前学生 DAgger 182,692 个，共 4,194,304 个。22:42:42 复测 0/16，站位漂移 8、夹指非抓取部位接触 5、夹爪基座碰把手 3。该配方停止，接续已有 V2，未开独立确认。
 - L3 拉推专项均完成 128、256、512、1,024 世界试验，随后各完成 2,483,200 次环境决策和 388 次优化。两侧训练末窗口达到局部代理条件的世界数均为零。原生接触控制 48 个条件试验完成。尚未通过 103/128 独立开发与 23/32 原生转移两道门，专项标签未进入主学生。
 - L4 特权交接从头 101/103，估计工程 1/8。固定传感输入的高层置乱检查共 11,176 拍，命令与游标差异为 0。L5 已运行腕视、前视、雷达及偏航恢复诊断。前 16 个同入口的 E0-wide、真 xy、真 yaw、两者真值对照分列于证据文件。L6 独立发布持续补队列，运行和未确认产物留 D54。旧迁移现场 144/542，GitHub main 的最新记录为 140/542，两个新 stage 在科学锁等待，未中断原批回读。未合并 main。真实运动 0。
+
+<!-- MM09 0002425-0002551 -->
+### 22:44:06 · 回执 0002425-0002551
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 f11f7a53aae34ccd3af8ce3f8d39a07ffe381f4c。各线新结算 {'L4': 6, 'L6': 8, 'L5': 6, 'L2': 24, 'L1': 76, 'L3': 7}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0002425-0002551/receipts.jsonl)。
+- 物理回合与后缀共 118 次，分组 clean/pull15 4、clean/pull25 3、dagger/pull15 18、dagger/pull25 18、dagger/push15 20、dagger/push25 19、hybrid/pull15 1、hybrid/pull25 2、hybrid/push15 2、hybrid/push25 1、student/pull15 4、student/pull25 6、student/push15 8、student/push25 6、vision/pull15 2、vision/pull25 4。首败 {'timeout:reach_handle': 16, 'operation_station_drift': 2, 'timeout:final': 24, 'unexpected_contact:robot_frame': 4, 'timeout:retreat_base': 13, 'door_contact_outside_manipulation': 1, 'timeout:settle': 2, 'timeout:grasp': 16, 'grip_base_handle_or_load_limit': 15}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 1069959（预留 69768），L2 327396（预留 5260），L3 102172（预留 6004），L4 389515（预留 29106），L5 106816（预留 1952），L6 12836（预留 0），student 197120（预留 0），vision 65000（预留 5000），rl 808（预留 0），warp 5067200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 20.35274404146928 核，GPU 18%，显存 14376 MiB，剩余盘 368.6 GiB。
+- 新权重 []，影片 ['film-pilot-V2-A-c0-r0-handoff-0007', 'film-pilot-V2-A-c0-r0-base-0000', 'film-pilot-V2-A-c0-r0-base-0009', 'film-pilot-V2-A-c0-r0-base-0002', 'film-pilot-V2-A-c0-r0-base-0006', 'film-pilot-V2-A-c0-r0-base-0003', 'film-pilot-V2-A-c0-r0-arm-0004', 'film-pilot-V2-A-c0-r0-arm-0002']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- cal-3，22:44:04 至 22:44:04。实付 0，eligible=8。
