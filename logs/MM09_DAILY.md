@@ -335,3 +335,12 @@
 - pilot-V3-A-c0-r0-diagnose，22:45:11 至 22:45:11。实付 0，next=relabel and re-check train16 once。
 - cal-10，22:45:26 至 22:45:27。实付 0，eligible=7。
 - cal-11，22:45:29 至 22:45:29。实付 0，eligible=4。
+
+<!-- MM09 0002844-0002976 -->
+### 22:46:28 · 回执 0002844-0002976
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 af27b61278669c967043ee6d42c28810955dfdb1。各线新结算 {'L1': 78, 'L3': 8, 'L2': 36, 'L5': 6, 'L4': 5}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0002844-0002976/receipts.jsonl)。
+- 物理回合与后缀共 132 次，分组 clean/pull15 4、clean/pull25 4、hybrid/pull15 1、hybrid/pull25 2、hybrid/push15 1、hybrid/push25 1、student/pull15 29、student/pull25 29、student/push15 29、student/push25 27、vision/pull15 5。首败 {'timeout:reach_handle': 17, 'unexpected_contact:robot_frame': 5, 'operation_station_drift': 45, 'door_contact_outside_manipulation': 3, 'unexpected_contact:robot_self': 4, 'arm_joint_limit:piper_joint2': 2, 'unexpected_contact:other_robot_handle': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 1175104（预留 10520），L2 376918（预留 5260），L3 125272（预留 6004），L4 431391（预留 29106），L5 119335（预留 1952），L6 12836（预留 0），student 197120（预留 0），vision 75000（预留 5000），rl 808（预留 0），warp 5067200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 19.544725068953323 核，GPU 1%，显存 17029 MiB，剩余盘 368.3 GiB。
+- 新权重 ['visionfit-14']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- visionfit-14，22:44:19 至 22:45:50。实付 5000，actor_sha=38ed21e0e946619090cdb024c7406b23c014404977f0ad6a87b5af10f562d872，updates=75000，reloaded=True。
