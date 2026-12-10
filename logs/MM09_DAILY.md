@@ -695,3 +695,16 @@
 - ppo-pull-7-256，23:13:32 至 23:13:34。实付 6400，actor_sha=719b433d1f0f784e92d11d4e57e673ec24145f9a7f4a145d3e71d4373fb67b58，wins=0，denominator=256，reloaded=True。
 - ppo-pull-7-512，23:13:35 至 23:13:36。实付 12800，actor_sha=0560f9f004c6b420d50c0b73b63a2970ee60c5be8fb62344255323b3c0b19bf8，wins=0，denominator=512，reloaded=True。
 - ppo-pull-7-1024，23:13:37 至 23:13:38。实付 25600，actor_sha=5977fb4a5c1bd450f0c8f90e35348e479556a8c5d6d8514bf46d1df5f2b1a5b6，wins=0，denominator=1024，reloaded=True。
+
+<!-- MM09 0006630-0006694 -->
+### 23:14:24 · 回执 0006630-0006694
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 f70f7e793162c75bd5baabfc00595057f4d7f9d0。各线新结算 {'L2': 25, 'L3': 4, 'L1': 20, 'L5': 9, 'L4': 7}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0006630-0006694/receipts.jsonl)。
+- 物理回合与后缀共 60 次，分组 clean/pull15 5、clean/pull25 5、clean/push15 5、clean/push25 5、engine/pull15 1、engine/pull25 2、engine/push15 2、engine/push25 2、measure/pull15 3、measure/pull25 2、measure/push15 2、measure/push25 2、student/pull15 7、student/pull25 8、student/push15 6、student/push25 3。首败 {'timeout:reach_handle': 14, 'unexpected_contact:robot_frame': 1, 'door_contact_outside_manipulation': 3, 'operation_station_drift': 8, 'timeout:settle': 1, 'unexpected_contact:finger_non_grasp_handle': 1, 'timeout:retreat_base': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2549135（预留 126126），L2 793580（预留 18660），L3 332405（预留 0），L4 900026（预留 9702），L5 380205（预留 8256），L6 12836（预留 0），student 377344（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.339312997477283 核，GPU 2%，显存 650 MiB，剩余盘 365.4 GiB。
+- 新权重 ['ppo-push-7-128', 'ppo-push-7-256', 'ppo-push-7-512', 'ppo-push-7-1024', 'pilot-V0-A-c1-r1']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- ppo-push-7-128，23:13:39 至 23:13:40。实付 3200，actor_sha=c120496cbd56308329b61e85a73256682679e5b9b12296d359fddfe8c9e0a3bc，wins=0，denominator=128，reloaded=True。
+- ppo-push-7-256，23:13:41 至 23:13:43。实付 6400，actor_sha=ce075e3abd3ab427047913aacc073222548be9ff6777525637079273ad65e2bd，wins=0，denominator=256，reloaded=True。
+- ppo-push-7-512，23:13:43 至 23:13:45。实付 12800，actor_sha=68efb0bcfe3e1403c997dd2f7320500a8bdc3874978541db04786eb45916210e，wins=0，denominator=512，reloaded=True。
+- ppo-push-7-1024，23:13:46 至 23:13:47。实付 25600，actor_sha=2129ac4eb84a38edb52c0b9996856fd490fa931942845f1d0a840cb2aa4f0d0c，wins=0，denominator=1024，reloaded=True。
+- pilot-V0-A-c1-r1，23:12:26 至 23:13:57。实付 16384，actor_sha=f95078d674e7945fb30fb505e8dd9d7fb10ffc3ea61958e2847c5fe51d8500d4，cohort=76a012f6effe5ba00705bec1d43c38d6794c49bb5a65e10b1f861f13bdcc5b46，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 2893380}，eligible=126284，reloaded=True。
