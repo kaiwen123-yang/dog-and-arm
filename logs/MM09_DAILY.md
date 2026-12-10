@@ -192,3 +192,11 @@
 - 累计实付 L1 685743（预留 10520），L2 199613（预留 4208），L3 58747（预留 15504），L4 234676（预留 29106），L5 62925（预留 1952），L6 12836（预留 0），student 131584（预留 16384），vision 40000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 20.921551731207945 核，GPU 13%，显存 17630 MiB，剩余盘 369.3 GiB。
 - 新权重 ['visionfit-07']，影片 ['film-pilot-V0-A-c0-r0-test-0014', 'film-pilot-V0-A-c0-r0-test-0012', 'film-pilot-V0-A-c0-r0-test-0013', 'film-pilot-V0-A-c0-r0-test-0010', 'film-pilot-V0-A-c0-r0-test-0015', 'film-pilot-V0-A-c0-r0-test-0002', 'film-pilot-V0-A-c0-r0-test-0004', 'film-pilot-V0-A-c0-r0-test-0008']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
 - visionfit-07，22:33:54 至 22:35:21。实付 5000，actor_sha=086d0a1ce63c5a879fbba97270f6a13de591f05021299b4cc75fdc5755e989a9，updates=40000，reloaded=True。
+
+<!-- MM09 0001209-0001320 -->
+### 22:36:18 · 回执 0001209-0001320
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 6687363b117a6253174e3856998ae415a102c525。各线新结算 {'L2': 50, 'L1': 43, 'L3': 6, 'L4': 5, 'L5': 4, 'L6': 4}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0001209-0001320/receipts.jsonl)。
+- 物理回合与后缀共 108 次，分组 contact/push25 6、dagger/pull15 11、dagger/pull25 11、dagger/push15 12、dagger/push25 12、hybrid/pull15 1、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 2、old/pull15 11、old/pull25 11、old/push15 11、old/push25 10、student/pull15 4、vision/push25 4。首败 {'operation_station_drift': 39, 'timeout:reach_handle': 47, 'door_contact_outside_manipulation': 2, 'unexpected_contact:robot_frame': 6}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 718543（预留 10520），L2 208897（预留 2104），L3 69585（预留 15504），L4 248989（预留 29106），L5 66164（预留 1952），L6 12836（预留 0），student 131584（预留 32768），vision 40000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.267217202027872 核，GPU 89%，显存 18058 MiB，剩余盘 369.3 GiB。
+- 新权重 []，影片 ['film-fork-B-local-1802-raw-0195', 'film-fork-B-local-1802-raw-0147', 'film-fork-B-local-1802-raw-0131', 'film-fork-B-local-1802-raw-0143']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
