@@ -68,3 +68,13 @@
 - 累计实付 L1 228752（预留 0），L2 86354（预留 19404），L3 2400（预留 1200），L4 70881（预留 0），L5 12952（预留 0），L6 12836（预留 0），student 512（预留 0），vision 5000（预留 0），warp 3600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 9.517627177996618 核，GPU 20%，显存 11502 MiB，剩余盘 371.2 GiB。
 - 新权重 ['visionfit-00']，影片 ['film-hybrid-0003']。大文件留 D54 的 jobs/对应节点目录。失败与重试 [['pair-gpu', "FileNotFoundError [Errno 2] No such file or directory: '/root/autodl-tmp/mm09-20261210/pairing/input-0-1.npz'"], ['pair-gpu', "FileNotFoundError [Errno 2] No such file or directory: '/root/autodl-tmp/mm09-20261210/pairing/input-0-1.npz'"], ['fork-B-local-1802-raw-0129', 'confirmed process exit without a complete receipt'], ['E0-both-0001', 'confirmed process exit without a complete receipt']]。队列 dispatch，未解决 ['clean-0004', 'clean-0005', 'codec-A-0002', 'hybrid-0001', 'E0-none-0000', 'pair-gpu']。
 - visionfit-00，22:21:37 至 22:23:05。实付 5000，actor_sha=3b62bd72d52651ed56b043665174d13425d1526a16a42774c16d4d2e360e02c6，updates=5000，reloaded=True。
+
+<!-- MM09 0000153-0000161 -->
+### 22:25:07 · 回执 0000153-0000161
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 03eec0903b2c，登记 c4e75e6cc40f，前序提交 4830f7b033099c210005cf0201d69c85aec8a056。各线新结算 {'L2': 2, 'L1': 3, 'L6': 1, 'L4': 1, 'L3': 1, 'L5': 1}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000153-0000161/receipts.jsonl)。
+- 物理回合与后缀共 6 次，分组 codec/pull15 1、codec/pull25 1、old/pull15 1、old/pull25 1、old/push15 1、visible/pull25 1。首败 {}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 230239（预留 0），L2 92277（预留 0），L3 3600（预留 0），L4 73788（预留 0），L5 12952（预留 0），L6 12836（预留 0），student 512（预留 0），vision 10000（预留 0），warp 3600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 0.13433344804889735 核，GPU 0%，显存 12106 MiB，剩余盘 371.0 GiB。
+- 新权重 ['visionfit-01']，影片 ['film-visible-0000']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 paused，未解决 ['clean-0004', 'clean-0005', 'codec-A-0002', 'hybrid-0001', 'E0-none-0000', 'pair-gpu']。
+- pair-xml33，22:21:52 至 22:23:57。实付 1200，。
+- visionfit-01，22:23:12 至 22:24:44。实付 5000，actor_sha=52b3ef835362110d36b52e3649629234fb4e74387c518d3c95c93367d060e3d8，updates=10000，reloaded=True。
