@@ -163,3 +163,12 @@
 - 物理回合与后缀共 50 次，分组 contact/push15 3、dagger/pull15 4、dagger/pull25 4、dagger/push15 5、dagger/push25 4、dart/pull15 6、dart/pull25 5、dart/push15 5、dart/push25 5、hybrid/pull15 1、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 2、vision/pull15 3、vision/push25 1。首败 {'door_contact_outside_manipulation': 1, 'unexpected_contact:robot_frame': 9, 'operation_station_drift': 8, 'timeout:approach_base': 2}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
 - 累计实付 L1 564682（预留 85272），L2 170252（预留 2104），L3 37867（预留 7752），L4 193036（预留 29106），L5 50555（预留 1952），L6 12836（预留 0），student 82432（预留 49152），vision 30000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.630919306717566 核，GPU 100%，显存 19393 MiB，剩余盘 369.6 GiB。
 - 新权重 []，影片 ['film-pilot-V2-Bcmd-c0-r0-test-0012', 'film-pilot-V2-Bcmd-c0-r0-test-0001', 'film-pilot-V3-Bcmd-c0-r0-test-0012', 'film-pilot-V3-Bcmd-c0-r0-test-0004', 'film-pilot-V3-Bcmd-c0-r0-test-0009', 'film-pilot-V3-Bcmd-c0-r0-test-0006', 'film-pilot-V3-Bcmd-c0-r0-test-0007', 'film-pilot-V3-Bcmd-c0-r0-test-0015', 'film-pilot-V3-Bcmd-c0-r0-test-0014']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+
+<!-- MM09 0000923-0000971 -->
+### 22:34:03 · 回执 0000923-0000971
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 b58f1aa84bf0c0bcf4d78237c14f856f1145660f。各线新结算 {'L4': 5, 'L5': 5, 'L3': 2, 'L1': 26, 'L2': 11}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000923-0000971/receipts.jsonl)。
+- 物理回合与后缀共 48 次，分组 contact/pull25 2、dagger/pull15 3、dagger/pull25 3、dagger/push15 2、dagger/push25 3、dart/pull15 5、dart/pull25 6、dart/push15 6、dart/push25 5、hybrid/pull15 2、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 1、old/push15 2、old/push25 2、vision/pull15 2、vision/pull25 2。首败 {'operation_station_drift': 8, 'timeout:reach_handle': 4, 'unexpected_contact:robot_frame': 3, 'timeout:approach_base': 1, 'door_contact_outside_manipulation': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 614979（预留 44020），L2 175887（预留 2104），L3 41902（预留 15504），L4 206820（预留 29106），L5 54461（预留 1952），L6 12836（预留 0），student 82432（预留 49152），vision 35000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.267660031083246 核，GPU 97%，显存 19393 MiB，剩余盘 369.5 GiB。
+- 新权重 ['visionfit-06']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- visionfit-06，22:32:23 至 22:33:54。实付 5000，actor_sha=fba795b8d2e065e4da6c46bb146806d16166ce1400b6e96b7514cca5e80123cc，updates=35000，reloaded=True。
