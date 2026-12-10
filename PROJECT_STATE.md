@@ -2,6 +2,8 @@
 
 ## 2026-12-10 · MM08 已在 D54 启动
 
+[首批实测报告](reports/MM08_LAUNCH_20261210.md) · [动态回执](results/multimodal/mm08_20261210/status.json) · [接续提示](prompts/MM08_RESUME_20261210.txt)
+
 当前运行目录 `/root/autodl-tmp/mm08-20261210`，tmux `dog-arm-mm08-20261210`，代码在 `scripts/mm08/`。先核对 `queue/live.json`、`ledger/budget.json`、进程启动标识和逐案结果。旧 MM07 及下方计划均为历史节点。原生 MuJoCo 3.3.0 和原裁判未改，真实运动 0。只使用已开放的训练、开发、诊断和教师资格场景。禁止本机或 H 盘回档。
 
 [A/C 冻结与本轮执行](docs/MM08_EXECUTION_20261210.md) · [逐日记录](logs/DAILY_PROGRESS.md) · [现场 H 盘回执](results/multimodal/mm08_20261210/storage/h-receipt.json)
