@@ -69,10 +69,11 @@ def check_dir(p):
     if (p/'HEAD').is_file() and (p/'objects').is_dir() and (p/'refs').is_dir():
         raise ValueError('bare repository')
 
+# On Windows lstat and fstat can disagree on ctime. Compare creation time, file ID, size and last write.
 def identity(t):
     if alias(t) or not stat.S_ISREG(t.st_mode) or t.st_nlink!=1 or not t.st_ino:
         raise ValueError('not single regular file')
-    return (t.st_dev,t.st_ino,t.st_size,t.st_mtime_ns,t.st_ctime_ns)
+    return (t.st_dev,t.st_ino,t.st_size,t.st_mtime_ns,(getattr(t, "st_birthtime_ns", t.st_ctime_ns) if os.name == "nt" else t.st_ctime_ns))
 
 def local(root,rel):
     rel=safe(str(rel))

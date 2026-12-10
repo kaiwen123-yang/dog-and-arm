@@ -19,8 +19,9 @@ REPARSE = getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)
 def link(s):
     return stat.S_ISLNK(s.st_mode) or bool(getattr(s, 'st_file_attributes', 0) & REPARSE)
 
+# On Windows lstat and fstat can disagree on ctime. Compare creation time, file ID, size and last write.
 def identity(s):
-    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink
+    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, (getattr(s, "st_birthtime_ns", s.st_ctime_ns) if os.name == "nt" else s.st_ctime_ns), s.st_nlink
 
 def digest(path, before):
     fd = os.open(path, os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
