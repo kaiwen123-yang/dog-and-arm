@@ -214,3 +214,12 @@
 - ppo-pull-3-512，22:36:59 至 22:37:00。实付 12800，actor_sha=871724bf7b502beafd436ae0181695a15b11175b6e8597a4c70a65d975a57058，wins=0，denominator=512，reloaded=True。
 - pilot-V0-A-c1-r0，22:35:12 至 22:37:01。实付 16384，actor_sha=cee673560b77f587179c72ca1e54db32762e8837cc2ba4a0e9bdea94bf72217d，cohort=2a8d502e27b1364d9ee7242d4145ee203bdfbc7d50ceec1c83f786ed64f53c41，updates=16384，sampled={'clean': 3872336, 'DART': 0, 'DAgger': 321968, 'specialist': 0, 'change': 1585112}，eligible=48331，reloaded=True。
 - ppo-push-3-512，22:37:01 至 22:37:02。实付 12800，actor_sha=9bcd12c22d07d563255ac980cc63eb108b327cfc0d074f897ca86f1ad6bc452d，wins=0，denominator=512，reloaded=True。
+
+<!-- MM09 0001405-0001498 -->
+### 22:37:49 · 回执 0001405-0001498
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 964651eb9e190d6bbc5e789f77a9d599115efcea。各线新结算 {'L3': 1, 'L1': 54, 'L2': 19, 'L4': 5, 'L5': 6, 'L6': 9}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0001405-0001498/receipts.jsonl)。
+- 物理回合与后缀共 84 次，分组 hybrid/pull15 1、hybrid/pull25 2、hybrid/push15 1、hybrid/push25 1、old/pull15 14、old/pull25 13、old/push15 13、old/push25 14、student/pull15 5、student/pull25 6、student/push15 4、student/push25 4、vision/pull15 1、vision/pull25 5。首败 {'timeout:reach_handle': 35, 'operation_station_drift': 8, 'door_contact_outside_manipulation': 1, 'unexpected_contact:finger_non_grasp_handle': 4, 'timeout:settle': 1, 'grip_base_handle_or_load_limit': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 791243（预留 3156），L2 223127（预留 0），L3 75330（预留 0），L4 274957（预留 29106），L5 74227（预留 1952），L6 12836（预留 0），student 147968（预留 32768），vision 45000（预留 5000），rl 28（预留 388），warp 75200（预留 2483200）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.388027824496664 核，GPU 100%，显存 23004 MiB，剩余盘 369.2 GiB。
+- 新权重 ['ppo-pull-3-1024']，影片 ['film-fork-B-local-1802-wz-0134', 'film-fork-B-local-1802-wz-0156', 'film-fork-B-local-1802-wz-0137', 'film-fork-B-local-1802-hold-0135', 'film-fork-B-local-1802-hold-0140', 'film-fork-B-local-1802-hold-0137', 'film-pilot-V0-A-c1-r0-test-0009', 'film-pilot-V0-A-c1-r0-test-0001', 'film-pilot-V0-A-c1-r0-test-0005']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- ppo-pull-3-1024，22:37:03 至 22:37:05。实付 25600，actor_sha=af6c25410c76d089e3a0111380a26ece216d643d4c56f6e9c99997508442524d，wins=0，denominator=1024，reloaded=True。
