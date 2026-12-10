@@ -253,3 +253,12 @@
 - special-pull，22:37:05 至 22:39:34。实付 2483200，actor_sha=004638c96ad27efd42ca954e2b98f361e047a11630bd21e307b5d4bec4ebcc75，wins=0，denominator=1024，reloaded=True。
 - ppo-push-3-1024，22:39:35 至 22:39:37。实付 25600，actor_sha=945201456378e9354b23b7fe90985b5d371f0231727d54cf3df6e7c45804a1cf，wins=0，denominator=1024，reloaded=True。
 - visionfit-10，22:38:18 至 22:39:42。实付 5000，actor_sha=ee69ec2bcec7cb5a8d1040e39f3837b59afa77db7580e6c5b84c4c4b39dfd893，updates=55000，reloaded=True。
+
+<!-- MM09 0001805-0001914 -->
+### 22:40:56 · 回执 0001805-0001914
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 175ef7735a743fa31d6eec2d3b8d2e670cecb414。各线新结算 {'L2': 29, 'L1': 53, 'L3': 3, 'L5': 5, 'L4': 6, 'L6': 14}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0001805-0001914/receipts.jsonl)。
+- 物理回合与后缀共 95 次，分组 clean/pull15 1、clean/pull25 2、hybrid/pull15 1、hybrid/pull25 2、hybrid/push15 2、hybrid/push25 1、old/pull15 13、old/pull25 14、old/push15 13、old/push25 13、student/pull15 8、student/pull25 6、student/push15 6、student/push25 8、vision/pull25 5。首败 {'unexpected_contact:robot_frame': 10, 'unexpected_contact:other_robot_handle': 2, 'timeout:reach_handle': 30, 'timeout:settle': 3, 'operation_station_drift': 3}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 929112（预留 8416），L2 271210（预留 3156），L3 79343（预留 0），L4 330957（预留 29106），L5 89568（预留 1952），L6 12836（预留 0），student 180736（预留 16384），vision 55000（预留 5000），rl 420（预留 388），warp 2584000（预留 2483200）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.450926387701475 核，GPU 87%，显存 22044 MiB，剩余盘 368.9 GiB。
+- 新权重 []，影片 ['film-fork-B-local-1803-hold-0157', 'film-fork-B-local-1803-hold-0137', 'film-fork-B-local-1803-hold-0146', 'film-fork-B-local-1803-hold-0154', 'film-pilot-V1-A-c0-r0-hold-0005', 'film-pilot-V1-A-c0-r0-hold-0008', 'film-pilot-V1-A-c0-r0-hold-0015', 'film-pilot-V1-A-c0-r0-hold-0002', 'film-pilot-V1-A-c0-r0-hold-0009', 'film-pilot-V1-A-c0-r0-hold-0003', 'film-pilot-V1-A-c0-r0-base-0005', 'film-pilot-V1-A-c0-r0-base-0008', 'film-pilot-V1-A-c0-r0-base-0015', 'film-pilot-V1-A-c0-r0-base-0002']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- pilot-V1-A-c0-r0-diagnose，22:40:40 至 22:40:40。实付 0，next=relabel and re-check train16 once。
