@@ -155,3 +155,11 @@
 - cal-1，22:32:04 至 22:32:04。实付 0，eligible=8。
 - cal-2，22:32:16 至 22:32:16。实付 0，eligible=4。
 - visionfit-05，22:30:57 至 22:32:23。实付 5000，actor_sha=4af31ec773e00c53367cf35a5d1641101d87711ff2009e7e42cbb7e2c89b726f，updates=30000，reloaded=True。
+
+<!-- MM09 0000864-0000922 -->
+### 22:33:17 · 回执 0000864-0000922
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 1a5f1f10ca0895c1828bfa2af523ffdba047bdd1。各线新结算 {'L6': 9, 'L5': 4, 'L2': 17, 'L4': 5, 'L1': 21, 'L3': 3}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0000864-0000922/receipts.jsonl)。
+- 物理回合与后缀共 50 次，分组 contact/push15 3、dagger/pull15 4、dagger/pull25 4、dagger/push15 5、dagger/push25 4、dart/pull15 6、dart/pull25 5、dart/push15 5、dart/push25 5、hybrid/pull15 1、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 2、vision/pull15 3、vision/push25 1。首败 {'door_contact_outside_manipulation': 1, 'unexpected_contact:robot_frame': 9, 'operation_station_drift': 8, 'timeout:approach_base': 2}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 564682（预留 85272），L2 170252（预留 2104），L3 37867（预留 7752），L4 193036（预留 29106），L5 50555（预留 1952），L6 12836（预留 0），student 82432（预留 49152），vision 30000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.630919306717566 核，GPU 100%，显存 19393 MiB，剩余盘 369.6 GiB。
+- 新权重 []，影片 ['film-pilot-V2-Bcmd-c0-r0-test-0012', 'film-pilot-V2-Bcmd-c0-r0-test-0001', 'film-pilot-V3-Bcmd-c0-r0-test-0012', 'film-pilot-V3-Bcmd-c0-r0-test-0004', 'film-pilot-V3-Bcmd-c0-r0-test-0009', 'film-pilot-V3-Bcmd-c0-r0-test-0006', 'film-pilot-V3-Bcmd-c0-r0-test-0007', 'film-pilot-V3-Bcmd-c0-r0-test-0015', 'film-pilot-V3-Bcmd-c0-r0-test-0014']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
