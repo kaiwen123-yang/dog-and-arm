@@ -309,3 +309,18 @@
 - 累计实付 L1 1069959（预留 69768），L2 327396（预留 5260），L3 102172（预留 6004），L4 389515（预留 29106），L5 106816（预留 1952），L6 12836（预留 0），student 197120（预留 0），vision 65000（预留 5000），rl 808（预留 0），warp 5067200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 20.35274404146928 核，GPU 18%，显存 14376 MiB，剩余盘 368.6 GiB。
 - 新权重 []，影片 ['film-pilot-V2-A-c0-r0-handoff-0007', 'film-pilot-V2-A-c0-r0-base-0000', 'film-pilot-V2-A-c0-r0-base-0009', 'film-pilot-V2-A-c0-r0-base-0002', 'film-pilot-V2-A-c0-r0-base-0006', 'film-pilot-V2-A-c0-r0-base-0003', 'film-pilot-V2-A-c0-r0-arm-0004', 'film-pilot-V2-A-c0-r0-arm-0002']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
 - cal-3，22:44:04 至 22:44:04。实付 0，eligible=8。
+
+<!-- MM09 0002552-0002721 -->
+### 22:44:51 · 回执 0002552-0002721
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 978d6a905cc0d7a8bb65237eff98c9ad0c704aea。各线新结算 {'L1': 127, 'L2': 24, 'L3': 9, 'L5': 6, 'L4': 4}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0002552-0002721/receipts.jsonl)。
+- 物理回合与后缀共 163 次，分组 clean/pull15 4、clean/pull25 5、dagger/pull15 31、dagger/pull25 31、dagger/push15 29、dagger/push25 30、hybrid/pull15 1、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 1、student/pull15 8、student/pull25 6、student/push15 4、student/push25 6、vision/pull25 1、vision/push15 4。首败 {'grip_base_handle_or_load_limit': 13, 'timeout:reach_handle': 15, 'lost_grip': 10, 'unexpected_contact:finger_non_grasp_handle': 36, 'timeout:release': 8, 'timeout:settle': 1, 'operation_station_drift': 35, 'door_contact_outside_manipulation': 2, 'timeout:stow': 22}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 1098276（预留 69768），L2 344037（预留 5260），L3 111333（预留 6004），L4 400552（预留 29106），L5 110522（预留 1952），L6 12836（预留 0），student 197120（预留 0），vision 70000（预留 5000），rl 808（预留 0），warp 5067200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 19.795263750457682 核，GPU 1%，显存 14376 MiB，剩余盘 368.5 GiB。
+- 新权重 ['visionfit-13']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- cal-4，22:44:14 至 22:44:14。实付 0，eligible=5。
+- cal-5，22:44:18 至 22:44:18。实付 0，eligible=15。
+- visionfit-13，22:42:49 至 22:44:19。实付 5000，actor_sha=b628503b93920dceb284e41ae49132ea23550a42a99736ff272631247633c0e8，updates=70000，reloaded=True。
+- cal-6，22:44:27 至 22:44:27。实付 0，eligible=11。
+- cal-7，22:44:29 至 22:44:30。实付 0，eligible=7。
+- cal-8，22:44:43 至 22:44:43。实付 0，eligible=8。
+- cal-9，22:44:51 至 22:44:51。实付 0，eligible=4。
