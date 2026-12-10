@@ -94,6 +94,11 @@ def run(job):
             a=np.load(O/"runs/L1/b04/0010/dart-noise-executed.npy")
         if mode=="dart":
             noise=read(O/"data/dart.json")
+            if job.get("calibration"):
+                path=R/"audit/pulse-calibration.json"
+                if sha(path)!=job["calibration"]:raise ValueError("changed pulse model")
+                noise=read(path)
+                if not noise["count"][job["i"]%4][inherited]:raise ValueError("empty disturbance cell")
         if mode=="fork":
             ep=O/"runs"/job["source"]/"episode"
             original=np.load(ep/"high9_applied.npy",mmap_mode="r")
@@ -169,6 +174,11 @@ def run(job):
                 partial=0;paid+=1
                 if paid%64==0:write(dst/"progress.json",running|dict(at=now(),decisions=paid,steps=judge.steps-before,phase=judge.i,valid=valid))
             if mode=="smoke" and paid!=job["limit"]:raise ValueError("reset/camera regression")
+            if mode=="dart" and job.get("calibration"):
+                t=np.asarray(track)
+                diff=np.asarray(w.writer.arrays["high9_applied"])[origin:,2:8]-t[:,113:119]
+                pulse_steps=int((np.max(abs(diff),axis=1)>1e-7).sum())
+                if not pulse_steps:raise ValueError("missing commanded pulse")
             if trace:
                 with atomic(dst/"trace.npy") as f:np.save(f,np.asarray(trace))
             if loads:
@@ -193,6 +203,8 @@ def run(job):
                  event_log=judge.events[inherited:],last=judge.last,physical_commands=0,images=image_count,
                  first_boundary=initial,source_replay_max_abs=delta if mode=="fork" else None,
                  code_sha=sha(__file__),control_sha=sha(REPO/"scripts/mm08/control.py"))
+            if mode=="dart" and job.get("calibration"):
+                row.update(pulse_steps=pulse_steps,peak_delta=float(np.max(abs(diff))),calibration=job["calibration"])
             write(out,row)
         except BaseException:
             settle(ident,paid,min(10*paid,judge.steps-before),"fault",partial)

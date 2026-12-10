@@ -1,5 +1,6 @@
 """Review the live run without modifying the formal scorer or unlocking any test scenes."""
 from scripts.mm08.runtime import *
+from scripts.mm08.public_state import checkpoint,signature
 from collections import Counter,defaultdict
 import subprocess,sys,statistics,math
 PUBLIC=REPO/"results/multimodal/mm08_20261210"
@@ -74,7 +75,7 @@ def publish(q,g,rows,s):
     with atomic(dest/"cases.jsonl") as f:
         for v in rows:
             v={k:z for k,z in v.items() if k not in ("event_log","last")}
-            v["official_score"]=False
+            v["official_score"]=bool(v.get("panel")=="frozen-final" and v.get("split")=="final" and not v.get("assisted",True))
             if v["mode"]=="fork":
                 v["diagnostic_intervention"]=True
                 v["full_from_start"]=False
@@ -82,7 +83,7 @@ def publish(q,g,rows,s):
     history=[json.loads(v) for v in (R/"queue/resources.jsonl").read_text().splitlines() if v.strip()]
     a,b=history[max(0,len(history)-16)],history[-1]
     cores=(b["cpu_usec"]-a["cpu_usec"])/max(1.,(b["epoch"]-a["epoch"])*1e6)
-    write(dest/"status.json",dict(at=now(),gates=g,by_mode=s,queue=q["pending"],active=len(q["running"]),faults=q["faults"],paid=q["paid"],cpu_cores=cores,gpu=q["gpu"],real_motion=0))
+    write(dest/"status.json",dict(at=now(),gates=g,by_mode=s,queue=q["pending"],active=len(q["running"]),faults=q["faults"],paid=read(R/"ledger/budget.json")["roles"],cpu_cores=cores,gpu=q["gpu"],real_motion=0))
     ledger={}
     for p in sorted((R/"private").glob("mm0*.jsonl")):
         with p.open("rb") as f:
@@ -90,7 +91,8 @@ def publish(q,g,rows,s):
         try:x=json.loads(tail[-1])
         except (ValueError,IndexError):continue
         if x["kind"]=="summary":ledger[p.stem]=x
-    write(dest/"storage/server-inventory.json",dict(at=now(),completed_roots=ledger,deleted=0,freed_bytes=0,expected_roots=6))
+    shipping,advance=checkpoint(dest)
+    write(dest/"storage/server-inventory.json",dict(at=now(),completed_roots=ledger,deleted=shipping["removed"],logical_bytes_removed=shipping["source_logical_bytes_removed"],observed_free_delta=shipping["observed_free_space_delta_during_unlinks"],expected_roots=6))
     for f in ["storage/github-verified.json","L3/pilot-v1/done.json"]:
         if (R/f).is_file():write(dest/f,read(R/f))
     for p in (R/"L3/pilot-v1").glob("*/curve.jsonl"):
@@ -99,7 +101,7 @@ def publish(q,g,rows,s):
         for h in history:
             f.write((json.dumps({k:h[k] for k in ("at","epoch","cpu_usec","memory","free","gpu","done","pending","paid","faults")})+"\n").encode())
     day=now()[:10];previous=subprocess.check_output(["git","rev-parse","--short=12","HEAD"],text=True).strip()
-    line=f"\n### {day} {now()[11:16]} · D54 队列实测\n\n上一提交 {previous}。独立队列已完成 {q['done']} 项，活动及预留 {len(q['running'])} 项，故障 {len(q['faults'])} 项。共落盘 {len(rows)} 条回执，含短回归和吞吐抽样。原生已结算 {sum(v['paid'] for k,v in q['paid'].items() if k!='warp'):,} 次决策，Warp 另计 {q['paid']['warp']['paid']:,}。近期容器平均 {cores:.1f} 核，整卡 {q['gpu']['utilization']}%，占用 {q['gpu']['used_MiB']} MiB。G2 从头成功、实测、要求为 {g['G2']['qualification']}，恢复为 {g['G2']['recovery']}。存储盘点已完成 {len(ledger)}/6 个历史运行根，服务器删除 0。后续仅按已解锁条件调度。[逐案](../results/multimodal/mm08_20261210/cases.jsonl) · [进度](../results/multimodal/mm08_20261210/status.json)\n"
+    line=f"\n### {day} {now()[11:16]} · D54 队列实测\n\n上一提交 {previous}。独立队列已完成 {q['done']} 项，活动及预留 {len(q['running'])} 项，故障 {len(q['faults'])} 项。共落盘 {len(rows)} 条回执，含短回归和吞吐抽样。原生已结算 {sum(v['paid'] for k,v in q['paid'].items() if k!='warp'):,} 次决策，Warp 另计 {q['paid']['warp']['paid']:,}。近期容器平均 {cores:.1f} 核，整卡 {q['gpu']['utilization']}%，占用 {q['gpu']['used_MiB']} MiB。G2 从头成功、实测、要求为 {g['G2']['qualification']}，恢复为 {g['G2']['recovery']}。存储盘点已完成 {len(ledger)}/6 个历史运行根，服务器已回读 {shipping['members']} 件，移除 {shipping['removed']} 个中间权重，逻辑 {shipping['source_logical_bytes_removed']:,} 字节。感知训练已有 {advance['verified_views'].get('valid',0)}/5,000 条经校验轨迹。后续仅按已解锁条件调度。[逐案](../results/multimodal/mm08_20261210/cases.jsonl) · [进度](../results/multimodal/mm08_20261210/status.json)\n"
     with open(REPO/"logs/DAILY_PROGRESS.md","a",encoding="utf8") as f:f.write(line)
     if not (REPO/"DAILY_WORK_LOG.md").read_text().count(f"MM08 · {day}"):
         with open(REPO/"DAILY_WORK_LOG.md","a",encoding="utf8") as f:f.write(f"\n- [MM08 · {day} 运行节点](logs/DAILY_PROGRESS.md)\n")
@@ -115,11 +117,12 @@ def push():
 def main():
     with mutex(R/"follow.lock",False):
         while True:
+            if (R/"queue/HOLD_PUBLISH").exists():return
             q,g,rows,s=summary()
             old=read(R/"queue/published.json") if (R/"queue/published.json").exists() else {}
             stage=[g[k]["passed"] for k in ("G2","G3","G4","G5")]
             idle=not any(q["pending"].values()) and not q["running"]
-            stamp=dict(day=now()[:10],stage=stage,thousands=q["done"]//1000,idle=idle,inventory=len([p for p in (R/"logs/inventory.log").read_text().splitlines() if '"kind": "summary"' in p]))
+            stamp=dict(**signature(),day=now()[:10],stage=stage,thousands=q["done"]//1000,idle=idle,inventory=len([p for p in (R/"logs/inventory.log").read_text().splitlines() if '"kind": "summary"' in p]))
             if stamp!=old:
                 try:
                     if (R/"queue/push-pending.json").is_file():
@@ -129,6 +132,6 @@ def main():
                 except Exception as exc:
                     append(R/"queue/publish-failures.jsonl",dict(at=now(),error=repr(exc)))
                     if subprocess.check_output(["git","rev-list","--count","origin/main..HEAD"],text=True).strip()!="0":write(R/"queue/push-pending.json",stamp)
-            if idle and stamp["inventory"]==6 and (R/"queue/published.json").is_file() and read(R/"queue/published.json")==stamp:return
+            if idle and stamp["finished_shipping"] and stamp["pipeline"]=="complete" and stamp["inventory"]==6 and (R/"queue/published.json").is_file() and read(R/"queue/published.json")==stamp:return
             time.sleep(60)
 if __name__=="__main__":main()
