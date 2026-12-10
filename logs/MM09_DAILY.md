@@ -324,3 +324,14 @@
 - cal-7，22:44:29 至 22:44:30。实付 0，eligible=7。
 - cal-8，22:44:43 至 22:44:43。实付 0，eligible=8。
 - cal-9，22:44:51 至 22:44:51。实付 0，eligible=4。
+
+<!-- MM09 0002722-0002843 -->
+### 22:45:39 · 回执 0002722-0002843
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 c8e456ec46c35745b9de831fbed853ac23776095。各线新结算 {'L2': 31, 'L4': 6, 'L5': 6, 'L1': 60, 'L3': 6, 'L6': 13}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0002722-0002843/receipts.jsonl)。
+- 物理回合与后缀共 106 次，分组 clean/pull15 3、clean/pull25 3、dagger/pull15 10、dagger/pull25 10、dagger/push15 10、dagger/push25 10、hybrid/pull15 2、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 2、student/pull15 13、student/pull25 12、student/push15 12、student/push25 11、vision/push15 1、vision/push25 5。首败 {'timeout:reach_handle': 14, 'operation_station_drift': 18, 'door_contact_outside_manipulation': 1, 'arm_joint_limit:piper_joint2': 6, 'timeout:final': 30, 'timeout:settle': 3, 'arm_joint_limit:piper_joint5': 1, 'timeout:retreat_base': 1, 'unexpected_contact:robot_self': 2, 'unexpected_contact:robot_frame': 4}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 1140020（预留 10520），L2 358722（预留 5260），L3 117270（预留 6004），L4 417219（预留 29106），L5 114568（预留 1952），L6 12836（预留 0），student 197120（预留 0），vision 70000（预留 5000），rl 808（预留 0），warp 5067200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.113171606837742 核，GPU 32%，显存 17243 MiB，剩余盘 368.4 GiB。
+- 新权重 []，影片 ['film-pilot-V3-A-c0-r0-arm-0009', 'film-pilot-V3-A-c0-r0-arm-0008', 'film-pilot-V3-A-c0-r0-arm-0002', 'film-pilot-V3-A-c0-r0-hold-0010', 'film-pilot-V3-A-c0-r0-hold-0008', 'film-pilot-V3-A-c0-r0-hold-0006', 'film-pilot-V3-A-c0-r0-base-0006', 'film-pilot-V3-A-c0-r0-base-0008', 'film-pilot-V3-A-c0-r0-handoff-0014', 'film-pilot-V3-A-c0-r0-handoff-0006', 'film-pilot-V3-A-c0-r0-handoff-0009', 'film-pilot-V3-A-c0-r0-handoff-0008', 'film-pilot-V3-A-c0-r0-handoff-0004']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- pilot-V3-A-c0-r0-diagnose，22:45:11 至 22:45:11。实付 0，next=relabel and re-check train16 once。
+- cal-10，22:45:26 至 22:45:27。实付 0，eligible=7。
+- cal-11，22:45:29 至 22:45:29。实付 0，eligible=4。
