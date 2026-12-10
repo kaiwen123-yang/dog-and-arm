@@ -826,3 +826,11 @@
 - 物理回合与后缀共 40 次，分组 clean/pull15 5、clean/pull25 7、clean/push15 5、clean/push25 6、dagger/pull15 2、dagger/pull25 1、dagger/push15 1、dagger/push25 1、measure/pull15 2、measure/pull25 3、measure/push15 3、measure/push25 3、vision/pull15 1。首败 {'timeout:approach_base': 6}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
 - 累计实付 L1 3379441（预留 164934），L2 939403（预留 0），L3 332405（预留 0），L4 904344（预留 0），L5 528735（预留 7808），L6 12836（预留 0），student 459264（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.624960735024217 核，GPU 3%，显存 867 MiB，剩余盘 363.9 GiB。
 - 新权重 []，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+
+<!-- MM09 0007452-0007564 -->
+### 23:26:04 · 回执 0007452-0007564
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 fc7dcb63cf730c7882073e00c87c6f8becbedf0a。各线新结算 {'L1': 90, 'L5': 23}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0007452-0007564/receipts.jsonl)。
+- 物理回合与后缀共 113 次，分组 clean/pull15 1、clean/pull25 1、clean/push15 2、clean/push25 2、dagger/pull15 22、dagger/pull25 21、dagger/push15 21、dagger/push25 20、vision/pull15 5、vision/pull25 6、vision/push15 6、vision/push25 6。首败 {'timeout:approach_base': 104, 'unexpected_contact:robot_frame': 3}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 3530473（预留 174636），L2 939403（预留 0），L3 332405（预留 0），L4 904344（预留 0），L5 561114（预留 7808），L6 12836（预留 0），student 459264（预留 0），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 6.905747078567466 核，GPU 0%，显存 3 MiB，剩余盘 363.7 GiB。
+- 新权重 []，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
