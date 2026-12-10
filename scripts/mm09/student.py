@@ -85,7 +85,9 @@ class Policy:
         if self.v=='V2':self.hidden=h
         y=y[0].numpy()*SCALE
         q=(x[16:22]-mp.offset[16:22])/mp.scale[16:22]
-        if self.head=='B':y[2:8]=local(q,y[2:8],mp.scale[16:22])
+        if self.head in ('B','Bcmd'):
+            if self.head=='Bcmd' and np.any(x[52:75]):q=x[68:74]
+            y[2:8]=local(q,y[2:8],mp.scale[16:22])
         if self.v=='Servo':
             cap=.02*1.4/mp.scale[16:22]
             y[2:8]=q+np.clip(y[2:8]-q,-cap,cap)
@@ -101,16 +103,21 @@ def train(j,d,charge):
         assert (row['split']=='accept')==bool(j.get('accept'))
         draws_seen.add(row['draw'])
         with np.load(p) as a:
-            x=a['x'];y=a[head];ph=a['phase'];good=a['valid'].copy()
+            x=a['x'];y=a['A' if head=='Bcmd' else head];ph=a['phase'];good=a['valid'].copy()
+            if head=='Bcmd':
+                from scripts.mm08.control import encode_local
+                prior=x[:,68:74].copy()
+                if not np.any(x[0,52:75]):prior[0]=(x[0,16:22]-a['offset'])/a['scale']
+                y[:,2:8]=encode_local(prior,y[:,2:8],a['scale'])[0]
             if not j.get('accept') and row['split']=='accept':raise ValueError('acceptance leak')
             if v=='Servo':
                 end=np.minimum(np.arange(len(y))+9,len(y)-1)
                 good&=a['valid'][end]&(ph==ph[end])
                 y=y.copy();y[:,2:8]=a['A'][end,2:8]
-                if head=='B':
+                if head in ('B','Bcmd'):
                     from scripts.mm08.control import encode_local
                     scale=a['scale'];q=(x[:,16:22]-a['offset'])/scale
-                    y[:,2:8]=encode_local(q,y[:,2:8],scale)[0]
+                    y[:,2:8]=encode_local(prior if head=='Bcmd' else q,y[:,2:8],scale)[0]
             cut=np.zeros(len(x),'i')+n
             if v in ('Servo','V3'):
                 st=x[:,111:119].argmax(1);cut=np.maximum.accumulate(np.where(np.r_[True,st[1:]!=st[:-1]],n+np.arange(len(x)),n))

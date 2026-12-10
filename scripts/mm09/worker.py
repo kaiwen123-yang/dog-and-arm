@@ -28,14 +28,14 @@ def reconcile(q,name,token,exited=False):
              paid=j['bound'],secondary=j.get('aux',[None,0])[1],steps=None)
     failure=read(err)
     # No new attempt for confirmation. A lost receipt spends its entire reservation.
-    verdict='failed' if j.get('permit') or attempt>=3 else 'retry'
+    verdict='failed' if j.get('permit') or attempt%3==0 else 'retry'
     q.settle(token,failure['paid'],verdict,sha(err),failure['secondary'])
     append(R/'queue/faults.jsonl',dict(name=name,token=token,attempt=attempt,verdict=verdict,**failure))
 def run(q,token):
     spec,attempt,owner=q.db.execute('SELECT spec,num,owner FROM jobs JOIN attempts USING(job) WHERE token=? AND paid IS NULL',(token,)).fetchone()
     j=json.loads(spec);name=j['name'];d=dst(name);d.mkdir(parents=True,exist_ok=True)
     assert ident()==json.loads(owner) and j['run']==ID and j['protocol']==REG
-    seal(d/'job.json',j);j['attempt']=attempt
+    seal(d/'job.json',j);j['attempt']=(attempt-1)%3+1
     begin=now();cost=dict(paid=0,steps=0,secondary=0)
     try:
         mod,fn=HANDLERS[j['kind']]
@@ -45,7 +45,7 @@ def run(q,token):
         files={p.name:sha(p) for p in d.iterdir() if p.is_file() and not p.name.startswith('.') and
                p.name not in ('progress.json','result.json') and not p.name.endswith('.fault.json')}
         item=dict(row,run=ID,name=name,protocol=REG,token=token,kind=j['kind'],lane=j['lane'],pool=j['pool'],
-                  owner=json.loads(owner),begin=begin,at=now(),files=files,code=j['code'],attempt=attempt,**cost)
+                  owner=json.loads(owner),begin=begin,at=now(),files=files,code=digest_code(),registered_code=j['code'],attempt=attempt,**cost)
         verify(item);write(d/'result.json',item)
     except Exception as e:
         traceback.print_exc()

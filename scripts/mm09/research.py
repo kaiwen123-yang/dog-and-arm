@@ -13,7 +13,7 @@ def start(g):
     for i in range(512):
         g.native(clean(i),'L1','clean','train',i,2 if i<16 else (12 if i<64 else 42),
                  collect=True,stages=list(range(1,12)) if i<64 else [2],warp_input=i<128)
-    for h in 'ABT':
+    for h in ('A','B','T','Bcmd'):
         for i in range(8):g.native(fmt('codec-'+h,i),'L2','codec','diagnostic',i+8,3,head=h)
     for i in range(128):
         g.native(fmt('hybrid',i),'L4','hybrid','engineering',i,8 if i<8 else 25,actor_sha=g.heads['models']['panels/A/1702/u524288/final'])
@@ -53,14 +53,14 @@ def start(g):
 
 def corrections(g):
     # Current policy labels from independent training draws, including stage-specific starts.
-    models=[pilot('V1','A'),pilot('V2','B'),pilot('V3','B')]
+    models=[pilot('V1','A'),pilot('V2','Bcmd'),pilot('V3','Bcmd')]
     if not any(g.done(k) for k in models):return
     for i in range(1024):
         ph=1+(i//64)%11 if i<704 else 2
         if not g.done(clean(i%64)):continue
         model=models[(i//4)%3]
         if not g.done(model):
-            if not g.terminal([model]):continue
+            if model in g.states and not g.terminal([model]):continue
             model=next(k for k in models if g.done(k))
         args=dict(src=clean(i%64),snap=f's{ph:02}.zst') if i<704 else {}
         ident=fmt('dagger',i)
@@ -92,6 +92,12 @@ def students(g):
     variants=[('V1','A'),('V2','B'),('V3','B'),('V1','B'),('V2','A'),('V3','A'),('V0','A'),('V0','B')]
     pairs=variants+[(v,h) for v in ('V0','V1') for h in 'AB']+[('Servo',h) for h in 'AB']
     for ix,(v,h) in enumerate(pairs):
+        if h=='B':
+            raw=[fmt('codec-B',i) for i in range(8)]
+            if not g.done(raw):continue
+            if not all(row(k)['success'] for k in raw):
+                g.note('B-local-retired',passed=sum(row(k)['success'] for k in raw),n=8,reason='measured-delta roundtrip changed the physical verdict',next='Bcmd previous applied command, same per-axis slew limit')
+                h='Bcmd'
         codecs=[fmt('codec-'+h,i) for i in range(8)]
         if not g.done(codecs):continue
         if not all(row(k)['success'] for k in codecs):
@@ -121,7 +127,8 @@ def students(g):
                 if not g.done(diag):continue
                 data=data+[fmt(orig+'-relabel',i) for i in range(16)]
                 dart=[fmt('dart',4*i+t) for i in range(1,128,11) for t in range(4)]
-                if not g.terminal(dart) and g.done('cal-2') and any(k in g.states and not g.terminal([k]) for k in dart):continue
+                if 'cal-2' not in g.states or not g.terminal(['cal-2']):continue
+                if g.done('cal-2') and any(k in g.states and not g.terminal([k]) for k in dart):continue
                 data.extend(k for k in dart if g.done(k) and row(k)['valid'] and row(k)['pulses'])
             g.train(model,data,v,h,1901,16384,priority=2+min(ix,12)+retry*10,weighted=bool(retry))
             if not g.done(model):continue
@@ -133,7 +140,7 @@ def students(g):
             g.note(model,grips=grips,n=16,next=next_step,cohort=row(model)['cohort'],source='training only')
             if grips>=14:scale(g,model,v,h,data,c,retry)
     # Check recurrent prefix sensitivity on the identical parents.
-    for h in 'AB':
+    for h in ('A','B','Bcmd'):
         k=pilot('V2',h)
         if g.done(k):
             for warm in (50,100):

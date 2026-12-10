@@ -8,6 +8,11 @@ def pair(j,d,cost):
     mode=j['part'];D.mkdir(exist_ok=True)
     inputs=read(OLD/'L6/inputs.json')
     assert len(inputs['windows'])==32 and list(map(sha,inputs['windows']))==inputs['hashes']
+    for src,h in zip(inputs['windows'],inputs['hashes']):
+        link=D/Path(src).name
+        try:link.symlink_to(Path(src).resolve(strict=True))
+        except FileExistsError:pass
+        assert sha(link)==h
     seal(D/'inputs.json',inputs)
     def reserve(name,role,n):
         assert cost['paid']+n<=j['bound']

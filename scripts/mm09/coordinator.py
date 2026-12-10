@@ -14,6 +14,13 @@ def stats(last):
     try:v['gpu']=gpu()
     except Exception as e:v['gpu_fault']=type(e).__name__
     return v
+def admission(mem,extra):
+    if admit(mem,extra)[0]:return True
+    s=mem['stat']
+    # The same cgroup may be holding clean file cache from the previous 5,000 captures.
+    credit=max(0,min(s['inactive_file'],s['file']-s['shmem'])-s['file_dirty']-s['file_writeback'])
+    return (mem['full10']<.30 and s['anon']+extra<.65*mem['limit'] and
+            mem['current']+extra-min(.75*credit,.22*mem['limit'])<.91*mem['limit'])
 def recover(q):
     for name,token,owner in q.active():
         if alive(json.loads(owner)) is False:
@@ -22,7 +29,8 @@ def recover(q):
 def child(exe,slot):
     args=[str(exe),'-u','-m','scripts.mm09.worker',ID,str(slot)]
     with (R/f'logs/worker-{slot}.log').open('ab') as log:
-        return subprocess.Popen(args,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT)
+        process=subprocess.Popen(args,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT)
+        return process
 def publisher():
     with (R/'logs/publisher.log').open('ab') as f:
         return subprocess.Popen(['bash','scripts/mm09/publish.sh'],stdout=f,stderr=subprocess.STDOUT)
@@ -39,7 +47,7 @@ class Runner:
     def __init__(self,q):
         self.q=q;self.slots={};self.pub=None;self.last=None;self.level=2;self.peak={};self.gpeak={}
         self.active_cpu=22;self.watch={};self.window={};self.rates=defaultdict(list);self.recent=0
-        self.guard=None;self.cursors=0
+        self.guard=None;self.cursors=0;self.reload=False
     def migrate(self,busy):
         if busy and not self.guard:
             self.guard=open(R/'queue/science.lock','a');fcntl.flock(self.guard,fcntl.LOCK_EX)
@@ -108,7 +116,7 @@ class Runner:
                     or m['gpu']['free_MiB']-vram-need<16384):continue
             if j['pool'] in C['native_conditional'] and not (R/'release'/j['pool']).exists():continue
             if j['pool']=='confirm' and not j.get('permit'):raise ValueError('unsealed confirmation attempt')
-            if m['disk_GiB']<18 or not admit(m["memory"],(1.5+reserved)*G)[0]:break
+            if m['disk_GiB']<18 or not admission(m['memory'],(1.5+reserved)*G):break
             if j.get('warp_env'):exe=WENV
             else:exe=sys.executable
             typ='warp' if j.get('warp_env') else ('cuda' if j.get('heavy') else 'cpu')
@@ -139,7 +147,7 @@ class Runner:
                 q.db.execute("update jobs set state='budget' where job=? and state='ready'",(name,))
                 append(R/'queue/budget-stops.jsonl',dict(at=now(),name=name,pool=pool,available=cap-paid,needed=need0))
         for s in free:
-            if not ready or s.startswith(('warp','cuda')):self.slots.pop(s).stdin.close()
+            if not ready or s.startswith(('warp','cuda')) or not admission(m['memory'],2*G):self.slots.pop(s).stdin.close()
         return launched
     def loop(self):
         q=self.q;graph=Graph(q);last_n=-1;pending=True;cycles=0
@@ -147,6 +155,10 @@ class Runner:
             recover(q)
             stop=(R/'STOP').exists()
             n=q.db.execute('select count(*) from receipts').fetchone()[0]
+            if stop and not q.active() and (R/'queue/reload-on-drain').exists():
+                (R/'queue/reload-on-drain').unlink()
+                self.migrate(False)
+                os.execv(sys.executable,[sys.executable,'-u','-m','scripts.mm09.coordinator'])
             if not stop and (n!=last_n or pending or cycles%20==0):
                 graph.advance();last_n=n;pending=False
             a=active(q);ready=q.ready()
@@ -155,12 +167,15 @@ class Runner:
             if not stop and ready:self.schedule(ready,a)
             accepted=(R/'acceptance.json').is_file()
             if accepted and (not self.pub or self.pub.poll() is not None):
-                self.pub=publisher()
+                try:
+                    with (R/'outbox/publisher.lock').open('a') as lf:fcntl.flock(lf,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                except BlockingIOError:pass
+                else:self.pub=publisher()
             unfinished=graph.unresolved()
             state=run_state(ready=len(ready),leases=len(a),producers=0,unclassified=len(unfinished),stop=stop,publish_pending=bool(q.db.execute('select 1 from receipts where confirmed=0 limit 1').fetchone()))
             if state.startswith(('science_closed','closed')) and not accepted:state='acceptance_blocked'
             if not a and not ready and cycles%20==0 and not stop:pending=True
-            if cycles%3==0 or not ready:
+            if cycles%3==0 or not ready or stop:
                 emit(R/'queue/live.json',supervisor=ident(),run=ID,state=state,counts=dict(q.db.execute('select state,count(*) from jobs group by state')),
                      active=list(a),lanes=dict(Counter(j['lane'] for j in a.values())),ready_by_lane=dict(Counter(json.loads(s)['lane'] for _,s in ready)),
                      unresolved=unfinished,receipts=n,caps=budgets(q),sample=self.last,accepted=accepted,gpu_slots=self.level,

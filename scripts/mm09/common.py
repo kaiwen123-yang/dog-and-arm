@@ -26,7 +26,13 @@ def git(*a):
     return subprocess.check_output(['git',*a],cwd=REPO,text=True).strip()
 def ident(pid=None):
     pid=pid or os.getpid()
-    return dict(host=HOST,boot=BOOT,pid=pid,born=start(pid),cmd=sha(f'/proc/{pid}/cmdline'))
+    born=start(pid)
+    cmd=sha(f'/proc/{pid}/cmdline')
+    while cmd==hashlib.sha256(b'').hexdigest():
+        if born is None or start(pid)!=born:raise ProcessLookupError(pid)
+        time.sleep(.01)
+        cmd=sha(f'/proc/{pid}/cmdline')
+    return dict(host=HOST,boot=BOOT,pid=pid,born=born,cmd=cmd)
 def alive(o):
     if o['host']!=HOST:return None
     if o['boot']!=BOOT or not o['born'] or start(o['pid'])!=o['born']:return False

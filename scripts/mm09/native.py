@@ -36,9 +36,13 @@ def unit(j):
 def codec(w,o,clean,head,g,rot):
     mp=w.writer.mapping;sc=mp.scale[16:22];off=mp.offset[16:22];q=(o['p'][16:22]-off)/sc
     y=clean.copy();sat=np.zeros(6,bool)
-    if head=='B':
+    if head in ('B','Bcmd'):
+        if head=='Bcmd' and w.tick:q=o['prev'][16:22]
         y[2:8],sat=encode_local(q,y[2:8],sc)
-        y=decode(w,o,y,'B-local')
+        if head=='B':y=decode(w,o,y,'B-local')
+        else:
+            from scripts.mm08.control import local
+            y[2:8]=local(q,y[2:8],sc)
     elif head=='T':
         a=w.teacher.arm;d=w.teacher.scratch;t=mj.MjData(w.m)
         t.qpos[:]=d.qpos;t.qpos[a.ik.q]=off+sc*clean[2:8];mj.mj_kinematics(w.m,t)
