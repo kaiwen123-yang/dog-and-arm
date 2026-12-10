@@ -751,3 +751,11 @@
 - 新权重 ['pilot-V1-A-c1-r1', 'pilot-V0-Bcmd-c1-r1']，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
 - pilot-V1-A-c1-r1，23:16:03 至 23:17:38。实付 16384，actor_sha=2f1e3bdb59b6cde112e203b854422f8c91fe3aa8445caa57ded69c60ebd350fb，cohort=19e52470e8c281b1baa195de31eb7bd370e3759a44ff0b7eb4e2c4d7e3872b66，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 2897230}，eligible=127512，reloaded=True。
 - pilot-V0-Bcmd-c1-r1，23:16:02 至 23:17:42。实付 16384，actor_sha=2d5ceb24fab9337611e6754cd9641a6f6eea21effe8c3d006883c7c8ad2e5f24，cohort=48c768e0df55da5c177c141504f03258bd115e42edeaea6d57b0fe62ae9a4317，updates=16384，sampled={'clean': 2188563, 'DART': 1823049, 'DAgger': 182692, 'specialist': 0, 'change': 3147930}，eligible=124353，reloaded=True。
+
+<!-- MM09 0006985-0007055 -->
+### 23:18:48 · 回执 0006985-0007055
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 b0db58128bb00bc52792d0386ca53e5d02080111。各线新结算 {'L2': 25, 'L5': 12, 'L6': 10, 'L1': 24}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0006985-0007055/receipts.jsonl)。
+- 物理回合与后缀共 61 次，分组 clean/pull15 6、clean/pull25 6、clean/push15 6、clean/push25 6、entry/pull15 3、entry/pull25 3、entry/push15 2、entry/push25 2、measure/pull15 3、measure/pull25 3、measure/push15 3、measure/push25 3、student/pull15 3、student/pull25 4、student/push15 4、student/push25 4。首败 {'operation_station_drift': 13, 'timeout:reach_handle': 2}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2863832（预留 126126），L2 877662（预留 11008），L3 332405（预留 0），L4 904344（预留 0），L5 440084（预留 8256），L6 12836（预留 0），student 410112（预留 32768），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.1965102282585 核，GPU 79%，显存 2302 MiB，剩余盘 364.7 GiB。
+- 新权重 []，影片 ['film-pilot-V1-A-c1-r1-test-0009', 'film-pilot-V1-A-c1-r1-test-0008', 'film-pilot-V1-A-c1-r1-test-0001', 'film-pilot-V1-A-c1-r1-test-0014', 'film-pilot-V1-A-c1-r1-test-0010', 'film-pilot-V0-Bcmd-c1-r1-test-0010', 'film-pilot-V0-Bcmd-c1-r1-test-0015', 'film-pilot-V0-Bcmd-c1-r1-test-0006', 'film-pilot-V0-Bcmd-c1-r1-test-0004', 'film-pilot-V0-Bcmd-c1-r1-test-0005']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
