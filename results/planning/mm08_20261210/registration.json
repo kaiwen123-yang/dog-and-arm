@@ -1,0 +1,244 @@
+{
+  "run_id": "MM08-20261210",
+  "status": "plan_only_pending_live_preflight_implementation_and_execution",
+  "base": "77a5b9d3ff68c0b93a5355285a4df1eeca489d07",
+  "formal": {
+    "backend": "native MuJoCo 3.3.0",
+    "physics_dt_s": 0.002,
+    "policy_dt_s": 0.02,
+    "max_substeps_per_decision": 10,
+    "events": 12,
+    "judge_path": "learning/multimodal/judge.py",
+    "judge_sha256": "5f1ffe057bdec9ba1f7ac36a8517a00f502d1eea2eb1dfd95ad197712b1ac4f3",
+    "unchanged": true,
+    "original_episode_physics_timeouts_retained": true,
+    "original_force_limit_N": 6,
+    "force_limit_applies_in": [
+      "open",
+      "hold"
+    ]
+  },
+  "plan": "docs/MM08_EXECUTION_20261210.md",
+  "daily": "logs/DAILY_PROGRESS.md",
+  "storage": "docs/MM08_STORAGE_20261210.md",
+  "user_approved": [
+    "P6-v2 separate geometric approach teacher",
+    "replace shadow progress/time/reference with handle geometry in Oracle",
+    "Warp or mjlab development only",
+    "B-local physical per-step bounded joint deltas"
+  ],
+  "runtime": {
+    "root": "/root/autodl-tmp/mm08-20261210",
+    "session": "dog-arm-mm08-20261210",
+    "real_robot_commands": 0,
+    "no_wall_clock_deadline": true,
+    "no_wall_clock_kill": true,
+    "no_pc_archive": true,
+    "stop": [
+      "branch plateau on matched panels",
+      "paid budget",
+      "confirmed fault",
+      "owner instruction"
+    ]
+  },
+  "baseline_final": {
+    "panels/A/1701/u524288/final": "d6970dd28dafaddda556f98054d2d752e2d83d58b81acfc834e13790439dd9c2",
+    "panels/A/1702/u524288/final": "dc136ee93737fafc8ccc222b63b4107f9bb313afd31fa35fa284d2f4aaddb37a",
+    "panels/A/1703/u524288/final": "7c766efb28445a554ecd99eb4b891e26fd6230274ee2190624e3d7283d555791",
+    "panels/B/1701/u262144/final": "94ca182c7d7b2d42e1d24175e620b1b90dcc8b7f25bc12a3b53a71895a2a0040",
+    "panels/B/1702/u262144/final": "814b586b3cd583f22d2865fe0d64efff543a156767457b226e284f1e616076a8",
+    "panels/B/1703/u262144/final": "37adb86e72feb7614137e11c2360504bc2b673098c1062955336ef547b0f3fb5",
+    "panels/C/1701/u131072/final": "85b51c031283cd43e3a9a9eb59395d034e0acefd69c0963420e1b31b85825578",
+    "panels/C/1702/u131072/final": "57c9986b6f7fed0a28d987fa9ba66f7f95f250d2317bab9b5940b85cf770d653",
+    "panels/C/1703/u524288/final": "5b15b7902d1ae5c754a007bf28f0084005b3458e81ecb3d6887170f8d84b8d4b"
+  },
+  "tasks": [
+    "pull15",
+    "pull25",
+    "push15",
+    "push25"
+  ],
+  "seeds": [
+    1801,
+    1802,
+    1803
+  ],
+  "draw_streams": {
+    "train": 812101,
+    "diagnostic": 812102,
+    "dev": 812103,
+    "confirmation": 812104,
+    "final": 812105,
+    "perception_dev": 812106,
+    "perception_confirm": 812107,
+    "teacher_qualification": 812108
+  },
+  "split_protocol": "SHA-lock disjoint draw lists, source trajectories, RNG versions and source hashes before use. Never adapt on confirmation or final.",
+  "cpu": {
+    "L1": 4,
+    "L2": 2,
+    "L4": 10,
+    "L5": 2,
+    "L6": 2,
+    "evaluation": 2,
+    "system_and_feeders": 3
+  },
+  "gpu_concurrency_ceilings": {
+    "L3": 3,
+    "L5": 1,
+    "L6": 1
+  },
+  "gpu_target_GiB_if_throughput_improves": [
+    60,
+    80
+  ],
+  "variants": [
+    "A",
+    "B-local",
+    "T-IK"
+  ],
+  "pilot_ablations": {
+    "max_models": 4,
+    "updates_per_model": 16384
+  },
+  "oracle_rungs": [
+    4096,
+    16384,
+    65536,
+    131072,
+    262144
+  ],
+  "targets_per_update": 256,
+  "additional_learner_update_caps": {
+    "perception_total": 1048576,
+    "local_residual_total": 262144,
+    "visual_distillation_total": 786432,
+    "visual_residual_total": 262144,
+    "wm_fit_total": 262144,
+    "wm_actor_total": 262144
+  },
+  "native_decisions": {
+    "initial": {
+      "L1": 1500000,
+      "L2": 2500000,
+      "L3": 3000000,
+      "L4_L5_shared": 15500000,
+      "L5_closed": 1000000,
+      "L6": 500000,
+      "evaluation": 2000000
+    },
+    "incremental": {
+      "G2": 6000000,
+      "G3": 6000000,
+      "G4": 6000000,
+      "G5": 2000000,
+      "visual_39_of_128": 4000000
+    },
+    "reserve_confirmation_final_only": 4000000,
+    "max_total": 54000000
+  },
+  "warp_dev_only_decision_cap": 4000000,
+  "gates": {
+    "G1": "prioritize only",
+    "G2": {
+      "native_full": [
+        256,
+        256
+      ],
+      "full_per_task": [
+        64,
+        64
+      ],
+      "recoverable_library_full": [
+        96,
+        96
+      ]
+    },
+    "G3": {
+      "new_grasps_from_settle": [
+        103,
+        128
+      ],
+      "min_per_task": [
+        22,
+        32
+      ],
+      "seeds_same_family": 2,
+      "confirm": true
+    },
+    "G4": {
+      "frame0_full": [
+        64,
+        128
+      ],
+      "min_success_per_task": 1,
+      "min_settle": [
+        126,
+        128
+      ],
+      "min_settle_per_task": [
+        31,
+        32
+      ],
+      "seeds_same_family": 2,
+      "confirm": true
+    },
+    "G5": {
+      "p95_xy_mm": 5,
+      "p95_yaw_deg": 0.5,
+      "min_dev_and_confirm_each": 64,
+      "next_closed_loop_candidate_min_settle": [
+        116,
+        128
+      ]
+    }
+  },
+  "stage_pool": {
+    "tasks": 4,
+    "inherited_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "min_unique_per_cell": 16,
+    "target_unique_per_cell": 64
+  },
+  "perception_unique_training_target": 5000,
+  "final_draws_per_package": 100,
+  "per_task": 25,
+  "release": {
+    "G2": [
+      "new labels L3 and L4"
+    ],
+    "G3": [
+      "expanded full evaluation",
+      "local residual",
+      "late-stage DAgger expansion"
+    ],
+    "G4": [
+      "visual student distillation"
+    ],
+    "G5": [
+      "full estimated navigation panel"
+    ],
+    "visual_39_of_128": [
+      "visual residual vs WM"
+    ]
+  },
+  "evidence": {
+    "cases.jsonl": "057491bdd6770f039058d320a33bd76169939822def6c09bbbafbef1b923d56e",
+    "manifest.json": "8ff998ba077b66c4334d2a0ecc381114f7259dcc5f29dd6857ea8d0ed69e8eea",
+    "F/assets.json": "bd4a6e944abffeeb46db5be14952a60c47edb526f73a9cbfb53eac8dd001bf84",
+    "resources/timeseries.jsonl": "4207c57c0e7d2dde0d7f78ebddcaaac96dd4e419ddc7ee3eb42ee792969d278e",
+    "panels.json": "de33d52259b6bcf04d806d721617f260b386e563073c70d1badb4290eff7683c",
+    "budget.json": "b34c727f57fc417f5e9679b0b88059f92c195c344969da97edab0a937f7d80e7"
+  }
+}

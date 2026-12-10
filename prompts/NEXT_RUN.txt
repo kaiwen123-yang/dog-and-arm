@@ -1,15 +1,11 @@
-MM07 精确控制实验已结案。执行登记 346df36db0ddc406cf3f9b2cc34970032a029c48。
-最新现场与启动恢复入口见 results/multimodal/mm07_20261203/manifest.json 和 reports/MM07_PRECISION_RESULTS_20261203.md。
+当前唯一启动入口为 prompts/MM08_START.txt。下方是完整指令。
 
-MM07 精确控制实验正在 D54 运行。执行登记 346df36db0ddc406cf3f9b2cc34970032a029c48。
-最新现场与启动恢复入口见 results/multimodal/mm07_20261203/manifest.json 和 reports/MM07_PRECISION_RESULTS_20261203.md。
+请在能访问 Windows H 盘并能 SSH 到 AutoDL D54 的原 Codex 工作区执行 kaiwen123-yang/dog-and-arm 的 MM08-20261210。先读取最新 main 的 AGENTS.md 顶部、PROJECT_STATE.md、reports/MM07_FINAL_REVIEW_20261210.md、docs/MM08_EXECUTION_20261210.md、results/planning/mm08_20261210/registration.json、docs/MM08_STORAGE_20261210.md 和 logs/DAILY_PROGRESS.md。实际实现、测试、常驻运行、检查推进和分阶段推送。不要只写计划，不启动旧 MM07，不覆盖现有工作，不涉及其他项目或真实机器人。
 
-当前执行入口：MM07-PRECISION-20261203（计划已登记，启动前核对现场）
+先只读核对双端路径、HEAD、工作树、锁、tmux、PID 启动身份、GPU 归属、内存、磁盘与队列。已有同一运行则接续，不重复启动或打断其他任务。保护 MM07 原始运行、全部冻结和恢复链、A1702/u65536、失效复演与后段入口。执行 scripts/analysis/mm08_stall_probe.py 读取旧 A/C 开发轨迹。仓库已有复核、探针和盘点脚本，训练与并行执行器需要你按登记实现，先做小回归和资源等待恢复测试。新运行目录 /root/autodl-tmp/mm08-20261210，tmux dog-arm-mm08-20261210。
 
-完整执行指令见 prompts/MM07_START.txt；先阅读 AGENTS.md 顶部、reports/MM06_OBS_FINAL_REVIEW_20261203.md、docs/MULTIMODAL_MM07_EXECUTION_20261203.md 和 results/planning/multimodal_mm07_20261203/registration.json。
+四项已批准。P6-v2 修改接近逻辑，Oracle 改把手系几何，Warp 或 mjlab 仅开发，B-local 改真正有界增量。保留旧 P6、原生 MuJoCo 3.3.0、原 12 事件裁判与物理回合时限。冻结 A/C 的特权 S1 基线。并行推进 L1 同状态停滞/闭爪/过载分叉，L2 几何教师和混合基线，L3 绝对/有界/任务空间三表示，L4 分阶段恢复与 DAgger，L5 感知和机载工程闭环，L6 准入、Warp 与门后残差。25 核、96 GiB 显卡按有效吞吐动态分配，最多五个重 GPU 任务。先查内存准入误挡和空预留。条件抓取、开门、释放和退车即刻独立测，G1–G5 按登记自动衔接，按独立起点剔除继承事件，提交本轮真实身份视频和分母。无墙钟截止、外层 timeout 或定时 kill。无进展先诊断，按可比平台、预算、确认故障或用户指令收束。
 
-MM06-OBS有冻结完成回执，但不要假定服务器没有其他在途任务。先只读核owner/run-id/队列/预算/publisher，若已有MM07就接续，不开重复run；保护NX和所有活跃工作树。不要沿用下方历史MM06启动命令，不恢复MM03 r105或重启MM04/MM05。
+并行执行 docs/MM08_STORAGE_20261210.md 的全部现场处置。检查 H:\dog and arm 和 D54 该项目存储、显存归属，遗漏的有用成果先补传 GitHub 并回读实物核 SHA。只删除确认无用且不影响训练、测试或恢复的项目副本，保护唯一分卷和恢复链，必要数据迁到服务器后先复测。检查 5,180 个待分类中间包，不能整批删。禁止在 H 盘或电脑新建归档。按两端分别报告上传、保留、删除和真实释放字节。某端不可访问则记录原因并继续另一端及独立工作。
 
-独立MM07实现并实际执行：共享数据/评测的L0诊断、L1恢复工厂、L2三Oracle表示、L3感知/前视RGB/雷达融合、L4机载工程基线、L5物理开发判据/接触、L6流水线/Warp。用户已授权这些工作，按登记门自动接视觉与同父残差RL/WM。正式native3.3/原12事件保持，新判据并列。
-
-后台不设完成时刻、不墙钟kill；依预算、平台、故障或用户指令在事务边界保存。普通推送GitHub并读回，大资产留AutoDL，不在用户电脑额外归档，真实硬件运动0。实际start/resume/status命令由执行会话实现验证后写回，不把计划路径宣称为现成运行程序。
+按北京时间在 logs/DAILY_PROGRESS.md 逐日写详实进展、命令、结果、原因、修复和复测。根日志只写节点索引。更新当前状态、报告、下一启动词，按有意义节点普通提交推送 main 并回读，不能强推。启动后报告首批运行证据、各任务实际进度、资源占用和存储处置，未执行的项目明确标未执行。

@@ -1,5 +1,14 @@
 # 项目状态：完整多模态腿臂算法主线
 
+## 2026-12-10 · MM07 已结案，下一阶段 MM08 已登记，尚未在 D54 启动
+
+本节与 [MM08 计划](docs/MM08_EXECUTION_20261210.md) 为当前入口，以下旧阶段状态均按历史时点阅读。以 [77a5b9d3](https://github.com/kaiwen123-yang/dog-and-arm/tree/77a5b9d3ff68c0b93a5355285a4df1eeca489d07) 复核 9,200 条案例。S1 采用驶近加停稳，特权 A 和 C 三包各 300/300 停稳，共用 100 个终测起点，A 仅 6 次到把手，抓住和完整均为 0。保留 A1702/u65536 与六个 A/C 导航终测包。未证明机载、自主步态或完整操作稳定。
+
+用户批准另建 P6-v2 接近逻辑、Oracle 改把手坐标系几何、Warp/mjlab 仅开发、B-local 真有界增量。先做同状态干预，接近、抓持、受力和退回并行。原生 3.3.0 与原 12 事件正式裁判不改。25 CPU / 96 GiB GPU 按实测动态并行，先查共享主存准入。无后台完成时间和定时强杀，不中断在跑任务，实机运动 0。只清理本项目经验证无用的文件，未执行现场盘点不得报已释放。禁止 H 盘回档或其他电脑重复归档。
+
+[结案复核](reports/MM07_FINAL_REVIEW_20261210.md) · [论文](docs/MM08_RESEARCH_20261210.md) · [机器登记](results/planning/mm08_20261210/registration.json) · [现场存储处置](docs/MM08_STORAGE_20261210.md) · [逐日详记](logs/DAILY_PROGRESS.md) · [完整启动词](prompts/MM08_START.txt)
+
+
 <!-- mm07-live-start -->
 ## MM07 精确控制实验已结案
 

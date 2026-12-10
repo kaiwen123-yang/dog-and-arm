@@ -1,0 +1,5713 @@
+{
+  "source": "77a5b9d3ff68c0b93a5355285a4df1eeca489d07",
+  "case_count": 9200,
+  "formal_judge": "5f1ffe057bdec9ba1f7ac36a8517a00f502d1eea2eb1dfd95ad197712b1ac4f3",
+  "event_order": [
+    "approach_base",
+    "settle",
+    "reach_handle",
+    "grasp",
+    "open",
+    "hold",
+    "release",
+    "retreat_arm",
+    "post_release_hold",
+    "stow",
+    "retreat_base",
+    "final"
+  ],
+  "semantics": "new_events excludes events inherited at reset. Cases may repeat across packages, rungs and panels.",
+  "by_controller": {
+    "contact": {
+      "n": 24,
+      "new_events": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "success": 24,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 24
+      }
+    },
+    "dart": {
+      "n": 496,
+      "new_events": [
+        248,
+        0,
+        6,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 308,
+        "timeout:grasp": 54,
+        "timeout:reach_handle": 2,
+        "timeout:release": 45,
+        "unexpected_contact:robot_self": 12,
+        "timeout:stow": 60,
+        "grip_base_handle_or_load_limit": 12,
+        "unexpected_contact:robot_panel": 2,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "engineering-sensors": {
+      "n": 128,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 128
+      }
+    },
+    "estimated-nav-P6": {
+      "n": 32,
+      "new_events": [
+        15,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 30,
+        "timeout:settle": 2
+      }
+    },
+    "factorial": {
+      "n": 192,
+      "new_events": [
+        0,
+        0,
+        89,
+        88,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 70,
+        "none": 88,
+        "operation_station_drift": 34
+      }
+    },
+    "legacy": {
+      "n": 288,
+      "new_events": [
+        181,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 154,
+        "timeout:approach_base": 88,
+        "timeout:reach_handle": 13,
+        "operation_station_drift": 14,
+        "unexpected_contact:robot_frame": 19
+      }
+    },
+    "oracle": {
+      "n": 7772,
+      "new_events": [
+        5791,
+        5696,
+        93,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:grasp": 85,
+        "timeout:reach_handle": 4693,
+        "operation_station_drift": 330,
+        "unexpected_contact:gripper_base_handle": 126,
+        "unexpected_contact:robot_frame": 167,
+        "unexpected_contact:finger_non_grasp_handle": 138,
+        "timeout:approach_base": 844,
+        "timeout:settle": 70,
+        "persistent_saturation:piper_gripper_joint1": 87,
+        "unexpected_contact:robot_self": 47,
+        "arm_joint_limit:piper_joint2": 569,
+        "unexpected_contact:robot_panel": 19,
+        "arm_joint_limit:piper_joint6": 59,
+        "arm_joint_limit:piper_joint5": 499,
+        "arm_joint_limit:piper_joint3": 4,
+        "arm_joint_limit:piper_joint4": 16,
+        "unexpected_contact:other_robot_handle": 15,
+        "arm_joint_limit:piper_joint1": 1,
+        "unexpected_contact:finger_non_grasp_handle,gripper_base_handle": 3
+      }
+    },
+    "teacher": {
+      "n": 268,
+      "new_events": [
+        267,
+        267,
+        267,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263
+      ],
+      "success": 263,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 267,
+        "timeout:approach_base": 1
+      }
+    }
+  },
+  "by_role": {
+    "data_factory": {
+      "n": 760,
+      "new_events": [
+        511,
+        263,
+        269,
+        275,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263,
+        263
+      ],
+      "success": 263,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 263,
+        "timeout:settle": 308,
+        "timeout:grasp": 54,
+        "timeout:reach_handle": 2,
+        "timeout:release": 45,
+        "unexpected_contact:robot_self": 12,
+        "timeout:stow": 60,
+        "grip_base_handle_or_load_limit": 12,
+        "unexpected_contact:robot_panel": 2,
+        "unexpected_contact:finger_non_grasp_handle": 1,
+        "timeout:approach_base": 1
+      }
+    },
+    "diagnostics": {
+      "n": 512,
+      "new_events": [
+        196,
+        40,
+        89,
+        88,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 156,
+        "timeout:approach_base": 88,
+        "timeout:reach_handle": 83,
+        "operation_station_drift": 48,
+        "unexpected_contact:robot_frame": 19,
+        "none": 118
+      }
+    },
+    "evaluation_and_engineering": {
+      "n": 6820,
+      "new_events": [
+        5214,
+        5140,
+        79,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 820,
+        "timeout:reach_handle": 4274,
+        "operation_station_drift": 280,
+        "timeout:grasp": 72,
+        "unexpected_contact:robot_frame": 139,
+        "timeout:settle": 51,
+        "unexpected_contact:finger_non_grasp_handle": 123,
+        "persistent_saturation:piper_gripper_joint1": 76,
+        "unexpected_contact:gripper_base_handle": 113,
+        "unexpected_contact:robot_self": 35,
+        "unexpected_contact:robot_panel": 13,
+        "arm_joint_limit:piper_joint2": 386,
+        "arm_joint_limit:piper_joint6": 38,
+        "arm_joint_limit:piper_joint5": 368,
+        "arm_joint_limit:piper_joint4": 11,
+        "arm_joint_limit:piper_joint3": 3,
+        "arm_joint_limit:piper_joint1": 1,
+        "unexpected_contact:other_robot_handle": 14,
+        "unexpected_contact:finger_non_grasp_handle,gripper_base_handle": 3
+      }
+    },
+    "oracle_rollouts": {
+      "n": 1080,
+      "new_events": [
+        577,
+        556,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:grasp": 13,
+        "timeout:reach_handle": 419,
+        "operation_station_drift": 50,
+        "unexpected_contact:gripper_base_handle": 13,
+        "unexpected_contact:robot_frame": 28,
+        "unexpected_contact:finger_non_grasp_handle": 15,
+        "timeout:approach_base": 152,
+        "timeout:settle": 19,
+        "persistent_saturation:piper_gripper_joint1": 11,
+        "unexpected_contact:robot_self": 12,
+        "arm_joint_limit:piper_joint2": 183,
+        "unexpected_contact:robot_panel": 6,
+        "arm_joint_limit:piper_joint6": 21,
+        "arm_joint_limit:piper_joint5": 131,
+        "arm_joint_limit:piper_joint3": 1,
+        "arm_joint_limit:piper_joint4": 5,
+        "unexpected_contact:other_robot_handle": 1
+      }
+    },
+    "physical_criterion_and_contact": {
+      "n": 28,
+      "new_events": [
+        28,
+        28,
+        28,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "success": 24,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 28
+      }
+    }
+  },
+  "prior": {
+    "commit": "7121c90d8cad22263d87f91bac4913be855c5289",
+    "n": 8972,
+    "removed": 0,
+    "changed": 0,
+    "added": {
+      "panels/C/1703/u524288/dev128": {
+        "n": 128,
+        "new_events": [
+          128,
+          128,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "success": 0,
+        "frame0_full": 0,
+        "first_failures": {
+          "timeout:reach_handle": 123,
+          "unexpected_contact:gripper_base_handle": 3,
+          "unexpected_contact:other_robot_handle": 2
+        }
+      },
+      "panels/C/1703/u524288/final": {
+        "n": 100,
+        "new_events": [
+          100,
+          100,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "success": 0,
+        "frame0_full": 0,
+        "first_failures": {
+          "timeout:reach_handle": 97,
+          "unexpected_contact:gripper_base_handle": 2,
+          "unexpected_contact:other_robot_handle": 1
+        }
+      }
+    }
+  },
+  "final_split": {
+    "path": "/root/autodl-tmp/mm07-20261203/splits/final_test.json",
+    "sha256": "a6a5b778bcd1721afad245163868249f31a0671f5468c0dd6da1cdf633fd562c",
+    "n": 100
+  },
+  "final_by_family": {
+    "A": {
+      "n": 300,
+      "new_events": [
+        300,
+        300,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 281,
+        "timeout:grasp": 6,
+        "operation_station_drift": 5,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:gripper_base_handle": 6
+      }
+    },
+    "B": {
+      "n": 300,
+      "new_events": [
+        34,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 126,
+        "arm_joint_limit:piper_joint2": 149,
+        "arm_joint_limit:piper_joint6": 7,
+        "arm_joint_limit:piper_joint3": 2,
+        "unexpected_contact:finger_non_grasp_handle": 2,
+        "timeout:settle": 1,
+        "arm_joint_limit:piper_joint4": 2,
+        "unexpected_contact:robot_frame": 3,
+        "unexpected_contact:robot_self": 3,
+        "unexpected_contact:robot_panel": 3,
+        "unexpected_contact:other_robot_handle": 1,
+        "timeout:reach_handle": 1
+      }
+    },
+    "C": {
+      "n": 300,
+      "new_events": [
+        300,
+        300,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 288,
+        "operation_station_drift": 3,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:robot_self": 1,
+        "unexpected_contact:other_robot_handle": 4,
+        "unexpected_contact:gripper_base_handle": 2
+      }
+    }
+  },
+  "final_by_package": {
+    "panels/A/1701/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 98,
+        "timeout:grasp": 2
+      },
+      "sha256": "d6970dd28dafaddda556f98054d2d752e2d83d58b81acfc834e13790439dd9c2",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 23,
+            "timeout:grasp": 2
+          }
+        }
+      }
+    },
+    "panels/A/1702/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 93,
+        "operation_station_drift": 5,
+        "persistent_saturation:piper_gripper_joint1": 2
+      },
+      "sha256": "dc136ee93737fafc8ccc222b63b4107f9bb313afd31fa35fa284d2f4aaddb37a",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 18,
+            "operation_station_drift": 5,
+            "persistent_saturation:piper_gripper_joint1": 2
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        }
+      }
+    },
+    "panels/A/1703/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 90,
+        "unexpected_contact:gripper_base_handle": 6,
+        "timeout:grasp": 4
+      },
+      "sha256": "7c766efb28445a554ecd99eb4b891e26fd6230274ee2190624e3d7283d555791",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 21,
+            "timeout:grasp": 4
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 19,
+            "unexpected_contact:gripper_base_handle": 6
+          }
+        }
+      }
+    },
+    "panels/B/1701/u262144/final": {
+      "n": 100,
+      "new_events": [
+        21,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 43,
+        "arm_joint_limit:piper_joint2": 47,
+        "arm_joint_limit:piper_joint6": 1,
+        "arm_joint_limit:piper_joint3": 2,
+        "unexpected_contact:finger_non_grasp_handle": 2,
+        "timeout:settle": 1,
+        "arm_joint_limit:piper_joint4": 2,
+        "unexpected_contact:robot_frame": 2
+      },
+      "sha256": "94ca182c7d7b2d42e1d24175e620b1b90dcc8b7f25bc12a3b53a71895a2a0040",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint5": 15,
+            "arm_joint_limit:piper_joint2": 10
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 15,
+            "arm_joint_limit:piper_joint5": 10
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            12,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 9,
+            "arm_joint_limit:piper_joint5": 10,
+            "timeout:settle": 1,
+            "arm_joint_limit:piper_joint4": 2,
+            "arm_joint_limit:piper_joint3": 1,
+            "unexpected_contact:robot_frame": 2
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            6,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 13,
+            "arm_joint_limit:piper_joint5": 8,
+            "arm_joint_limit:piper_joint6": 1,
+            "arm_joint_limit:piper_joint3": 1,
+            "unexpected_contact:finger_non_grasp_handle": 2
+          }
+        }
+      }
+    },
+    "panels/B/1702/u262144/final": {
+      "n": 100,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 74,
+        "arm_joint_limit:piper_joint5": 25,
+        "arm_joint_limit:piper_joint6": 1
+      },
+      "sha256": "814b586b3cd583f22d2865fe0d64efff543a156767457b226e284f1e616076a8",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 22,
+            "arm_joint_limit:piper_joint5": 3
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 20,
+            "arm_joint_limit:piper_joint5": 4,
+            "arm_joint_limit:piper_joint6": 1
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint5": 12,
+            "arm_joint_limit:piper_joint2": 13
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 19,
+            "arm_joint_limit:piper_joint5": 6
+          }
+        }
+      }
+    },
+    "panels/B/1703/u262144/final": {
+      "n": 100,
+      "new_events": [
+        13,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 28,
+        "arm_joint_limit:piper_joint5": 58,
+        "unexpected_contact:robot_self": 3,
+        "unexpected_contact:robot_panel": 3,
+        "unexpected_contact:robot_frame": 1,
+        "arm_joint_limit:piper_joint6": 5,
+        "unexpected_contact:other_robot_handle": 1,
+        "timeout:reach_handle": 1
+      },
+      "sha256": "37adb86e72feb7614137e11c2360504bc2b673098c1062955336ef547b0f3fb5",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            5,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 2,
+            "arm_joint_limit:piper_joint5": 19,
+            "arm_joint_limit:piper_joint6": 3,
+            "timeout:reach_handle": 1
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint5": 23,
+            "arm_joint_limit:piper_joint2": 2
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "unexpected_contact:robot_self": 3,
+            "arm_joint_limit:piper_joint2": 6,
+            "arm_joint_limit:piper_joint5": 11,
+            "unexpected_contact:robot_panel": 1,
+            "unexpected_contact:robot_frame": 1,
+            "arm_joint_limit:piper_joint6": 2,
+            "unexpected_contact:other_robot_handle": 1
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "arm_joint_limit:piper_joint2": 18,
+            "arm_joint_limit:piper_joint5": 5,
+            "unexpected_contact:robot_panel": 2
+          }
+        }
+      }
+    },
+    "panels/C/1701/u131072/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 94,
+        "operation_station_drift": 3,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:robot_self": 1
+      },
+      "sha256": "85b51c031283cd43e3a9a9eb59395d034e0acefd69c0963420e1b31b85825578",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 20,
+            "operation_station_drift": 2,
+            "persistent_saturation:piper_gripper_joint1": 2,
+            "unexpected_contact:robot_self": 1
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 24,
+            "operation_station_drift": 1
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        }
+      }
+    },
+    "panels/C/1702/u131072/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 97,
+        "unexpected_contact:other_robot_handle": 3
+      },
+      "sha256": "57c9986b6f7fed0a28d987fa9ba66f7f95f250d2317bab9b5940b85cf770d653",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 23,
+            "unexpected_contact:other_robot_handle": 2
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 24,
+            "unexpected_contact:other_robot_handle": 1
+          }
+        }
+      }
+    },
+    "panels/C/1703/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 97,
+        "unexpected_contact:gripper_base_handle": 2,
+        "unexpected_contact:other_robot_handle": 1
+      },
+      "sha256": "5b15b7902d1ae5c754a007bf28f0084005b3458e81ecb3d6887170f8d84b8d4b",
+      "by_task": {
+        "pull15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "pull25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        },
+        "push15": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 22,
+            "unexpected_contact:gripper_base_handle": 2,
+            "unexpected_contact:other_robot_handle": 1
+          }
+        },
+        "push25": {
+          "n": 25,
+          "new_events": [
+            25,
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "success": 0,
+          "frame0_full": 0,
+          "first_failures": {
+            "timeout:reach_handle": 25
+          }
+        }
+      }
+    }
+  },
+  "dart_repetition": {
+    "1": {
+      "n": 60,
+      "distinct_receipt_patterns": 27,
+      "progressed_patterns": 0
+    },
+    "2": {
+      "n": 8,
+      "distinct_receipt_patterns": 8,
+      "progressed_patterns": 6
+    },
+    "3": {
+      "n": 60,
+      "distinct_receipt_patterns": 12,
+      "progressed_patterns": 1
+    },
+    "6": {
+      "n": 60,
+      "distinct_receipt_patterns": 36,
+      "progressed_patterns": 0
+    },
+    "9": {
+      "n": 60,
+      "distinct_receipt_patterns": 31,
+      "progressed_patterns": 0
+    }
+  },
+  "dart_grip_exits": [
+    {
+      "id": "L1/b04/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b05/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b06/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b07/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b08/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b09/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b10/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b11/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b12/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b13/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b14/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "L1/b15/0010",
+      "task": "push15",
+      "fingerprint": "0b3b932191631e1cdf799c135e28fbedc0d9048b892801369227ffb78b656565",
+      "delay_after_grip_ms": 14,
+      "terminal": {
+        "reason": "grip_base_handle_or_load_limit",
+        "step": 10971,
+        "phase": "open",
+        "hinge_deg": 3.579271922659299,
+        "jaw_m": 0.02322132383245242,
+        "tcp_handle_m": 0.0028775188448625427,
+        "station_error_m": 0.004922637692485084,
+        "parking_error_m": 0.2951036266745434,
+        "heading_error_deg": 0.7419423305920689,
+        "base_speed_m_s": 0.0009645332385074098,
+        "tilt_deg": 0.11622583075188758,
+        "both": false,
+        "finger_n": [
+          0.0,
+          7.901875152606662
+        ],
+        "net_door_n": 11.174939008995313,
+        "continuous_ready_s": 0.0
+      }
+    }
+  ],
+  "final_reach_exits": [
+    {
+      "id": "panels/A/1701/u524288/final/0031",
+      "task": "push25",
+      "terminal": {
+        "reason": "timeout:grasp",
+        "step": 14970,
+        "phase": "grasp",
+        "hinge_deg": 0.0,
+        "jaw_m": 0.08988678594715235,
+        "tcp_handle_m": 0.008102859059931961,
+        "station_error_m": 0.0042526228572043025,
+        "parking_error_m": 0.29575625974090164,
+        "heading_error_deg": 0.7241000211825037,
+        "base_speed_m_s": 0.0006688992496030579,
+        "tilt_deg": 0.14327869788871367,
+        "both": false,
+        "finger_n": [
+          0.0,
+          0.0
+        ],
+        "net_door_n": 0.0,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "panels/A/1701/u524288/final/0035",
+      "task": "push25",
+      "terminal": {
+        "reason": "timeout:grasp",
+        "step": 14058,
+        "phase": "grasp",
+        "hinge_deg": 0.0,
+        "jaw_m": 0.08984573634155046,
+        "tcp_handle_m": 0.008166951017184274,
+        "station_error_m": 0.0006377626388227237,
+        "parking_error_m": 0.2993763576448252,
+        "heading_error_deg": 0.7199023559907838,
+        "base_speed_m_s": 8.929844009403101e-05,
+        "tilt_deg": 0.12461296869058971,
+        "both": false,
+        "finger_n": [
+          0.0,
+          0.0
+        ],
+        "net_door_n": 0.0,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "panels/A/1703/u524288/final/0021",
+      "task": "pull25",
+      "terminal": {
+        "reason": "timeout:grasp",
+        "step": 13746,
+        "phase": "grasp",
+        "hinge_deg": 0.0,
+        "jaw_m": 0.09005212338497426,
+        "tcp_handle_m": 0.014525226506920778,
+        "station_error_m": 0.0035684750712358425,
+        "parking_error_m": 0.2964318321329413,
+        "heading_error_deg": 1.0308547969681812,
+        "base_speed_m_s": 0.0004551925844714444,
+        "tilt_deg": 0.25551001027329856,
+        "both": false,
+        "finger_n": [
+          0.0,
+          0.0
+        ],
+        "net_door_n": 0.0,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "panels/A/1703/u524288/final/0025",
+      "task": "pull25",
+      "terminal": {
+        "reason": "timeout:grasp",
+        "step": 12492,
+        "phase": "grasp",
+        "hinge_deg": 0.21131619666823892,
+        "jaw_m": 0.0885594893002754,
+        "tcp_handle_m": 0.004536819199252385,
+        "station_error_m": 0.004651766502506416,
+        "parking_error_m": 0.29536101537910964,
+        "heading_error_deg": 0.9776529190747144,
+        "base_speed_m_s": 0.008275554653066706,
+        "tilt_deg": 0.21967998075155282,
+        "both": false,
+        "finger_n": [
+          0.0,
+          0.0
+        ],
+        "net_door_n": 0.0,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "panels/A/1703/u524288/final/0057",
+      "task": "pull25",
+      "terminal": {
+        "reason": "timeout:grasp",
+        "step": 14637,
+        "phase": "grasp",
+        "hinge_deg": 0.7005486731301214,
+        "jaw_m": 0.09069259716776434,
+        "tcp_handle_m": 0.014022589437089837,
+        "station_error_m": 0.005348374244513293,
+        "parking_error_m": 0.29467699258065316,
+        "heading_error_deg": 0.9897288326550383,
+        "base_speed_m_s": 0.007267243516680017,
+        "tilt_deg": 0.17269132171327878,
+        "both": false,
+        "finger_n": [
+          0.0,
+          0.0
+        ],
+        "net_door_n": 0.0,
+        "continuous_ready_s": 0.0
+      }
+    },
+    {
+      "id": "panels/A/1703/u524288/final/0085",
+      "task": "pull25",
+      "terminal": {
+        "reason": "timeout:grasp",
+        "step": 13155,
+        "phase": "grasp",
+        "hinge_deg": 0.0011981817792857939,
+        "jaw_m": 0.08882865475874797,
+        "tcp_handle_m": 0.008596597139719359,
+        "station_error_m": 0.0029785325097181113,
+        "parking_error_m": 0.2970235302789356,
+        "heading_error_deg": 1.0832573194596509,
+        "base_speed_m_s": 0.0027121551730520115,
+        "tilt_deg": 0.24354189605423682,
+        "both": false,
+        "finger_n": [
+          0.0,
+          0.0
+        ],
+        "net_door_n": 0.0,
+        "continuous_ready_s": 0.0
+      }
+    }
+  ],
+  "settle_quality": {
+    "A": {
+      "station_error_m": {
+        "median": 0.0027867326726568747,
+        "p95": 0.006169300290374255
+      },
+      "time_s": {
+        "median": 10.263000000000002,
+        "p95": 12.818200000000001
+      },
+      "heading_error_deg": {
+        "median": 0.7217615365380938,
+        "p95": 0.8205594559476683
+      },
+      "base_speed_m_s": {
+        "median": 0.0007095511804399314,
+        "p95": 0.0021112224113194796
+      }
+    },
+    "C": {
+      "station_error_m": {
+        "median": 0.002865718499355869,
+        "p95": 0.006646514165533993
+      },
+      "time_s": {
+        "median": 9.55,
+        "p95": 12.1494
+      },
+      "heading_error_deg": {
+        "median": 0.6858630087158823,
+        "p95": 0.8725695264414337
+      },
+      "base_speed_m_s": {
+        "median": 0.0008211161188505441,
+        "p95": 0.002858885437409975
+      }
+    }
+  },
+  "repeated_fast_dev": {
+    "n": 1024,
+    "same_actor": 1024,
+    "same_revision": 992,
+    "mismatched_event_counts": [
+      "panels/A/1701/u65536/fast/0020",
+      "panels/A/1702/u4096/fast/0000",
+      "panels/A/1702/u4096/fast/0009",
+      "panels/A/1702/u4096/fast/0021",
+      "panels/A/1702/u65536/fast/0005",
+      "panels/A/1702/u65536/fast/0020",
+      "panels/A/1703/u4096/fast/0013",
+      "panels/C/1702/u262144/fast/0031",
+      "panels/C/1703/u262144/fast/0011"
+    ],
+    "same_revision_mismatches": 9,
+    "paid_fast": 1340561,
+    "basis": "paired by package, split and draw index, not proof that hidden/inference batching is identical"
+  },
+  "panels": {
+    "panels/A/1701/u131072/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 121,
+        "operation_station_drift": 2,
+        "timeout:grasp": 5
+      }
+    },
+    "panels/A/1701/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 29,
+        "operation_station_drift": 1,
+        "timeout:grasp": 2
+      }
+    },
+    "panels/A/1701/u16384/dev128": {
+      "n": 128,
+      "new_events": [
+        126,
+        124,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 68,
+        "unexpected_contact:robot_frame": 42,
+        "operation_station_drift": 10,
+        "timeout:settle": 2,
+        "unexpected_contact:finger_non_grasp_handle": 4,
+        "timeout:approach_base": 2
+      }
+    },
+    "panels/A/1701/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 17,
+        "unexpected_contact:robot_frame": 10,
+        "operation_station_drift": 3,
+        "timeout:settle": 1,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "panels/A/1701/u262144/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 106,
+        "unexpected_contact:finger_non_grasp_handle": 21,
+        "timeout:grasp": 1
+      }
+    },
+    "panels/A/1701/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 28,
+        "unexpected_contact:finger_non_grasp_handle": 4
+      }
+    },
+    "panels/A/1701/u4096/dev128": {
+      "n": 128,
+      "new_events": [
+        76,
+        67,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 50,
+        "operation_station_drift": 62,
+        "timeout:reach_handle": 5,
+        "timeout:settle": 9,
+        "unexpected_contact:robot_frame": 2
+      }
+    },
+    "panels/A/1701/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        15,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 17,
+        "operation_station_drift": 13,
+        "timeout:reach_handle": 2
+      }
+    },
+    "panels/A/1701/u524288/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 126,
+        "timeout:grasp": 2
+      }
+    },
+    "panels/A/1701/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 31,
+        "timeout:grasp": 1
+      }
+    },
+    "panels/A/1701/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 98,
+        "timeout:grasp": 2
+      }
+    },
+    "panels/A/1701/u65536/dev128": {
+      "n": 128,
+      "new_events": [
+        103,
+        103,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 25,
+        "timeout:reach_handle": 95,
+        "operation_station_drift": 7,
+        "unexpected_contact:robot_frame": 1
+      }
+    },
+    "panels/A/1701/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        25,
+        25,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 7,
+        "timeout:reach_handle": 23,
+        "operation_station_drift": 2
+      }
+    },
+    "panels/A/1702/u131072/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 127,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "panels/A/1702/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 32
+      }
+    },
+    "panels/A/1702/u16384/dev128": {
+      "n": 128,
+      "new_events": [
+        124,
+        124,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "persistent_saturation:piper_gripper_joint1": 37,
+        "timeout:reach_handle": 31,
+        "unexpected_contact:finger_non_grasp_handle": 31,
+        "unexpected_contact:gripper_base_handle": 5,
+        "unexpected_contact:robot_frame": 20,
+        "timeout:approach_base": 4
+      }
+    },
+    "panels/A/1702/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "persistent_saturation:piper_gripper_joint1": 10,
+        "timeout:reach_handle": 8,
+        "unexpected_contact:finger_non_grasp_handle": 6,
+        "unexpected_contact:gripper_base_handle": 1,
+        "unexpected_contact:robot_frame": 6,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/A/1702/u262144/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 128
+      }
+    },
+    "panels/A/1702/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 32
+      }
+    },
+    "panels/A/1702/u4096/dev128": {
+      "n": 128,
+      "new_events": [
+        83,
+        81,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 2,
+        "timeout:reach_handle": 72,
+        "timeout:approach_base": 45,
+        "operation_station_drift": 8,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/A/1702/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        24,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 21,
+        "timeout:approach_base": 8,
+        "operation_station_drift": 3
+      }
+    },
+    "panels/A/1702/u524288/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 122,
+        "operation_station_drift": 4,
+        "persistent_saturation:piper_gripper_joint1": 2
+      }
+    },
+    "panels/A/1702/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 30,
+        "operation_station_drift": 2
+      }
+    },
+    "panels/A/1702/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 93,
+        "operation_station_drift": 5,
+        "persistent_saturation:piper_gripper_joint1": 2
+      }
+    },
+    "panels/A/1702/u65536/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 101,
+        "unexpected_contact:finger_non_grasp_handle": 10,
+        "timeout:grasp": 14,
+        "operation_station_drift": 1,
+        "unexpected_contact:gripper_base_handle": 1,
+        "unexpected_contact:robot_frame": 1
+      }
+    },
+    "panels/A/1702/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 27,
+        "unexpected_contact:gripper_base_handle": 1,
+        "unexpected_contact:finger_non_grasp_handle": 3,
+        "timeout:grasp": 1
+      }
+    },
+    "panels/A/1703/u131072/dev128": {
+      "n": 128,
+      "new_events": [
+        127,
+        127,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 127,
+        "timeout:approach_base": 1
+      }
+    },
+    "panels/A/1703/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        31,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 31,
+        "timeout:approach_base": 1
+      }
+    },
+    "panels/A/1703/u16384/dev128": {
+      "n": 128,
+      "new_events": [
+        78,
+        78,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "persistent_saturation:piper_gripper_joint1": 13,
+        "timeout:approach_base": 50,
+        "unexpected_contact:robot_frame": 14,
+        "timeout:reach_handle": 39,
+        "operation_station_drift": 1,
+        "unexpected_contact:gripper_base_handle": 3,
+        "unexpected_contact:robot_self": 5,
+        "unexpected_contact:finger_non_grasp_handle": 2,
+        "timeout:grasp": 1
+      }
+    },
+    "panels/A/1703/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        21,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "persistent_saturation:piper_gripper_joint1": 3,
+        "timeout:approach_base": 11,
+        "timeout:reach_handle": 10,
+        "unexpected_contact:robot_frame": 3,
+        "operation_station_drift": 1,
+        "unexpected_contact:gripper_base_handle": 1,
+        "unexpected_contact:robot_self": 2,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "panels/A/1703/u262144/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 122,
+        "timeout:grasp": 6
+      }
+    },
+    "panels/A/1703/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 30,
+        "timeout:grasp": 2
+      }
+    },
+    "panels/A/1703/u4096/dev128": {
+      "n": 128,
+      "new_events": [
+        97,
+        94,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 31,
+        "operation_station_drift": 49,
+        "timeout:reach_handle": 42,
+        "timeout:settle": 3,
+        "unexpected_contact:finger_non_grasp_handle": 3
+      }
+    },
+    "panels/A/1703/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        24,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 8,
+        "operation_station_drift": 10,
+        "timeout:reach_handle": 12,
+        "timeout:settle": 1,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "panels/A/1703/u524288/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 112,
+        "unexpected_contact:gripper_base_handle": 9,
+        "timeout:grasp": 7
+      }
+    },
+    "panels/A/1703/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 26,
+        "unexpected_contact:gripper_base_handle": 4,
+        "timeout:grasp": 2
+      }
+    },
+    "panels/A/1703/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 90,
+        "unexpected_contact:gripper_base_handle": 6,
+        "timeout:grasp": 4
+      }
+    },
+    "panels/A/1703/u65536/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 102,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:gripper_base_handle": 17,
+        "unexpected_contact:robot_frame": 2,
+        "operation_station_drift": 1,
+        "unexpected_contact:robot_panel": 2,
+        "timeout:grasp": 1,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "panels/A/1703/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 26,
+        "persistent_saturation:piper_gripper_joint1": 1,
+        "unexpected_contact:gripper_base_handle": 4,
+        "unexpected_contact:robot_frame": 1
+      }
+    },
+    "panels/B/1701/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 23,
+        "unexpected_contact:robot_frame": 2,
+        "arm_joint_limit:piper_joint6": 5,
+        "unexpected_contact:robot_panel": 2
+      }
+    },
+    "panels/B/1701/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 29,
+        "unexpected_contact:robot_self": 2,
+        "arm_joint_limit:piper_joint2": 1
+      }
+    },
+    "panels/B/1701/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 16,
+        "arm_joint_limit:piper_joint2": 13,
+        "arm_joint_limit:piper_joint4": 2,
+        "arm_joint_limit:piper_joint3": 1
+      }
+    },
+    "panels/B/1701/u262144/final": {
+      "n": 100,
+      "new_events": [
+        21,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 43,
+        "arm_joint_limit:piper_joint2": 47,
+        "arm_joint_limit:piper_joint6": 1,
+        "arm_joint_limit:piper_joint3": 2,
+        "unexpected_contact:finger_non_grasp_handle": 2,
+        "timeout:settle": 1,
+        "arm_joint_limit:piper_joint4": 2,
+        "unexpected_contact:robot_frame": 2
+      }
+    },
+    "panels/B/1701/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 16,
+        "arm_joint_limit:piper_joint5": 8,
+        "arm_joint_limit:piper_joint6": 2,
+        "arm_joint_limit:piper_joint4": 4,
+        "unexpected_contact:robot_self": 2
+      }
+    },
+    "panels/B/1701/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 22,
+        "arm_joint_limit:piper_joint2": 4,
+        "arm_joint_limit:piper_joint6": 4,
+        "unexpected_contact:robot_self": 1,
+        "arm_joint_limit:piper_joint4": 1
+      }
+    },
+    "panels/B/1701/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "unexpected_contact:robot_self": 4,
+        "arm_joint_limit:piper_joint2": 25,
+        "arm_joint_limit:piper_joint5": 3
+      }
+    },
+    "panels/B/1702/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 19,
+        "unexpected_contact:robot_self": 1,
+        "arm_joint_limit:piper_joint4": 1,
+        "arm_joint_limit:piper_joint2": 3,
+        "arm_joint_limit:piper_joint6": 8
+      }
+    },
+    "panels/B/1702/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 8,
+        "arm_joint_limit:piper_joint2": 23,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/B/1702/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 24,
+        "arm_joint_limit:piper_joint5": 8
+      }
+    },
+    "panels/B/1702/u262144/final": {
+      "n": 100,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 74,
+        "arm_joint_limit:piper_joint5": 25,
+        "arm_joint_limit:piper_joint6": 1
+      }
+    },
+    "panels/B/1702/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 25,
+        "arm_joint_limit:piper_joint6": 2,
+        "arm_joint_limit:piper_joint2": 3,
+        "unexpected_contact:robot_self": 2
+      }
+    },
+    "panels/B/1702/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 25,
+        "arm_joint_limit:piper_joint5": 5,
+        "arm_joint_limit:piper_joint1": 1,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/B/1703/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 26,
+        "arm_joint_limit:piper_joint5": 2,
+        "arm_joint_limit:piper_joint6": 4
+      }
+    },
+    "panels/B/1703/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 8,
+        "arm_joint_limit:piper_joint5": 21,
+        "unexpected_contact:robot_self": 3
+      }
+    },
+    "panels/B/1703/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        8,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 19,
+        "arm_joint_limit:piper_joint2": 8,
+        "arm_joint_limit:piper_joint4": 1,
+        "unexpected_contact:robot_frame": 1,
+        "arm_joint_limit:piper_joint6": 2,
+        "timeout:settle": 1
+      }
+    },
+    "panels/B/1703/u262144/final": {
+      "n": 100,
+      "new_events": [
+        13,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 28,
+        "arm_joint_limit:piper_joint5": 58,
+        "unexpected_contact:robot_self": 3,
+        "unexpected_contact:robot_panel": 3,
+        "unexpected_contact:robot_frame": 1,
+        "arm_joint_limit:piper_joint6": 5,
+        "unexpected_contact:other_robot_handle": 1,
+        "timeout:reach_handle": 1
+      }
+    },
+    "panels/B/1703/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint2": 30,
+        "arm_joint_limit:piper_joint5": 2
+      }
+    },
+    "panels/B/1703/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        6,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 27,
+        "arm_joint_limit:piper_joint6": 4,
+        "arm_joint_limit:piper_joint2": 1
+      }
+    },
+    "panels/B/1703/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "arm_joint_limit:piper_joint5": 28,
+        "arm_joint_limit:piper_joint2": 4
+      }
+    },
+    "panels/C/1701/u131072/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 125,
+        "operation_station_drift": 2,
+        "unexpected_contact:gripper_base_handle": 1
+      }
+    },
+    "panels/C/1701/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 31,
+        "operation_station_drift": 1
+      }
+    },
+    "panels/C/1701/u131072/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 94,
+        "operation_station_drift": 3,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/C/1701/u16384/dev128": {
+      "n": 128,
+      "new_events": [
+        73,
+        71,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 10,
+        "operation_station_drift": 27,
+        "unexpected_contact:finger_non_grasp_handle": 15,
+        "timeout:approach_base": 55,
+        "unexpected_contact:robot_self": 3,
+        "timeout:settle": 2,
+        "unexpected_contact:robot_frame": 16
+      }
+    },
+    "panels/C/1701/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        21,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 3,
+        "operation_station_drift": 9,
+        "unexpected_contact:robot_frame": 3,
+        "timeout:approach_base": 11,
+        "unexpected_contact:finger_non_grasp_handle": 4,
+        "timeout:settle": 1,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/C/1701/u262144/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 126,
+        "operation_station_drift": 2
+      }
+    },
+    "panels/C/1701/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 31,
+        "operation_station_drift": 1
+      }
+    },
+    "panels/C/1701/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 11,
+        "timeout:settle": 21
+      }
+    },
+    "panels/C/1701/u524288/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 128
+      }
+    },
+    "panels/C/1701/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 32
+      }
+    },
+    "panels/C/1701/u65536/dev128": {
+      "n": 128,
+      "new_events": [
+        113,
+        113,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:grasp": 6,
+        "timeout:reach_handle": 54,
+        "unexpected_contact:gripper_base_handle": 41,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:finger_non_grasp_handle,gripper_base_handle": 2,
+        "unexpected_contact:finger_non_grasp_handle": 6,
+        "timeout:approach_base": 15,
+        "unexpected_contact:other_robot_handle": 2
+      }
+    },
+    "panels/C/1701/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:grasp": 2,
+        "timeout:reach_handle": 16,
+        "unexpected_contact:gripper_base_handle": 9,
+        "persistent_saturation:piper_gripper_joint1": 2,
+        "unexpected_contact:finger_non_grasp_handle,gripper_base_handle": 1,
+        "unexpected_contact:finger_non_grasp_handle": 2
+      }
+    },
+    "panels/C/1702/u131072/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 124,
+        "unexpected_contact:other_robot_handle": 4
+      }
+    },
+    "panels/C/1702/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 31,
+        "unexpected_contact:other_robot_handle": 1
+      }
+    },
+    "panels/C/1702/u131072/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 97,
+        "unexpected_contact:other_robot_handle": 3
+      }
+    },
+    "panels/C/1702/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        6,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 26,
+        "timeout:reach_handle": 2,
+        "operation_station_drift": 2,
+        "timeout:settle": 1,
+        "unexpected_contact:robot_self": 1
+      }
+    },
+    "panels/C/1702/u262144/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 128
+      }
+    },
+    "panels/C/1702/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        31,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 31,
+        "timeout:approach_base": 1
+      }
+    },
+    "panels/C/1702/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 28,
+        "operation_station_drift": 3,
+        "unexpected_contact:robot_frame": 1
+      }
+    },
+    "panels/C/1702/u524288/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 128
+      }
+    },
+    "panels/C/1702/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 32
+      }
+    },
+    "panels/C/1702/u65536/dev128": {
+      "n": 128,
+      "new_events": [
+        84,
+        82,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 44,
+        "timeout:settle": 2,
+        "timeout:reach_handle": 73,
+        "timeout:grasp": 4,
+        "unexpected_contact:robot_panel": 5
+      }
+    },
+    "panels/C/1702/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        23,
+        22,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 9,
+        "timeout:settle": 1,
+        "timeout:reach_handle": 19,
+        "timeout:grasp": 2,
+        "unexpected_contact:robot_panel": 1
+      }
+    },
+    "panels/C/1703/u131072/dev128": {
+      "n": 128,
+      "new_events": [
+        127,
+        127,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 103,
+        "operation_station_drift": 24,
+        "timeout:approach_base": 1
+      }
+    },
+    "panels/C/1703/u131072/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 25,
+        "operation_station_drift": 7
+      }
+    },
+    "panels/C/1703/u16384/dev128": {
+      "n": 128,
+      "new_events": [
+        62,
+        62,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 39,
+        "timeout:approach_base": 66,
+        "unexpected_contact:robot_frame": 8,
+        "unexpected_contact:gripper_base_handle": 4,
+        "unexpected_contact:finger_non_grasp_handle": 4,
+        "operation_station_drift": 6,
+        "timeout:grasp": 1
+      }
+    },
+    "panels/C/1703/u16384/fast": {
+      "n": 32,
+      "new_events": [
+        15,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 10,
+        "timeout:approach_base": 17,
+        "unexpected_contact:robot_frame": 3,
+        "unexpected_contact:gripper_base_handle": 1,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "panels/C/1703/u262144/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        127,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 125,
+        "timeout:settle": 1,
+        "operation_station_drift": 2
+      }
+    },
+    "panels/C/1703/u262144/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 32
+      }
+    },
+    "panels/C/1703/u4096/fast": {
+      "n": 32,
+      "new_events": [
+        8,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 24,
+        "operation_station_drift": 6,
+        "timeout:settle": 2
+      }
+    },
+    "panels/C/1703/u524288/dev128": {
+      "n": 128,
+      "new_events": [
+        128,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 123,
+        "unexpected_contact:gripper_base_handle": 3,
+        "unexpected_contact:other_robot_handle": 2
+      }
+    },
+    "panels/C/1703/u524288/fast": {
+      "n": 32,
+      "new_events": [
+        32,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 32
+      }
+    },
+    "panels/C/1703/u524288/final": {
+      "n": 100,
+      "new_events": [
+        100,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 97,
+        "unexpected_contact:gripper_base_handle": 2,
+        "unexpected_contact:other_robot_handle": 1
+      }
+    },
+    "panels/C/1703/u65536/dev128": {
+      "n": 128,
+      "new_events": [
+        27,
+        27,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 101,
+        "timeout:grasp": 3,
+        "timeout:reach_handle": 24
+      }
+    },
+    "panels/C/1703/u65536/fast": {
+      "n": 32,
+      "new_events": [
+        9,
+        9,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 23,
+        "timeout:grasp": 3,
+        "timeout:reach_handle": 6
+      }
+    }
+  },
+  "late_AC_panels": {
+    "n": 3316,
+    "within_15mm": 2495,
+    "pull": {
+      "n": 1699,
+      "tcp_mm_median": 79.93693513013258,
+      "within_15mm": 1331
+    },
+    "push": {
+      "n": 1617,
+      "tcp_mm_median": 99.02782261481,
+      "within_15mm": 1164
+    },
+    "median_base_speed_m_s": 0.0003918307962100335,
+    "median_jaw_m": 0.0899153939620624,
+    "median_station_error_m": 0.003192725781692102
+  },
+  "final_AC": {
+    "n": 569,
+    "within_15mm": 353,
+    "pull": {
+      "n": 283,
+      "tcp_mm_median": 78.81951680333131,
+      "within_15mm": 184
+    },
+    "push": {
+      "n": 286,
+      "tcp_mm_median": 93.26964769404032,
+      "within_15mm": 169
+    },
+    "median_base_speed_m_s": 0.0003542440672974051,
+    "median_jaw_m": 0.08985488395757468,
+    "median_station_error_m": 0.0031668741410715924
+  },
+  "dart_by_inherited": {
+    "0": {
+      "n": 248,
+      "new_events": [
+        248,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 248
+      }
+    },
+    "1": {
+      "n": 60,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 60
+      }
+    },
+    "2": {
+      "n": 8,
+      "new_events": [
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:grasp": 6,
+        "timeout:reach_handle": 2
+      }
+    },
+    "3": {
+      "n": 60,
+      "new_events": [
+        0,
+        0,
+        0,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:grasp": 48,
+        "grip_base_handle_or_load_limit": 12
+      }
+    },
+    "6": {
+      "n": 60,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:release": 45,
+        "unexpected_contact:robot_self": 12,
+        "unexpected_contact:robot_panel": 2,
+        "unexpected_contact:finger_non_grasp_handle": 1
+      }
+    },
+    "9": {
+      "n": 60,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:stow": 60
+      }
+    }
+  },
+  "L1_clean": {
+    "n": 248,
+    "new_events": [
+      248,
+      248,
+      248,
+      248,
+      248,
+      248,
+      248,
+      248,
+      248,
+      248,
+      248,
+      248
+    ],
+    "success": 248,
+    "frame0_full": 0,
+    "first_failures": {
+      "none": 248
+    }
+  },
+  "L3_shifted": {
+    "n": 16,
+    "new_events": [
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+    ],
+    "success": 15,
+    "frame0_full": 0,
+    "first_failures": {
+      "none": 15,
+      "timeout:approach_base": 1
+    }
+  },
+  "diagnostics": {
+    "dz/z0": {
+      "n": 96,
+      "new_events": [
+        62,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 54,
+        "timeout:approach_base": 28,
+        "operation_station_drift": 6,
+        "timeout:reach_handle": 2,
+        "unexpected_contact:robot_frame": 6
+      }
+    },
+    "dz/z1": {
+      "n": 96,
+      "new_events": [
+        61,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 52,
+        "timeout:approach_base": 28,
+        "timeout:reach_handle": 6,
+        "operation_station_drift": 3,
+        "unexpected_contact:robot_frame": 7
+      }
+    },
+    "dz/z2": {
+      "n": 96,
+      "new_events": [
+        58,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:settle": 48,
+        "timeout:approach_base": 32,
+        "timeout:reach_handle": 5,
+        "operation_station_drift": 5,
+        "unexpected_contact:robot_frame": 6
+      }
+    },
+    "factor/00": {
+      "n": 48,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 22,
+        "operation_station_drift": 26
+      }
+    },
+    "factor/01": {
+      "n": 48,
+      "new_events": [
+        0,
+        0,
+        41,
+        40,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 40,
+        "operation_station_drift": 8
+      }
+    },
+    "factor/10": {
+      "n": 48,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:reach_handle": 48
+      }
+    },
+    "factor/11": {
+      "n": 48,
+      "new_events": [
+        0,
+        0,
+        48,
+        48,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 48
+      }
+    },
+    "truth/estimated": {
+      "n": 8,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 8
+      }
+    },
+    "truth/xy": {
+      "n": 8,
+      "new_events": [
+        7,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 6,
+        "timeout:settle": 2
+      }
+    },
+    "truth/xy+yaw": {
+      "n": 8,
+      "new_events": [
+        8,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 8
+      }
+    },
+    "truth/yaw": {
+      "n": 8,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 8
+      }
+    }
+  },
+  "engineering": {
+    "L4/E0/u16384": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 32
+      }
+    },
+    "L4/E1/u16384": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 32
+      }
+    },
+    "L4/E2/u16384": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 32
+      }
+    },
+    "L4/E3/u16384": {
+      "n": 32,
+      "new_events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "success": 0,
+      "frame0_full": 0,
+      "first_failures": {
+        "timeout:approach_base": 32
+      }
+    }
+  },
+  "contact": {
+    "original": {
+      "n": 8,
+      "new_events": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "success": 8,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 8
+      },
+      "open_hold_median_N": 4.145518298875704,
+      "open_hold_max_N": 5.309711926465242,
+      "over_5N": 4
+    },
+    "reference-limit": {
+      "n": 8,
+      "new_events": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "success": 8,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 8
+      },
+      "open_hold_median_N": 4.118337747571696,
+      "open_hold_max_N": 5.309711926465242,
+      "over_5N": 4
+    },
+    "slow-reference": {
+      "n": 8,
+      "new_events": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "success": 8,
+      "frame0_full": 0,
+      "first_failures": {
+        "none": 8
+      },
+      "open_hold_median_N": 4.207425873155893,
+      "open_hold_max_N": 5.278347963651932,
+      "over_5N": 4
+    }
+  },
+  "functional": {
+    "validated_cells": [
+      [
+        204,
+        93,
+        74,
+        102,
+        154,
+        242,
+        168,
+        233,
+        221,
+        81,
+        123,
+        6,
+        210,
+        107,
+        170,
+        58,
+        141,
+        179,
+        14,
+        137,
+        243,
+        33,
+        149,
+        215
+      ],
+      [
+        0,
+        201,
+        183,
+        11,
+        78,
+        168,
+        43,
+        13,
+        95,
+        58,
+        105,
+        36,
+        115,
+        123,
+        35,
+        2,
+        211,
+        102,
+        228,
+        69,
+        21,
+        73,
+        9,
+        39,
+        34,
+        16
+      ],
+      [],
+      [
+        0,
+        189,
+        184,
+        165,
+        197,
+        18,
+        43,
+        122,
+        19,
+        110,
+        30,
+        253,
+        178,
+        153,
+        138,
+        92,
+        81,
+        216,
+        214,
+        252,
+        242,
+        17,
+        8,
+        213,
+        134
+      ]
+    ],
+    "paired": 96,
+    "known": 0,
+    "exact": 79,
+    "zero_physics": 16
+  },
+  "warp": {
+    "matched-gpu": {
+      "n": 32,
+      "passed": 32,
+      "max_root_p95_m": 2.7012494097420848e-06,
+      "max_force_gap_N": 0.002371699204935185
+    },
+    "native-gpu": {
+      "n": 32,
+      "passed": 14,
+      "max_root_p95_m": 0.0029022724593701994,
+      "max_force_gap_N": 0.9502502987727688
+    },
+    "native-matched": {
+      "n": 32,
+      "passed": 14,
+      "max_root_p95_m": 0.0029026287747444903,
+      "max_force_gap_N": 0.9500809766228675
+    }
+  },
+  "budget": {
+    "native": {
+      "decisions": 11054997,
+      "substeps": 110512824
+    },
+    "warp": {
+      "decisions": 1200,
+      "substeps": 12000
+    },
+    "case_vs_native": {
+      "data_factory": {
+        "receipted": 1022651,
+        "budget": 1022651
+      },
+      "diagnostics": {
+        "receipted": 455813,
+        "budget": 455813
+      },
+      "evaluation_and_engineering": {
+        "receipted": 8049675,
+        "budget": 8049675
+      },
+      "oracle_rollouts": {
+        "receipted": 1000170,
+        "budget": 1000170
+      },
+      "physical_criterion_and_contact": {
+        "receipted": 69960,
+        "budget": 524288
+      },
+      "residual_rl_comparison": {
+        "receipted": 0,
+        "budget": 0
+      },
+      "visual_rollouts": {
+        "receipted": 0,
+        "budget": 0
+      },
+      "warp_cpu_pairing": {
+        "receipted": 0,
+        "budget": 2400
+      }
+    }
+  },
+  "learners": {
+    "L2/A/1701": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 26183.85471427068,
+        "backward_optimizer_s": 3351.3181681483984,
+        "checkpoints_s": 3.798260059207678
+      },
+      "prefix_per_target": 10.529928617179394
+    },
+    "L2/A/1702": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 24501.877192094922,
+        "backward_optimizer_s": 3360.6250393651426,
+        "checkpoints_s": 3.783443097025156
+      },
+      "prefix_per_target": 10.538955211639404
+    },
+    "L2/A/1703": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 25996.82884035632,
+        "backward_optimizer_s": 3377.0689861029387,
+        "checkpoints_s": 3.599077984690666
+      },
+      "prefix_per_target": 10.534221462905407
+    },
+    "L2/B/1701": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 26075.814317505807,
+        "backward_optimizer_s": 3635.691537797451,
+        "checkpoints_s": 3.7175324857234955
+      },
+      "prefix_per_target": 10.529928617179394
+    },
+    "L2/B/1702": {
+      "updates": 262144,
+      "counted_samples": 67108864,
+      "cumulative_targets": 67108864,
+      "rungs": 5,
+      "seconds": {
+        "sample_and_forward_s": 13273.857566215098,
+        "backward_optimizer_s": 1817.0127470232546,
+        "checkpoints_s": 1.7756462842226028
+      },
+      "prefix_per_target": 10.391218319535255
+    },
+    "L2/B/1703": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 15311.164651814848,
+        "backward_optimizer_s": 3527.0851488038898,
+        "checkpoints_s": 3.875596769154072
+      },
+      "prefix_per_target": 10.534221462905407
+    },
+    "L2/C/1701": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 19662.922535207123,
+        "backward_optimizer_s": 3466.2888641431928,
+        "checkpoints_s": 3.7838850170373917
+      },
+      "prefix_per_target": 10.529928617179394
+    },
+    "L2/C/1702": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 13515.610184211284,
+        "backward_optimizer_s": 3496.7409178242087,
+        "checkpoints_s": 3.5502843894064426
+      },
+      "prefix_per_target": 10.538955211639404
+    },
+    "L2/C/1703": {
+      "updates": 524288,
+      "counted_samples": 134217728,
+      "cumulative_targets": 134217728,
+      "rungs": 6,
+      "seconds": {
+        "sample_and_forward_s": 13459.916962891817,
+        "backward_optimizer_s": 3489.2338453941047,
+        "checkpoints_s": 3.5831004455685616
+      },
+      "prefix_per_target": 10.534221462905407
+    },
+    "L3/E0": {
+      "16384": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.020902227610349655,
+        "yaw_p95_deg": 4.551531791687012,
+        "handle_p95_m": 0.06413687020540237,
+        "strict_precision": false
+      },
+      "65536": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.02858911268413067,
+        "yaw_p95_deg": 1.5924171209335327,
+        "handle_p95_m": 0.04860185459256172,
+        "strict_precision": false
+      },
+      "131072": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.014813674613833427,
+        "yaw_p95_deg": 1.6398199796676636,
+        "handle_p95_m": 0.04300188645720482,
+        "strict_precision": false
+      },
+      "262144": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.011243065819144249,
+        "yaw_p95_deg": 1.4472376108169556,
+        "handle_p95_m": 0.07072726637125015,
+        "strict_precision": false
+      }
+    },
+    "L3/E1": {
+      "16384": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.02158680185675621,
+        "yaw_p95_deg": 4.43800163269043,
+        "handle_p95_m": 0.06813012808561325,
+        "strict_precision": false
+      },
+      "65536": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.024895835667848587,
+        "yaw_p95_deg": 1.816560983657837,
+        "handle_p95_m": 0.04488178342580795,
+        "strict_precision": false
+      },
+      "131072": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.016157716512680054,
+        "yaw_p95_deg": 1.4635889530181885,
+        "handle_p95_m": 0.03276880085468292,
+        "strict_precision": false
+      },
+      "262144": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.015230134129524231,
+        "yaw_p95_deg": 1.4547258615493774,
+        "handle_p95_m": 0.014008951373398304,
+        "strict_precision": false
+      }
+    },
+    "L3/E2": {
+      "16384": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.016926201060414314,
+        "yaw_p95_deg": 4.775765895843506,
+        "handle_p95_m": 0.07345762103796005,
+        "strict_precision": false
+      },
+      "65536": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.017645906656980515,
+        "yaw_p95_deg": 1.710820198059082,
+        "handle_p95_m": 0.05717960000038147,
+        "strict_precision": false
+      },
+      "131072": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.017024219036102295,
+        "yaw_p95_deg": 2.0353925228118896,
+        "handle_p95_m": 0.04505946859717369,
+        "strict_precision": false
+      },
+      "262144": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.021992152556777,
+        "yaw_p95_deg": 1.1811660528182983,
+        "handle_p95_m": 0.027974208816885948,
+        "strict_precision": false
+      }
+    },
+    "L3/E3": {
+      "16384": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.02021254599094391,
+        "yaw_p95_deg": 5.031643867492676,
+        "handle_p95_m": 0.06080053746700287,
+        "strict_precision": false
+      },
+      "65536": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.01763566955924034,
+        "yaw_p95_deg": 1.6101105213165283,
+        "handle_p95_m": 0.08740922063589096,
+        "strict_precision": false
+      },
+      "131072": {
+        "development_episodes": 8,
+        "near_n": 295,
+        "op_n": 2013,
+        "xy_p95_m": 0.026838483288884163,
+        "yaw_p95_deg": 1.8362329006195068,
+        "handle_p95_m": 0.06744538247585297,
+        "strict_precision": false
+      }
+    }
+  },
+  "asset_manifest": {
+    "oracle_deploy": {
+      "n": 4352,
+      "bytes": 2884369920
+    },
+    "other": {
+      "n": 54,
+      "bytes": 1263642487
+    },
+    "perception_deploy": {
+      "n": 896,
+      "bytes": 46636686976
+    },
+    "scope": "Published index entries only, no proof of availability or dispensability."
+  },
+  "resources": {
+    "n": 70869,
+    "start": "2026-12-03T22:12:03+08:00",
+    "end": "2026-12-10T16:13:59+08:00",
+    "max_gap_s": 10.0,
+    "convention": "cgroup usage diff, previous sample held for GPU and memory to next positive interval, day by start; host is shared",
+    "all": {
+      "hours": 162.03222222222223,
+      "cgroup_busy_cores": 1.3629337654136007,
+      "fraction_ge_12_cores": 0.005794457892463091,
+      "peak_gpu_GiB": 37.2451171875,
+      "gpu_busy_mean_pct": 60.82165755782457,
+      "zero_reservation_h": 139.99722222222223,
+      "would_block_panel_h": 152.48611111111111
+    },
+    "by_day": {
+      "2026-12-03": {
+        "hours": 1.8008333333333333,
+        "cgroup_busy_cores": 4.864182353385777,
+        "fraction_ge_12_cores": 0.1783125096405985,
+        "peak_gpu_GiB": 37.2451171875,
+        "gpu_busy_mean_pct": 98.32423260836033,
+        "zero_reservation_h": 0.9638888888888889,
+        "would_block_panel_h": 1.6252777777777778
+      },
+      "2026-12-04": {
+        "hours": 23.99972222222222,
+        "cgroup_busy_cores": 1.2250452868898942,
+        "fraction_ge_12_cores": 0.0,
+        "peak_gpu_GiB": 33.5517578125,
+        "gpu_busy_mean_pct": 97.51669579509021,
+        "zero_reservation_h": 22.71472222222222,
+        "would_block_panel_h": 23.99972222222222
+      },
+      "2026-12-05": {
+        "hours": 23.99972222222222,
+        "cgroup_busy_cores": 1.3702725743122028,
+        "fraction_ge_12_cores": 0.003981527563976435,
+        "peak_gpu_GiB": 35.7041015625,
+        "gpu_busy_mean_pct": 97.55836294401556,
+        "zero_reservation_h": 22.906111111111112,
+        "would_block_panel_h": 23.70916666666667
+      },
+      "2026-12-06": {
+        "hours": 23.99972222222222,
+        "cgroup_busy_cores": 2.789791080730101,
+        "fraction_ge_12_cores": 0.007905184087778794,
+        "peak_gpu_GiB": 35.087890625,
+        "gpu_busy_mean_pct": 98.09796409680668,
+        "zero_reservation_h": 16.758055555555554,
+        "would_block_panel_h": 18.493333333333332
+      },
+      "2026-12-07": {
+        "hours": 24.00111111111111,
+        "cgroup_busy_cores": 1.6504779099231515,
+        "fraction_ge_12_cores": 0.0,
+        "peak_gpu_GiB": 33.46484375,
+        "gpu_busy_mean_pct": 86.8911740197213,
+        "zero_reservation_h": 19.70777777777778,
+        "would_block_panel_h": 23.99888888888889
+      },
+      "2026-12-08": {
+        "hours": 23.999166666666667,
+        "cgroup_busy_cores": 0.1979116700811371,
+        "fraction_ge_12_cores": 0.0,
+        "peak_gpu_GiB": 0.0,
+        "gpu_busy_mean_pct": 0.0,
+        "zero_reservation_h": 23.999166666666667,
+        "would_block_panel_h": 23.999166666666667
+      },
+      "2026-12-09": {
+        "hours": 23.999166666666667,
+        "cgroup_busy_cores": 1.4487128521360693,
+        "fraction_ge_12_cores": 0.013854647730823988,
+        "peak_gpu_GiB": 6.2275390625,
+        "gpu_busy_mean_pct": 23.165341389168606,
+        "zero_reservation_h": 16.948888888888888,
+        "would_block_panel_h": 20.661944444444444
+      },
+      "2026-12-10": {
+        "hours": 16.232777777777777,
+        "cgroup_busy_cores": 0.22839998733700712,
+        "fraction_ge_12_cores": 0.0,
+        "peak_gpu_GiB": 0.837890625,
+        "gpu_busy_mean_pct": 0.03068209042061672,
+        "zero_reservation_h": 15.998611111111112,
+        "would_block_panel_h": 15.998611111111112
+      }
+    },
+    "idle_ge1h": [
+      [
+        "2026-12-07T22:22:25+08:00",
+        "2026-12-08T01:43:46+08:00",
+        3.3558333333333334
+      ],
+      [
+        "2026-12-08T03:54:17+08:00",
+        "2026-12-08T06:40:00+08:00",
+        2.7619444444444445
+      ],
+      [
+        "2026-12-08T08:16:20+08:00",
+        "2026-12-08T11:19:03+08:00",
+        3.0452777777777778
+      ],
+      [
+        "2026-12-08T12:41:22+08:00",
+        "2026-12-08T15:45:32+08:00",
+        3.0694444444444446
+      ],
+      [
+        "2026-12-08T17:26:27+08:00",
+        "2026-12-08T20:04:16+08:00",
+        2.6302777777777777
+      ],
+      [
+        "2026-12-08T21:32:48+08:00",
+        "2026-12-09T00:21:28+08:00",
+        2.811111111111111
+      ],
+      [
+        "2026-12-09T04:33:17+08:00",
+        "2026-12-09T07:18:55+08:00",
+        2.7605555555555554
+      ],
+      [
+        "2026-12-09T08:45:56+08:00",
+        "2026-12-09T11:16:00+08:00",
+        2.5011111111111113
+      ],
+      [
+        "2026-12-09T12:44:34+08:00",
+        "2026-12-09T14:55:12+08:00",
+        2.1772222222222224
+      ]
+    ],
+    "zero_reservation_low_gpu_ge1h": [
+      [
+        "2026-12-07T21:18:28+08:00",
+        "2026-12-09T00:28:36+08:00",
+        27.16888888888889
+      ],
+      [
+        "2026-12-09T02:16:05+08:00",
+        "2026-12-09T14:55:12+08:00",
+        12.651944444444444
+      ],
+      [
+        "2026-12-09T20:13:29+08:00",
+        "2026-12-10T15:59:56+08:00",
+        19.774166666666666
+      ]
+    ],
+    "gpu_high_samples": 42131,
+    "sole_pid37826_high": 33875,
+    "cross_check": {
+      "zero_reserved_would_block_3_8_GiB_h": 139.99722222222223,
+      "psi_some_negative_deltas": 0,
+      "psi_some_positive_delta_sec": 4.106687,
+      "psi_some_positive_delta_zero_reserved_sec": 0.000531
+    }
+  },
+  "oracle_grasp_end": {
+    "timeout_jaw_over_60mm": 76
+  }
+}
