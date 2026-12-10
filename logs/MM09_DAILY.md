@@ -624,3 +624,11 @@
 - 物理回合与后缀共 50 次，分组 clean/pull15 4、clean/pull25 5、clean/push15 9、clean/push25 7、engine/pull15 3、engine/pull25 2、engine/push15 2、engine/push25 2、entry/pull15 2、entry/pull25 2、entry/push15 2、entry/push25 1、measure/pull15 2、measure/pull25 2、measure/push15 2、measure/push25 3。首败 {'door_contact_outside_manipulation': 6, 'timeout:settle': 1, 'unexpected_contact:robot_frame': 1, 'unexpected_contact:finger_non_grasp_handle': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
 - 累计实付 L1 2336612（预留 97020），L2 739445（预留 5504），L3 320511（预留 6004），L4 846476（预留 29106），L5 333410（预留 8256），L6 12836（预留 0），student 328192（预留 32768），vision 100000（预留 0），rl 808（预留 0），warp 5070400（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 13.49257923001548 核，GPU 80%，显存 1822 MiB，剩余盘 365.8 GiB。
 - 新权重 []，影片 ['film-pilot-Servo-Bcmd-c0-r0-arm-0009', 'film-pilot-Servo-Bcmd-c0-r0-arm-0005', 'film-pilot-Servo-Bcmd-c0-r0-arm-0002']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+
+<!-- MM09 0006368-0006414 -->
+### 23:11:30 · 回执 0006368-0006414
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 5c9a5102905290a1251106d668430dba72f10e2f。各线新结算 {'L4': 10, 'L3': 8, 'L2': 8, 'L5': 9, 'L1': 12}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0006368-0006414/receipts.jsonl)。
+- 物理回合与后缀共 47 次，分组 clean/pull15 3、clean/pull25 3、clean/push15 7、clean/push25 7、engine/pull15 2、engine/pull25 3、engine/push15 2、engine/push25 3、entry/pull15 2、entry/pull25 2、entry/push15 2、entry/push25 2、measure/pull15 3、measure/pull25 2、measure/push15 2、measure/push25 2。首败 {'door_contact_outside_manipulation': 7, 'timeout:approach_base': 2, 'unexpected_contact:gripper_base_handle': 1}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2367399（预留 87318），L2 747807（预留 5504），L3 329436（预留 3002），L4 859449（预留 29106），L5 344622（预留 8256），L6 12836（预留 0），student 328192（预留 32768），vision 100000（预留 0），rl 808（预留 0），warp 5070400（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.335332792499383 核，GPU 76%，显存 2895 MiB，剩余盘 365.7 GiB。
+- 新权重 []，影片 []。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
