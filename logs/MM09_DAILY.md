@@ -733,3 +733,11 @@
 - 累计实付 L1 2702263（预留 116424），L2 835547（预留 8256），L3 332405（预留 0），L4 904344（预留 0），L5 409174（预留 8256），L6 12836（预留 0），student 377344（预留 32768），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 15.120168530085238 核，GPU 78%，显存 1880 MiB，剩余盘 365.0 GiB。
 - 新权重 []，影片 ['film-pilot-V0-A-c1-r1-test-0015', 'film-pilot-V0-A-c1-r1-test-0006', 'film-pilot-V0-A-c1-r1-test-0014', 'film-pilot-V0-A-c1-r1-test-0011', 'film-pilot-Servo-A-c0-r0-arm-0004', 'film-pilot-Servo-A-c0-r0-arm-0005', 'film-pilot-Servo-A-c0-r0-arm-0002', 'film-pilot-Servo-A-c0-r0-hold-0014', 'film-pilot-Servo-A-c0-r0-hold-0000', 'film-pilot-Servo-A-c0-r0-hold-0006', 'film-pilot-Servo-A-c0-r0-base-0014', 'film-pilot-Servo-A-c0-r0-base-0000', 'film-pilot-Servo-A-c0-r0-base-0006']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
 - pilot-Servo-A-c0-r0-diagnose，23:16:09 至 23:16:09。实付 0，next=relabel and re-check train16 once。
+
+<!-- MM09 0006882-0006933 -->
+### 23:17:21 · 回执 0006882-0006933
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 0ddda3b1be669e50270698f2a6e49512c5cf8025。各线新结算 {'L2': 18, 'L1': 16, 'L6': 6, 'L5': 12}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0006882-0006933/receipts.jsonl)。
+- 物理回合与后缀共 46 次，分组 clean/pull15 3、clean/pull25 4、clean/push15 4、clean/push25 5、entry/pull15 5、entry/pull25 5、entry/push15 4、entry/push25 4、measure/pull15 3、measure/pull25 3、measure/push15 3、measure/push25 3。首败 {}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 2752380（预留 126126），L2 850481（预留 11008），L3 332405（预留 0），L4 904344（预留 0），L5 420278（预留 8256），L6 12836（预留 0），student 377344（预留 32768），vision 100000（预留 0），rl 968（预留 0），warp 5553600（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.490411032274178 核，GPU 65%，显存 2525 MiB，剩余盘 364.9 GiB。
+- 新权重 []，影片 ['film-pilot-Servo-A-c0-r0-handoff-0008', 'film-pilot-Servo-A-c0-r0-handoff-0004', 'film-pilot-Servo-A-c0-r0-handoff-0014', 'film-pilot-Servo-A-c0-r0-handoff-0009', 'film-pilot-Servo-A-c0-r0-handoff-0006', 'film-pilot-Servo-A-c0-r0-handoff-0003']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
