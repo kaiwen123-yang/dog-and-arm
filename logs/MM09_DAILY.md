@@ -200,3 +200,17 @@
 - 物理回合与后缀共 108 次，分组 contact/push25 6、dagger/pull15 11、dagger/pull25 11、dagger/push15 12、dagger/push25 12、hybrid/pull15 1、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 2、old/pull15 11、old/pull25 11、old/push15 11、old/push25 10、student/pull15 4、vision/push25 4。首败 {'operation_station_drift': 39, 'timeout:reach_handle': 47, 'door_contact_outside_manipulation': 2, 'unexpected_contact:robot_frame': 6}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
 - 累计实付 L1 718543（预留 10520），L2 208897（预留 2104），L3 69585（预留 15504），L4 248989（预留 29106），L5 66164（预留 1952），L6 12836（预留 0），student 131584（预留 32768），vision 40000（预留 5000），rl 8（预留 0），warp 11200（预留 0）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.267217202027872 核，GPU 89%，显存 18058 MiB，剩余盘 369.3 GiB。
 - 新权重 []，影片 ['film-fork-B-local-1802-raw-0195', 'film-fork-B-local-1802-raw-0147', 'film-fork-B-local-1802-raw-0131', 'film-fork-B-local-1802-raw-0143']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+
+<!-- MM09 0001321-0001404 -->
+### 22:37:04 · 回执 0001321-0001404
+
+- autodl-container-pe4r4w4xj0-8b3376f6，dog-arm-mm09-20261210。运行入口 bash scripts/mm09/session.sh start-or-resume。代码 e86f0b761055，登记 c4e75e6cc40f，前序提交 ae53a6bd4c9c8488d1c588a3b3f25074b84e3735。各线新结算 {'L1': 44, 'L5': 6, 'L6': 4, 'L2': 16, 'L4': 5, 'L3': 9}。[逐案、输入和产物 SHA](../results/multimodal/mm09_20261210/batches/0001321-0001404/receipts.jsonl)。
+- 物理回合与后缀共 74 次，分组 contact/push25 5、hybrid/pull15 2、hybrid/pull25 1、hybrid/push15 1、hybrid/push25 1、old/pull15 11、old/pull25 11、old/push15 11、old/push25 11、student/pull15 3、student/pull25 4、student/push15 4、student/push25 4、vision/pull15 4、vision/push25 1。首败 {'timeout:reach_handle': 47, 'door_contact_outside_manipulation': 3, 'operation_station_drift': 2, 'unexpected_contact:robot_frame': 6}。各任务按 draw 分母独立统计，接管及继承事件单列。真实命令 0。
+- 累计实付 L1 756143（预留 11572），L2 215025（预留 16556），L3 75330（预留 0），L4 262850（预留 29106），L5 70535（预留 1952），L6 12836（预留 0），student 147968（预留 32768），vision 45000（预留 5000），rl 24（预留 4），warp 49600（预留 25600）。原生按决策、Warp 按环境决策、学生/感知/RL 按优化器更新计。容器抽样 21.543992876670064 核，GPU 76%，显存 21004 MiB，剩余盘 369.2 GiB。
+- 新权重 ['visionfit-08', 'ppo-pull-3-256', 'ppo-push-3-256', 'ppo-pull-3-512', 'pilot-V0-A-c1-r0', 'ppo-push-3-512']，影片 ['film-fork-B-local-1802-raw-0137', 'film-fork-B-local-1802-vx-0147', 'film-fork-B-local-1802-vx-0140', 'film-fork-B-local-1802-vx-0137']。大文件留 D54 的 jobs/对应节点目录。失败与重试 []。队列 dispatch，未解决 []。
+- visionfit-08，22:35:22 至 22:36:49。实付 5000，actor_sha=1a3085249954a0d291ab0de063ebeda989d05ca2cc094a1243a2eac05704e529，updates=45000，reloaded=True。
+- ppo-pull-3-256，22:36:49 至 22:36:56。实付 6400，actor_sha=530eb61528430c257047b5bde483a3b21a83d145f995bc4133e210b3715515db，wins=0，denominator=256，reloaded=True。
+- ppo-push-3-256，22:36:56 至 22:36:58。实付 6400，actor_sha=0faa70d9313705502e48e6d50e1959283affdc4e3f2efe0fd618bd2cda9fb9c3，wins=0，denominator=256，reloaded=True。
+- ppo-pull-3-512，22:36:59 至 22:37:00。实付 12800，actor_sha=871724bf7b502beafd436ae0181695a15b11175b6e8597a4c70a65d975a57058，wins=0，denominator=512，reloaded=True。
+- pilot-V0-A-c1-r0，22:35:12 至 22:37:01。实付 16384，actor_sha=cee673560b77f587179c72ca1e54db32762e8837cc2ba4a0e9bdea94bf72217d，cohort=2a8d502e27b1364d9ee7242d4145ee203bdfbc7d50ceec1c83f786ed64f53c41，updates=16384，sampled={'clean': 3872336, 'DART': 0, 'DAgger': 321968, 'specialist': 0, 'change': 1585112}，eligible=48331，reloaded=True。
+- ppo-push-3-512，22:37:01 至 22:37:02。实付 12800，actor_sha=9bcd12c22d07d563255ac980cc63eb108b327cfc0d074f897ca86f1ad6bc452d，wins=0，denominator=512，reloaded=True。
