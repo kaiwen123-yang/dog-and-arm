@@ -69,6 +69,30 @@ def summary():
     s={k:dict(n=len(v),new_grips=sum(r["new_grip"] for r in v),suffix_success=sum(r["success"] and r["inherited"]>0 for r in v),
         frame0_full=sum(r["full_from_start"] and r["mode"]!="fork" for r in v),paid=sum(r["paid"] for r in v),substeps=sum(r["substeps"] for r in v)) for k,v in stats.items()}
     return q,g,rows,s
+def publication_snapshot(q):
+    """Ledger outlives the acquisition queue. Measure resources at publication time."""
+    ledger=read(R/"ledger/budget.json")
+    roles=ledger["roles"]
+    native=[v for k,v in roles.items() if k!="warp"]
+    try:
+        start=time.monotonic()
+        before=ints(CG/"cpu.stat")["usage_usec"]
+        time.sleep(1)
+        after=ints(CG/"cpu.stat")["usage_usec"]
+        window=time.monotonic()-start
+        cores=(after-before)/1e6/window if window>0 and after>=before else None
+    except (OSError,KeyError,ValueError):
+        cores=window=None
+    try:
+        card=gpu()
+    except (OSError,subprocess.SubprocessError,ValueError,IndexError):
+        card=None
+    return dict(queue_at=q["at"],ledger_at=ledger["at"],resource_sample_at=now(),
+                cpu_sample_seconds=window,cpu_cores=cores,gpu=card,paid=roles,
+                native_decisions=sum(x["paid"] for x in native),
+                native_substeps=sum(x["steps"] for x in native),
+                open_reservations=len(ledger["active"]))
+
 def publish(q,g,rows,s):
     dest=PUBLIC
     dest.mkdir(parents=True,exist_ok=True)
@@ -81,9 +105,9 @@ def publish(q,g,rows,s):
                 v["full_from_start"]=False
             f.write((json.dumps(v,ensure_ascii=False)+"\n").encode())
     history=[json.loads(v) for v in (R/"queue/resources.jsonl").read_text().splitlines() if v.strip()]
-    a,b=history[max(0,len(history)-16)],history[-1]
-    cores=(b["cpu_usec"]-a["cpu_usec"])/max(1.,(b["epoch"]-a["epoch"])*1e6)
-    write(dest/"status.json",dict(at=now(),gates=g,by_mode=s,queue=q["pending"],active=len(q["running"]),faults=q["faults"],paid=read(R/"ledger/budget.json")["roles"],cpu_cores=cores,gpu=q["gpu"],real_motion=0))
+    current=publication_snapshot(q)
+    write(dest/"status.json",dict(at=now(),gates=g,by_mode=s,queue=q["pending"],active=len(q["running"]),
+          faults=q["faults"],queue_completed=q["done"],case_count=len(rows),real_motion=0,**current))
     ledger={}
     for p in sorted((R/"private").glob("mm0*.jsonl")):
         with p.open("rb") as f:
@@ -101,13 +125,27 @@ def publish(q,g,rows,s):
         for h in history:
             f.write((json.dumps({k:h[k] for k in ("at","epoch","cpu_usec","memory","free","gpu","done","pending","paid","faults")})+"\n").encode())
     day=now()[:10];previous=subprocess.check_output(["git","rev-parse","--short=12","HEAD"],text=True).strip()
-    line=f"\n### {day} {now()[11:16]} · D54 队列实测\n\n上一提交 {previous}。独立队列已完成 {q['done']} 项，活动及预留 {len(q['running'])} 项，故障 {len(q['faults'])} 项。共落盘 {len(rows)} 条回执，含短回归和吞吐抽样。原生已结算 {sum(v['paid'] for k,v in q['paid'].items() if k!='warp'):,} 次决策，Warp 另计 {q['paid']['warp']['paid']:,}。近期容器平均 {cores:.1f} 核，整卡 {q['gpu']['utilization']}%，占用 {q['gpu']['used_MiB']} MiB。G2 从头成功、实测、要求为 {g['G2']['qualification']}，恢复为 {g['G2']['recovery']}。存储盘点已完成 {len(ledger)}/6 个历史运行根，服务器已回读 {shipping['members']} 件，移除 {shipping['removed']} 个中间权重，逻辑 {shipping['source_logical_bytes_removed']:,} 字节。感知训练已有 {advance['verified_views'].get('valid',0)}/5,000 条经校验轨迹。后续仅按已解锁条件调度。[逐案](../results/multimodal/mm08_20261210/cases.jsonl) · [进度](../results/multimodal/mm08_20261210/status.json)\n"
+    cpu="不可用" if current["cpu_cores"] is None else f"{current['cpu_cores']:.2f} 核"
+    card=current["gpu"]
+    gpu_text="不可用" if card is None else f"{card['utilization']}%，占用 {card['used_MiB']} MiB"
+    finished=advance.get("pipeline",{}).get("state")=="complete"
+    node="实验已收束，存储迁移进度" if finished else "实验和存储进度"
+    line=(f"\n### {day} {now()[11:16]} · D54 {node}\n\n"
+          f"上一提交 {previous}。主队列完成 {q['done']:,} 项，全部逐案回执 {len(rows):,} 条。"
+          f"独立计费账本累计原生 {current['native_decisions']:,} 次决策、{current['native_substeps']:,} 子步，"
+          f"Warp 另计 {current['paid']['warp']['paid']:,} 次决策，未结算预留 {current['open_reservations']} 项。"
+          f"发布时抽样的容器 CPU 为 {cpu}，整卡 GPU 为 {gpu_text}。"
+          f"感知轨迹通过校验 {advance['verified_views'].get('valid',0):,}/5,000。"
+          f"服务器已回读 {shipping['batches']}/{shipping['total_batches']} 批、{shipping['members']:,} 件，"
+          f"已移除 {shipping['removed']:,} 个中间权重，源文件共 {shipping['source_logical_bytes_removed']:,} 字节。"
+          "[逐案](../results/multimodal/mm08_20261210/cases.jsonl) · [运行快照](../results/multimodal/mm08_20261210/status.json) · "
+          "[迁移回执](../results/multimodal/mm08_20261210/storage/release-receipts.json)\n")
     with open(REPO/"logs/DAILY_PROGRESS.md","a",encoding="utf8") as f:f.write(line)
     if not (REPO/"DAILY_WORK_LOG.md").read_text().count(f"MM08 · {day}"):
         with open(REPO/"DAILY_WORK_LOG.md","a",encoding="utf8") as f:f.write(f"\n- [MM08 · {day} 运行节点](logs/DAILY_PROGRESS.md)\n")
     rel=str(dest.relative_to(REPO))
     subprocess.run(["git","add","--sparse","--",rel,"logs/DAILY_PROGRESS.md","DAILY_WORK_LOG.md"],check=True)
-    subprocess.run(["git","commit","-qm",f"MM08 实测进展 {q['done']} 项，更新逐案、资源、门控和存储回执","--",rel,"logs/DAILY_PROGRESS.md","DAILY_WORK_LOG.md"],check=True)
+    subprocess.run(["git","commit","-qm",f"MM08 {len(rows)} 条回执，已核验迁移 {shipping['batches']}/{shipping['total_batches']} 批","--",rel,"logs/DAILY_PROGRESS.md","DAILY_WORK_LOG.md"],check=True)
     push()
 def push():
     subprocess.run(["git","push","origin","HEAD:refs/heads/main"],check=True)
@@ -122,7 +160,7 @@ def main():
             old=read(R/"queue/published.json") if (R/"queue/published.json").exists() else {}
             stage=[g[k]["passed"] for k in ("G2","G3","G4","G5")]
             idle=not any(q["pending"].values()) and not q["running"]
-            stamp=dict(**signature(),day=now()[:10],stage=stage,thousands=q["done"]//1000,idle=idle,inventory=len([p for p in (R/"logs/inventory.log").read_text().splitlines() if '"kind": "summary"' in p]))
+            stamp=dict(report_version=2,**signature(),day=now()[:10],stage=stage,thousands=q["done"]//1000,idle=idle,inventory=len([p for p in (R/"logs/inventory.log").read_text().splitlines() if '"kind": "summary"' in p]))
             if stamp!=old:
                 try:
                     if (R/"queue/push-pending.json").is_file():

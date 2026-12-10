@@ -1,5 +1,11 @@
 # 项目状态：完整多模态腿臂算法主线
 
+## 2026-12-10 · MM08 已按平台规则结束，历史权重继续迁移
+
+20:24:17，A、B-local、T-IK 各三个种子在 u131072 均触发平台期。末档 1,152 案到达和新增抓持均为 0，未进入 u262144。G2 已通过，G3、G4、G5 未通过。确认与终测未开启。5,000 条感知训练轨迹全部通过核验。保留原始工具、模型、恢复和轨迹。只继续已授权的资产回读和发布，不重启已结束的实验，不执行实机运动，不在 H 盘或本机回档。
+
+[正式收束记录](reports/MM08_CLOSEOUT_20261210.md) · [逐分支复算](results/multimodal/mm08_20261210/advance/closeout.json) · [最新迁移回执](results/multimodal/mm08_20261210/storage/release-receipts.json)。下方按历史节点阅读。
+
 ## 2026-12-10 · MM08 已过 G2，正式学生仍待抓持突破
 
 [进度与故障复查](reports/MM08_PROGRESS_20261210.md) · [晋级与训练回执](results/multimodal/mm08_20261210/advance/latest.json) · [当前存储迁移](results/multimodal/mm08_20261210/storage/release-receipts.json)。两组 G2 分别 256/256 与 96/96。三表示、三种子 u4096 每包 0/32 新增抓持，u16384 已重载并进入条件复评。原生队列、独立筛选和感知训练的最新进展分别看 D54 的 queue/live.json、advance/eval-status.json、L5/E0-wide-v1/worker.json。下方状态是历史节点。
