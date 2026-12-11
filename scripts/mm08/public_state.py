@@ -9,7 +9,7 @@ def maybe(p):return read(p) if p.is_file() else {}
 def checkpoint(dest):
     receipts=[read(p) for p in sorted((S/"done").glob("*.json"))]
     groups=read(S/"groups.json")
-    assert all(x["name"]==groups[x["index"]]["name"] and x["verified"] and x["sha256"]==x["readback_sha256"] for x in receipts)
+    assert all(x["name"]==groups[x["index"]]["name"] and x["verified"] and (x["sha256"]==x.get("readback_sha256") or x.get("github_digest")=="sha256:"+x["sha256"]) for x in receipts)
     summary=dict(at=now(),batches=len(receipts),total_batches=len(groups),members=sum(x["members"] for x in receipts),
                  removed=sum(x["removed"] for x in receipts),source_logical_bytes_removed=sum(x["logical_bytes_removed"] for x in receipts),
                  observed_free_space_delta_during_unlinks=sum(x["free_after"]-x["free_before"] for x in receipts),
