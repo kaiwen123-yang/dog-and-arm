@@ -429,7 +429,7 @@ main入口提交ef27d50dad42b33fad04e0879465c00aea53b66b已普通快进，仅修
 
 <!-- mm10-D54-auto -->
 
-### 2026-12-11 北京时间 14:37:15 · MM10 D54 持久仿真
+### 2026-12-11 北京时间 14:39:05 · MM10 D54 持久仿真
 
 原生 MuJoCo 3.3.0，物理 2 ms，高层 20 ms，原 12 事件、5 mm 到达和 6 N 门力。脚本版本 250307a916ff，科学代码摘要 c1d3351b59ea55b1。运行命令 \`bash scripts/mm10/session.sh start-or-resume\`。独立根 \`/root/autodl-tmp/mm10-replan-20261211\`，会话 \`dog-arm-mm10-replan-20261211\`。无后台截止，硬件运动 0。
 
@@ -437,17 +437,17 @@ main入口提交ef27d50dad42b33fad04e0879465c00aea53b66b已普通快进，仅修
 
 - 协调器注入退出后按主机、启动标识、进程创建时刻及命令摘要接管 4 条采集。测试工作器退出、模拟显存不足均在第二次尝试恢复。另测 STOP、重复投递、重复结算、未知成本保守扣费、错误远端回读和依赖保护。已关闭旧闲置队列，MM09 原 7,946 条回执完整，原付账独立保留。
 
-- 队列 running，active 22、done 4304、ready 4022。原探索 697/776，后继单列。各类累计完成量为 legacy776 697、fault_test 2、L2 2290、accept_collect 4、dataset 2、L3 334、accept_fit 1、eval 310、codec 161、dagger 1、rl_eval 1、L6 5、residual_fit 1、L5 589、capture 512、history 256、force_source 16、L1 369、b1 621、L4 717、warp 4、benchmark 10、force 48、features 52、original_pull 204、legacy_pull 204、original_fit 8、legacy_fit 8、original_teacher 101、legacy_teacher 101、snapshots 64、matched 8、legacy_eval 512、original_vision 96、legacy_vision 96、visual_fit 12、visual_test 12、matched_eval 128、suffix 667、original_arm 192、legacy_arm 232、original_grip 96、legacy_grip 126、fit 4、rl_source 128。任务、模型、诊断和轨迹有不同单位。按日完成任务为 2026-12-11 4304。
+- 队列 running，active 22、done 4446、ready 3880。原探索 707/776，后继单列。各类累计完成量为 legacy776 707、fault_test 2、L2 2360、accept_collect 4、dataset 2、L3 373、accept_fit 1、eval 349、codec 161、dagger 1、rl_eval 1、L6 5、residual_fit 1、L5 589、capture 512、history 256、force_source 16、L1 379、b1 644、L4 740、warp 4、benchmark 10、force 48、features 52、original_pull 211、legacy_pull 211、original_fit 8、legacy_fit 8、original_teacher 104、legacy_teacher 104、snapshots 64、matched 8、legacy_eval 512、original_vision 96、legacy_vision 96、visual_fit 12、visual_test 12、matched_eval 128、suffix 667、original_arm 192、legacy_arm 272、original_grip 96、legacy_grip 156、fit 4、rl_source 128。任务、模型、诊断和轨迹有不同单位。按日完成任务为 2026-12-11 4446。
 
-- 结算原生决策 3,020,866/67,000,000，含保守未知 0，另有在途预留 2,181,080。L1 已付 875,321 在途 29,106、L2 已付 1,000,622 在途 4,208、L3 已付 288,223 在途 21,508、L4 已付 855,403 在途 29,106、L5 已付 0 在途 0、RL 已付 0 在途 2,097,152、RE 已付 1,297 在途 0、confirmation 已付 0 在途 0。RL 为 L6 训练，RE 为 L6 评测。确认专款与开发分账。
+- 结算原生决策 3,143,584/67,000,000，含保守未知 0，另有在途预留 2,181,080。L1 已付 902,954 在途 29,106、L2 已付 1,030,856 在途 4,208、L3 已付 326,184 在途 21,508、L4 已付 882,293 在途 29,106、L5 已付 0 在途 0、RL 已付 0 在途 2,097,152、RE 已付 1,297 在途 0、confirmation 已付 0 在途 0。RL 为 L6 训练，RE 为 L6 评测。确认专款与开发分账。
 
-- 分项工作量 steps 30197860、updates 578048、imagined 0、warp_steps 2400、assisted 840、targets 179437568、suffixes 2291、exposures 2048。新曝光为训练运动重渲染，按曝光数统计。新增事件与重载累计 accept_collect/new_grip 4、accept_fit/reload 1、eval/new_grip 5、force_source/new_grip 16、benchmark/reload 10、b1/new_grip 9、force/new_grip 48、b1/full 4、legacy_pull/full 200、legacy_pull/new_grip 204、legacy_fit/reload 8、legacy_teacher/full 100、legacy_teacher/new_grip 101、snapshot_reuse 704、matched/reload 8、legacy_vision/new_grip 8、legacy_vision/full 6、legacy_eval/new_grip 128、visual_fit/reload 12、suffix/new_grip 190、legacy_arm/new_grip 42、legacy_grip/new_grip 79、fit/reload 4、rl_source/new_grip 128。首败统计 [['timeout:reach_handle', 416], ['operation_station_drift', 259], ['door_contact_outside_manipulation', 240], ['timeout:approach_base', 238], ['grip_base_handle_or_load_limit', 226], ['unexpected_contact:robot_panel', 118], ['unexpected_contact:finger_non_grasp_handle', 108], ['unexpected_contact:robot_frame', 76], ['unexpected_contact:other_robot_handle', 65], ['timeout:grasp', 53]]。最近故障和结算 [['qa-oom', 'oom', 'retry', 0], ['qa-worker', 'exit', 'retry', 0]]。
+- 分项工作量 steps 31424502、updates 578048、imagined 0、warp_steps 2400、assisted 880、targets 179437568、suffixes 2381、exposures 2048。新曝光为训练运动重渲染，按曝光数统计。新增事件与重载累计 accept_collect/new_grip 4、accept_fit/reload 1、eval/new_grip 5、force_source/new_grip 16、benchmark/reload 10、b1/new_grip 9、force/new_grip 48、b1/full 4、legacy_pull/full 207、legacy_pull/new_grip 211、legacy_fit/reload 8、legacy_teacher/full 103、legacy_teacher/new_grip 104、snapshot_reuse 704、matched/reload 8、legacy_vision/new_grip 8、legacy_vision/full 6、legacy_eval/new_grip 128、visual_fit/reload 12、suffix/new_grip 190、legacy_arm/new_grip 52、legacy_grip/new_grip 94、fit/reload 4、rl_source/new_grip 128。首败统计 [['timeout:reach_handle', 432], ['operation_station_drift', 283], ['timeout:approach_base', 259], ['door_contact_outside_manipulation', 241], ['grip_base_handle_or_load_limit', 241], ['unexpected_contact:robot_panel', 127], ['unexpected_contact:finger_non_grasp_handle', 112], ['unexpected_contact:robot_frame', 78], ['unexpected_contact:other_robot_handle', 73], ['timeout:grasp', 66]]。最近故障和结算 [['qa-oom', 'oom', 'retry', 0], ['qa-worker', 'exit', 'retry', 0]]。
 
-- 容器抽样 CPU 21.32 核，匿名内存 49.768 GiB，GPU 利用率 1%，显存 441 MiB，数据盘可用 361.9 GiB。资源数值为共享容器瞬时值。
+- 容器抽样 CPU 21.64 核，匿名内存 47.006 GiB，GPU 利用率 2%，显存 655 MiB，数据盘可用 361.8 GiB。资源数值为共享容器瞬时值。
 
 - 本轮 MM09 媒体 894/894，新增并核验 176,413,786 字节，原件保留供复演。旧迁移从 144/542 继承，本轮新增 40 批。Release 新上传 3,623,753,094 字节、已核验 3,623,753,094 字节，精确删除 61 个中间权重共 3,623,725,815 字节。临时传输卷另计 3,623,753,094 字节。删除瞬间空间净变化累计 3,596,152,832 字节，受并发写入影响。状态 release_auth_pending。没有 H 盘或电脑归档。
 
-- 上次确认的发布 3a87ea81fe2d4d6d6a33134aa3cea908d6ab3129。尝试 4306 条，生成快照时待确认 99 条。当前节点包括 arm_paired_pilot-V1-A-c1-r1_arm_s2_0021, arm_paired_pilot-V1-A-c1-r1_handoff_s2_0021, arm_paired_pilot-V1-A-c1-r1_hold_s2_0021, arm_paired_pilot-V1-A-c1-r1_raw_s2_0021, closed-vis-geometric-1901-20480-09, closed-vis-geometric-1901-40960-09。完整输入、继承、接管、故障、费用与后继见 [运行回执](../results/multimodal/mm10_replan_20261211/)。
+- 上次确认的发布 dabb32cb8b449a1cfae21976c04fac9c3c32614a。尝试 4448 条，生成快照时待确认 106 条。当前节点包括 arm_paired_pilot-V1-A-c1-r1_arm_s2_0026, arm_paired_pilot-V1-A-c1-r1_handoff_s2_0026, arm_paired_pilot-V1-A-c1-r1_hold_s2_0026, arm_paired_pilot-V1-A-c1-r1_raw_s2_0026, closed-vis-geometric-1901-20480-11, closed-vis-geometric-1901-40960-11。完整输入、继承、接管、故障、费用与后继见 [运行回执](../results/multimodal/mm10_replan_20261211/)。
 
 - 尚无足够证据认定机载或纯学生稳定。优先消费已冻结候选，后继受分池余额、恢复门和完整面板约束，未开放分母不作失败。
 
