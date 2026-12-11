@@ -1,5 +1,9 @@
 # 腿臂协同控制项目逐日工作日志
 
+## 2026-12-11 · MM09 全批复核与 MM10 探索准备
+
+[当天详细记录](logs/DAILY_PROGRESS.md) · [分析总览](reports/mm09_20261211/README.md) · [证据图与影片](reports/mm09_20261211/evidence.md) · [实验计划](docs/MM10_EXECUTION.md) · [存储差额](docs/MM10_STORAGE.md) · [启动词](prompts/MM10_START.txt)
+
 ## 2026-12-10 · MM08 原生队列和三表示试验启动
 
 [启动、恢复、资源和存储实测](logs/DAILY_PROGRESS.md) · [执行登记](results/planning/mm08_20261210/registration.json)

@@ -1,5 +1,11 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+## 2026-12-11 · MM09 全批复核与 MM10 探索准备
+
+本分支包含运行证据、复算和首批探索代码。尚未在 D54 启动 MM10。
+
+[分析总览](reports/mm09_20261211/README.md) · [证据图与影片](reports/mm09_20261211/evidence.md) · [实验计划](docs/MM10_EXECUTION.md) · [存储差额](docs/MM10_STORAGE.md) · [启动词](prompts/MM10_START.txt)
+
 ## 2026-12-10 · MM07 已结案，下一阶段 MM08 已登记，尚未在 D54 启动
 
 本节与 [MM08 计划](docs/MM08_EXECUTION_20261210.md) 为当前入口，以下旧阶段状态均按历史时点阅读。以 [77a5b9d3](https://github.com/kaiwen123-yang/dog-and-arm/tree/77a5b9d3ff68c0b93a5355285a4df1eeca489d07) 复核 9,200 条案例。S1 采用驶近加停稳，特权 A 和 C 三包各 300/300 停稳，共用 100 个终测起点，A 仅 6 次到把手，抓住和完整均为 0。保留 A1702/u65536 与六个 A/C 导航终测包。未证明机载、自主步态或完整操作稳定。
