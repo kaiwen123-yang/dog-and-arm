@@ -1,5 +1,14 @@
 # 腿臂协同研究主线与阶段依赖
 
+## 2026-12-11 · 联合方案优先入口
+
+面向接触丰富移动操作的多模态状态感知与世界模型引导腿臂联合控制
+
+Multimodal State Estimation and World-Model-Guided Whole-Body Control for Contact-Rich Mobile Manipulation
+
+见 [现行研究方案与运行入口](../CURRENT_MM11.md)。保留 R0–R8 和原始训练链，增加机身感知、可操作站位及持续场景更新。旧的下一轮指针仅为历史。
+
+
 <!-- mm05-plan-20261202-start -->
 ## 2026-12-02 · MM04已审查，下一执行轮为MM05
 

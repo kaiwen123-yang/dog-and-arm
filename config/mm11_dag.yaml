@@ -1,0 +1,789 @@
+{
+  "protocol": "smv-mm11-s1-r2",
+  "execution": "specification_not_training",
+  "timezone": "Asia/Shanghai",
+  "session": "dog-arm-mm11",
+  "root": "/root/autodl-tmp/mm11-run",
+  "wall_deadline": null,
+  "training_seeds": [
+    2101,
+    2102,
+    2103
+  ],
+  "tasks": [
+    "pull15",
+    "pull25",
+    "push15",
+    "push25"
+  ],
+  "lanes": {
+    "L0": {
+      "cpu_min": 0,
+      "cpu_max": 12,
+      "gpu_GB_total": 0
+    },
+    "L1": {
+      "cpu_min": 10,
+      "cpu_max": 16,
+      "gpu_GB_total": 4
+    },
+    "L2": {
+      "cpu_min": 2,
+      "cpu_max": 6,
+      "gpu_GB_total": 24
+    },
+    "L3": {
+      "cpu_min": 4,
+      "cpu_max": 10,
+      "gpu_GB_total": 24
+    },
+    "L4": {
+      "cpu_min": 2,
+      "cpu_max": 4,
+      "gpu_GB_total": 40
+    },
+    "L5": {
+      "cpu_min": 6,
+      "cpu_max": 12,
+      "gpu_GB_total": 0
+    }
+  },
+  "budgets": {
+    "first_per_task": 1024,
+    "cumulative_per_task": 4096,
+    "anchors_per_window": 10000,
+    "branches_including_ref": 4,
+    "per_h_pilot": 32,
+    "per_h_holdout": 256,
+    "directions_min": 8,
+    "wm_heads": 5,
+    "wm_train_window": 20,
+    "wm_eval_h": [
+      10,
+      16,
+      20,
+      32
+    ],
+    "refine_h": [
+      10,
+      16,
+      32
+    ],
+    "refine_updates": 20000,
+    "eval_every": 2000,
+    "save_every": 1024,
+    "sensor_groups": [
+      "W",
+      "WC",
+      "WL",
+      "WCL"
+    ],
+    "sensor_runs_each": 128,
+    "robomind_per_task": [
+      64,
+      128,
+      256
+    ],
+    "stale_checks_before_diagnosis": 3,
+    "retries_after_confirmed_failure": 2,
+    "plateau_evals": 2,
+    "plateau_gain_below": 3
+  },
+  "counts_order": [
+    "dev128",
+    "independent_test512"
+  ],
+  "gates": {
+    "B0_dev": 127,
+    "B1": [
+      120,
+      480
+    ],
+    "J1": {
+      "total": [
+        100,
+        400
+      ],
+      "pull": [
+        40,
+        160
+      ],
+      "gain": [
+        12,
+        48
+      ]
+    },
+    "J2": {
+      "total": [
+        120,
+        480
+      ],
+      "force_fail_max": [
+        1,
+        5
+      ]
+    },
+    "J3": {
+      "supervised": [
+        32,
+        128
+      ]
+    },
+    "J4": {
+      "handle_mm": 4,
+      "base_mm": 8,
+      "yaw_deg": 0.8,
+      "language_min": 0.99,
+      "need_intervention": true
+    },
+    "J5": [
+      "J1",
+      "J2",
+      "J3"
+    ],
+    "S1": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "B1",
+      "N4.4_paired"
+    ],
+    "stretch": 64,
+    "S2": {
+      "total": [
+        115,
+        461
+      ],
+      "gain": [
+        8,
+        32
+      ],
+      "refresh_decision": true
+    },
+    "O_full": [
+      115,
+      461
+    ],
+    "S3": {
+      "nominal_min": 487,
+      "per_task_min": 116,
+      "safety_fail_max": 0,
+      "robust_min": 435,
+      "language_ratio_min": 0.95
+    },
+    "M3_proposal": {
+      "tcp_mm": 2.5,
+      "base_mm": 4,
+      "yaw_deg": 0.4,
+      "peak_N": 0.3,
+      "gain_mae_vs_zero_max": 0.8,
+      "top1_ci_low_gt": 0.25,
+      "coverage_min": 0.7,
+      "median_cosine_min": 0.5,
+      "pilot_seal_required": true
+    }
+  },
+  "nodes": {
+    "N0.1": {
+      "title": "核验环境与旧运行",
+      "lane": "L0",
+      "needs": [],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "inspect_identity",
+        "plateau": "inspect_identity",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N0.2": {
+      "title": "KEEP 与内容校验",
+      "lane": "L0",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "retain_pending",
+        "plateau": "retain_pending",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N0.3": {
+      "title": "冻结评测集和阈值",
+      "lane": "L0",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "repair_split",
+        "plateau": "repair_split",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N0.4": {
+      "title": "登记教师与工程对照",
+      "lane": "L0",
+      "needs": [
+        "N5.1",
+        "N5.2",
+        "N0.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "replay_and_attribute",
+        "plateau": "replay_and_attribute",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "register B0 first, update B1 after pull audit"
+    },
+    "N0.5": {
+      "title": "事件与计分常驻",
+      "lane": "L0",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "recover_receipts",
+        "plateau": "recover_receipts",
+        "infra_error": "resume_twice_then_block"
+      },
+      "service": true
+    },
+    "N1.1": {
+      "title": "数据契约与权限",
+      "lane": "L1",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "repair_contract",
+        "plateau": "repair_contract",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N1.2": {
+      "title": "教师首块和后续分片",
+      "lane": "L1",
+      "needs": [
+        "N1.1",
+        "N5.1",
+        "N0.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "isolate_bad_shards",
+        "plateau": "isolate_bad_shards",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "teacher regression, release first valid block before full collection"
+    },
+    "N1.3": {
+      "title": "对比动作分叉",
+      "lane": "L1",
+      "needs": [
+        "N5.4",
+        "N1.2"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "repair_branch_replay",
+        "plateau": "repair_branch_replay",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "distinct anchors, 10000 per window"
+    },
+    "N1.4": {
+      "title": "在轨数据与专家重标",
+      "lane": "L1",
+      "needs": [
+        "N1.2",
+        "N5.2"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "isolate_corrections",
+        "plateau": "isolate_corrections",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "K first, then B1 and successive actors"
+    },
+    "N1.5": {
+      "title": "语言集隔离",
+      "lane": "L1",
+      "needs": [
+        "N0.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "repair_split",
+        "plateau": "repair_split",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N2.1": {
+      "title": "解析转移与残差模型",
+      "lane": "L2",
+      "needs": [
+        "N1.2"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "fit_control",
+        "plateau": "fit_control",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "pretrain on first block, require N1.3 for gain fit"
+    },
+    "N2.2": {
+      "title": "模型准入",
+      "lane": "L2",
+      "needs": [
+        "N2.4"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "register_variant",
+        "plateau": "register_variant",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "qualify per horizon, once per candidate, no final holdout in model selection"
+    },
+    "N2.3": {
+      "title": "六个变体与对比",
+      "lane": "L2",
+      "needs": [
+        "N2.1",
+        "N1.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "report_negative",
+        "plateau": "report_negative",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "bounded extra candidates, new calibration shards for reselection"
+    },
+    "N2.4": {
+      "title": "方向与增益校准",
+      "lane": "L2",
+      "needs": [
+        "N2.1",
+        "N1.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "separate_modes",
+        "plateau": "separate_modes",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N2.5": {
+      "title": "训练数据刷新",
+      "lane": "L2",
+      "needs": [
+        "N1.4",
+        "N2.2"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "keep_frozen",
+        "plateau": "keep_frozen",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N3.1": {
+      "title": "独立监督动作头",
+      "lane": "L3",
+      "needs": [
+        "N1.2",
+        "N1.5"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "dagger_two",
+        "plateau": "dagger_two",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "initial BC on first block, then DAgger from N1.4"
+    },
+    "N3.2": {
+      "title": "同数据对照及价值尾部",
+      "lane": "L3",
+      "needs": [
+        "N3.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "recheck_value",
+        "plateau": "recheck_value",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N3.3": {
+      "title": "停稳至抓持精修",
+      "lane": "L3",
+      "needs": [
+        "N2.2",
+        "N3.2",
+        "N5.4"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "attribute_then_expand_once",
+        "plateau": "freeze_for_diagnostics",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "require qualified WM and nonzero parent in this window"
+    },
+    "N3.4": {
+      "title": "抓持至释放精修",
+      "lane": "L3",
+      "needs": [
+        "N3.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "isolate_first_overload",
+        "plateau": "isolate_first_overload",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "require qualified WM, independent grasp parent, diagnostics only on N3.3 plateau"
+    },
+    "N3.5": {
+      "title": "特权全程精修",
+      "lane": "L3",
+      "needs": [
+        "J5"
+      ],
+      "require_confirmed": true,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "attribute_full",
+        "plateau": "attribute_full",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N3.6": {
+      "title": "固定与刷新对照",
+      "lane": "L3",
+      "needs": [
+        "N2.5",
+        "N3.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "keep_frozen",
+        "plateau": "keep_frozen",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "repeat after N3.5 if available"
+    },
+    "N3.7": {
+      "title": "执行修正消融",
+      "lane": "L3",
+      "needs": [
+        "N3.5"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "disable_replan",
+        "plateau": "disable_replan",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N4.1": {
+      "title": "骨干许可与性能",
+      "lane": "L4",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "fallback_encoder",
+        "plateau": "fallback_encoder",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N4.2": {
+      "title": "腕部信念估计",
+      "lane": "L4",
+      "needs": [
+        "N4.1",
+        "N1.2"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "wm_prior_once",
+        "plateau": "wm_prior_once",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N4.3": {
+      "title": "语言与反事实",
+      "lane": "L4",
+      "needs": [
+        "N1.5",
+        "N4.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "remove_id_leak",
+        "plateau": "remove_id_leak",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N4.4": {
+      "title": "外部数据许可与对照",
+      "lane": "L4",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "isolate_external",
+        "plateau": "isolate_external",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "licence first, mapped training requires N4.2 and N3.1 controls"
+    },
+    "N4.5": {
+      "title": "腕部全程",
+      "lane": "L4",
+      "needs": [
+        "N4.2",
+        "N4.3",
+        "N3.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "attribute_estimation",
+        "plateau": "attribute_estimation",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "diagnose BC early, official package needs verified M3 and refined actor"
+    },
+    "N4.6": {
+      "title": "机身传感器与时钟",
+      "lane": "L4",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "simulation_only",
+        "plateau": "simulation_only",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N4.7": {
+      "title": "四组机身对照",
+      "lane": "L4",
+      "needs": [
+        "N4.6",
+        "N0.3",
+        "N5.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "check_xy_observability",
+        "plateau": "check_xy_observability",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "historical replication first, matched O+ requires N4.2, no oracle or teacher"
+    },
+    "N5.1": {
+      "title": "组合控制与教师回归",
+      "lane": "L5",
+      "needs": [
+        "N1.1",
+        "N0.3"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "repair_owner",
+        "plateau": "repair_owner",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N5.2": {
+      "title": "重放支撑故障与插值",
+      "lane": "L5",
+      "needs": [
+        "N0.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "separate_arm_base",
+        "plateau": "separate_arm_base",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N5.3": {
+      "title": "拉门可达性与自碰",
+      "lane": "L5",
+      "needs": [
+        "N5.1",
+        "N5.2"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "isolate_ik",
+        "plateau": "isolate_ik",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "N5.4": {
+      "title": "建设快照库",
+      "lane": "L5",
+      "needs": [
+        "N5.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "inspect_replay",
+        "plateau": "inspect_replay",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "stream teacher snapshots from N1.2 as available"
+    },
+    "N5.5": {
+      "title": "替换归因",
+      "lane": "L5",
+      "needs": [
+        "N0.4"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "report_missing",
+        "plateau": "report_missing",
+        "infra_error": "resume_twice_then_block"
+      },
+      "guard": "refresh after change of at least 8 in dev128"
+    },
+    "N5.6": {
+      "title": "教师鲁棒面",
+      "lane": "L5",
+      "needs": [
+        "N5.1"
+      ],
+      "require_confirmed": false,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "publish_frontier",
+        "plateau": "publish_frontier",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "J1": {
+      "title": "可校准的接触精修",
+      "lane": "L0",
+      "needs": [
+        "N2.2",
+        "N3.3"
+      ],
+      "require_confirmed": true,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "hold_j1",
+        "plateau": "hold_j1",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "J2": {
+      "title": "带载开门与释放",
+      "lane": "L0",
+      "needs": [
+        "N3.4"
+      ],
+      "require_confirmed": true,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "hold_j2",
+        "plateau": "hold_j2",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "J3": {
+      "title": "从头监督能力",
+      "lane": "L0",
+      "needs": [
+        "N3.1"
+      ],
+      "require_confirmed": true,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "hold_j3",
+        "plateau": "hold_j3",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "J4": {
+      "title": "信念和语言",
+      "lane": "L0",
+      "needs": [
+        "N4.2",
+        "N4.3"
+      ],
+      "require_confirmed": true,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "hold_j4",
+        "plateau": "hold_j4",
+        "infra_error": "resume_twice_then_block"
+      }
+    },
+    "J5": {
+      "title": "允许全面进入 S2",
+      "lane": "L0",
+      "needs": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "require_confirmed": true,
+      "on": {
+        "pass": "publish_unlock",
+        "fail": "continue_other_lanes",
+        "plateau": "continue_other_lanes",
+        "infra_error": "resume_twice_then_block"
+      }
+    }
+  }
+}

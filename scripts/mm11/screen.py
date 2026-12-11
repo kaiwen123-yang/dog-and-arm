@@ -63,7 +63,4 @@ def screen(data):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--cohorts", type=Path)
-    a = p.parse_args()
-    print(json.dumps(screen(read_obj(a.cohorts.read_text())) if a.cohorts else initial(), indent=2))
+    raise SystemExit("Archived ddebe533 only. Use mm11/preflight.py and scripts.smv.paired for SMV.")

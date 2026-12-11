@@ -107,15 +107,4 @@ def read_obj(p):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("manifest", type=Path)
-    cli.add_argument("records", type=Path, help="One audited JSON object per row")
-    cli.add_argument("--dev", type=Path, help="Frozen J2 score for confirmation only")
-    a = cli.parse_args()
-    try:
-        with a.records.open() as f:
-            result = score(read_obj(a.manifest.read_text()), (read_obj(x) for x in f),
-                           read_obj(a.dev.read_text()) if a.dev else None)
-        print(json.dumps(result, indent=2, sort_keys=True))
-    except (ValueError, KeyError, TypeError, OSError) as exc:
-        cli.error(str(exc))
+    raise SystemExit("Archived ddebe533 only. Use mm11/preflight.py and scripts.smv.paired for SMV.")
