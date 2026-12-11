@@ -1,5 +1,11 @@
 # dog-and-arm 项目指令
 
+## 2026-12-11 · MM11 联合腿臂算法新入口
+
+下一轮请从 [MM11 固定计划](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/MM11_JOINT.md) 和 [启动词](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/prompts/MM11_START.txt) 进入。分支 mm11-joint-20261211，提交 ddebe53332ec0e102f1dedd9de5bd03f172dc0d1，继承 MM10 实测运行版本 377938e5。D54 另开或接续 mm11-run-20261211。先查旧会话与现场账本，不重复运行。仅仿真，禁止实机运动。此处 main 保留历史迁移进度，旧入口按当时时点阅读。
+
+[总入口](CURRENT_MM11.md) · [最新实验复算](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/README.md) · [影像核对](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/video.md) · [Release 核查](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/releases.md) · [文献](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/JOINT_RESEARCH_20261211.md) · [完整日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/logs/DAILY_PROGRESS.md)
+
 ## 2026-12-11 · 当前MM10扩展入口已发布
 
 下一轮采用 [MM10完整执行计划](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/docs/MM10_REPLAN_20261211.md) 与 [现场启动词](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/prompts/MM10_REPLAN_START.txt)，提交 99d7444b33567108ce54552d18cc5a2fe892a7e6，分支 mm10-stable-baseline-20261211。请在该分支的独立工作树继续。main继续保留最新旧资产迁移回执；这次仅更新入口，没有合并实验代码或覆盖迁移数据。
