@@ -18,6 +18,10 @@ case "$1" in
     flock -n 8 || exit 0
     while :;do
         case "$name" in
+          controller-v2)
+            if [[ -e "$R/queue/terminal.json" ]];then exit 0;fi
+            if [[ -e "$R/queue/r2-reload" ]];then sleep 3;continue;fi
+            if python -u -m scripts.mm10.revisions.live controller 8>&-;then exit 0;fi ;;
           controller)
             if [[ -e "$R/queue/terminal.json" ]];then exit 0;fi
             if [[ -e "$R/rollover" ]];then sleep 3;continue;fi
@@ -36,9 +40,11 @@ case "$1" in
     if [[ ! -e "$R/audit/launcher.json" ]];then
        python -c 'from scripts.mm10.runtime10 import *;emit(R/"audit/launcher.json",owner=ident(int(sys.argv[1])),shell=ident(int(sys.argv[2])))' "$PPID" "$$"
     fi
-    for service in controller daily publisher;do
-        if [[ $service == controller && ( -e "$R/queue/terminal.json" || -e "$R/STOP" ) ]];then continue;fi
-        if [[ $service != controller && ! -f "scripts/mm10/$service.py" ]];then continue;fi
+    controller=controller
+    if [[ -e "$R/pins/command-v2.json" && -e "$R/rollover" ]];then controller=controller-v2;fi
+    for service in "$controller" daily publisher;do
+        if [[ $service == controller* && ( -e "$R/queue/terminal.json" || -e "$R/STOP" ) ]];then continue;fi
+        if [[ $service != controller* && ! -f "scripts/mm10/$service.py" ]];then continue;fi
         cmd="exec bash scripts/mm10/session.sh supervise $service >>$R/logs/$service.log 2>&1"
         if ! tmux has-session -t "=$S" 2>/dev/null;then
             tmux new-session -d -s "$S" -n "$service" -c "$PWD" "$cmd" 9>&-

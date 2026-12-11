@@ -68,7 +68,7 @@ def render(s):
     a=s['storage'];m=a['media'];cc=s['completed'];stats=s['cost'];qa=read(R/'acceptance.json')
     keyvals=lambda x:'、'.join(f'{k} {v}' for k,v in x.items())
     lines=[f"### {s['at'][:10]} 北京时间 {s['at'][11:19]} · MM10 D54 持久仿真",
-      f"原生 MuJoCo 3.3.0，物理 2 ms，高层 20 ms，原 12 事件、5 mm 到达和 6 N 门力。脚本版本 {s['revision'][:12]}，科学代码摘要 {s['code'][:16]}。运行命令 \`bash scripts/mm10/session.sh start-or-resume\`。独立根 \`{R}\`，会话 \`{SESSION}\`。无后台截止，硬件运动 0。",
+      f"原生 MuJoCo 3.3.0，物理 2 ms，高层 20 ms，原 12 事件、5 mm 到达和 6 N 门力。脚本版本 {s['revision'][:12]}，科学代码摘要 {s['code'][:16]}。运行命令 `bash scripts/mm10/session.sh start-or-resume`。独立根 `{R}`，会话 `{SESSION}`。无后台截止，硬件运动 0。",
       f"- 断线验收采集 {qa['collected']} 条，首版有效标签 {qa['labels'][0]} 个，{qa['updates']} 次更新后冻结重载。独立学生新增抓持 {qa['unassisted_grips']}/4，教师臂接管和双零底盘 {qa['assisted_grips']}/4。独立组首先站位漂移。成功触发动作契约复查，失败触发 50 拍教师修复后交还，已保存终末真实后继。该批属于验收。",
       "- 协调器注入退出后按主机、启动标识、进程创建时刻及命令摘要接管 4 条采集。测试工作器退出、模拟显存不足均在第二次尝试恢复。另测 STOP、重复投递、重复结算、未知成本保守扣费、错误远端回读和依赖保护。已关闭旧闲置队列，MM09 原 7,946 条回执完整，原付账独立保留。",
       f"- 队列 {s['state']}，{keyvals(s['counts'])}。原探索 {cc.get('legacy776',0)}/776，后继单列。各类累计完成量为 {keyvals(cc)}。任务、模型、诊断和轨迹有不同单位。按日完成任务为 {keyvals(s['by_day'])}。",
@@ -79,7 +79,7 @@ def render(s):
       f"- 上次确认的发布 {s['last_published']}。尝试 {s['receipts']} 条，生成快照时待确认 {s['pending']} 条。当前节点包括 {', '.join(s['next_tasks']) or '无在途任务'}。完整输入、继承、接管、故障、费用与后继见 [运行回执](../results/multimodal/mm10_replan_20261211/)。",
       "- 尚无足够证据认定机载或纯学生稳定。优先消费已冻结候选，后继受分池余额、恢复门和完整面板约束，未开放分母不作失败。"]
     for k,v in s['notes'].items():
-        if k.startswith(('gpu-','history-gate','force-initial','B0-','b1-','warp-verdict','rl-vote-','visual-select','family-stop','b2-','infra-')):
+        if k.startswith(('gpu-','history-gate','codec-v2','force-initial','B0-','b1-','warp-verdict','rl-vote-','visual-select','family-stop','b2-','infra-')):
             lines.append(f"- {k} · {json.dumps(v,ensure_ascii=False)[:620]}")
     fixes=R/'audit/changes.jsonl'
     if fixes.exists():
