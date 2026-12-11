@@ -1,5 +1,14 @@
 # dog-and-arm 项目指令
 
+## 2026-12-11 · 当前MM10扩展入口已发布
+
+下一轮采用 [MM10完整执行计划](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/docs/MM10_REPLAN_20261211.md) 与 [现场启动词](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/prompts/MM10_REPLAN_START.txt)，提交 99d7444b33567108ce54552d18cc5a2fe892a7e6，分支 mm10-stable-baseline-20261211。请在该分支的独立工作树继续。main继续保留最新旧资产迁移回执；这次仅更新入口，没有合并实验代码或覆盖迁移数据。
+
+最新复核为特权混合126/128、几何交接125/128、估计工程链2/128，学生448条停稳后原样后缀无新增到达。新增六线计划和恢复、自动后继、发布、精确清理仍待现场实现验收，当前规划会话没有D54连接，新训练和服务器清理均为零。用户已授权现场仿真、补传和核验后无用文件删除，无后台墙钟截止，不重复归档。
+
+[评估和原始波形](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/reports/mm10_replan_20261211/README.md) · [论文方法](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/docs/MM10_REPLAN_RESEARCH.md) · [运行和清理](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/docs/MM10_REPLAN_OPERATIONS.md) · [每日记录](https://github.com/kaiwen123-yang/dog-and-arm/blob/99d7444b33567108ce54552d18cc5a2fe892a7e6/logs/DAILY_PROGRESS.md) · [main入口说明](CURRENT_MM10.md)。以下较早入口按历史时点阅读。
+
+
 ## 2026-12-10 · MM08 已按平台规则结束，历史权重继续迁移
 
 20:24:17，A、B-local、T-IK 各三个种子在 u131072 均触发平台期。末档 1,152 案到达和新增抓持均为 0，未进入 u262144。G2 已通过，G3、G4、G5 未通过。确认与终测未开启。5,000 条感知训练轨迹全部通过核验。保留原始工具、模型、恢复和轨迹。只继续已授权的资产回读和发布，不重启已结束的实验，不执行实机运动，不在 H 盘或本机回档。
