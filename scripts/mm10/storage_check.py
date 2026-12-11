@@ -13,21 +13,30 @@ def require(x):
 
 def check_receipts(groups,history,assets):
     matched=set()
+    proofs=Counter()
     index={x['id']:x for x in assets}
     require(len(index)==len(assets))
     for x in history['receipts']:
         i=x['index']
         require(i not in matched and 0<=i<len(groups))
         g=groups[i];a=index.get(x['asset_id'])
+        method=x.get('proof','download')
+        require(method in ('download','github_digest') and isinstance(x.get('sha256'),str)
+                and len(x['sha256'])==64 and all(k in '0123456789abcdef' for k in x['sha256']))
+        if method=='download':require(x.get('readback_sha256')==x['sha256'])
+        else:require(x.get('github_digest')=='sha256:'+x['sha256'])
+        if 'readback_sha256' in x:require(x['readback_sha256']==x['sha256'])
+        if 'github_digest' in x:require(x['github_digest']=='sha256:'+x['sha256'])
+        proofs[method]+=1
         require(a and a['state']=='uploaded' and x['name']==g['name']==a['name'] and
-                a['size']==x['bytes'] and x['members']==len(g['files']) and x['verified'] and
-                x['sha256']==x['readback_sha256'] and a['digest']=='sha256:'+x['sha256'] and
+                a['size']==x['bytes'] and x['members']==len(g['files']) and x['verified'] is True and
+                a['digest']=='sha256:'+x['sha256'] and
                 x['group']==hashlib.sha256(json.dumps(g,sort_keys=True,separators=(',',':')).encode()).hexdigest())
         matched.add(i)
     require(len(matched)==history['batches'])
     missing=[g for i,g in enumerate(groups) if i not in matched]
     remote_names=set(a['name'] for a in assets)
-    return dict(matched=len(matched),other_release_assets=len(assets)-len(matched),
+    return dict(matched=len(matched),proofs=dict(proofs),other_release_assets=len(assets)-len(matched),
             remaining_groups=len(missing),remaining_weights=sum(len(g['files']) for g in missing),
             remaining_bytes=sum(x['bytes'] for g in missing for x in g['files']),
             already_named_unreconciled=[g['name'] for g in missing if g['name'] in remote_names],

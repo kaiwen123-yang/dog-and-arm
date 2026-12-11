@@ -1,5 +1,11 @@
 # 项目状态：完整多模态腿臂算法主线
 
+## 2026-12-11 · 当前任务为 MM11 完整机载腿臂联合算法
+
+[全程目标与 J0–J4 验收](docs/MM11_JOINT.md) · [无人值守运行和清理](docs/MM11_OPERATIONS.md) · [执行提示词](prompts/MM11_START.txt) · [逐条复算](reports/joint_20261211/README.md) · [视频](reports/joint_20261211/video.md) · [Release](reports/joint_20261211/releases.md) · [论文对照](docs/JOINT_RESEARCH_20261211.md) · [每日工作记录](logs/DAILY_PROGRESS.md)
+
+以 MM10 运行头 377938e5 为父。特权 T/H 各 512/512，共用确认初态。机载工程模板 2/128。33 个特权学习包首帧共 4,224 次，3 次自主抓持、0 次完成。MM11 以同一冻结机载包和四任务连续整程为唯一主要分母。已提供复算、配对筛选、验收程序和首批 15 个训练工单，现场实现与训练待执行。先核对 D54 实况与新旧分支，继承最新发布与恢复记录。禁止重复启动、重复归档、覆盖现有训练或实机运动。下列 MM10 及更早的入口按历史阅读。
+
 ## 2026-12-11 · MM10 在 D54 运行中
 
 [现场验收和方法版本](reports/mm10_replan_execution/README.md) · [逐日记录](logs/DAILY_PROGRESS.md) · [实测回执](results/multimodal/mm10_replan_20261211/)
@@ -876,4 +882,3 @@ P5 自由根实测 33 s / 16,500 步。直行 0.360 m，速率控制左转 10.40
 ### 2026-11-23 20:08 接续实测索引
 
 固定时钟下的扰动教师已实采 50,776 个 20 ms 转移。A0–A4 五组配对 BC 已训练，A0/A1 各侧 C02–C05 均 0/4。全程原机制 H32-u1 两侧 Warp 名义通过，u5、u10 前拉重新失败。另一个只拟合单个补偿系数的共同 seed0 监督包已在原始 native3.3、CPU3.16 与 Warp3.16 各自双侧名义闭环通过；标准 Actor、收集和想象接口均已接入。完整 C 与新包 H32 单列。详细证据见 reports/B0_RECOVERY_RESULTS_20261123.md、reports/B0_H32_RECOVERY_20261123.md、reports/B0_RECOVERY_BACKENDS_20261123.md。
-

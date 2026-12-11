@@ -1,0 +1,64 @@
+{
+  "protocol": "mm11-joint-v1",
+  "seeds": [
+    2101,
+    2102,
+    2103
+  ],
+  "tasks": [
+    "pull15",
+    "pull25",
+    "push15",
+    "push25"
+  ],
+  "events": [
+    "approach_base",
+    "settle",
+    "reach_handle",
+    "grasp",
+    "open",
+    "hold",
+    "release",
+    "retreat_arm",
+    "post_release_hold",
+    "stow",
+    "retreat_base",
+    "final"
+  ],
+  "per_task": {
+    "smoke": 8,
+    "dev": 32,
+    "confirm": 128
+  },
+  "chain_seeds": 2,
+  "dev": {
+    "min_total": 116,
+    "min_task": 28
+  },
+  "confirm": {
+    "min_total": 475,
+    "min_task": 112
+  },
+  "policy_scope": "wrist_rgbd_proprio_odometry_task",
+  "updates": [
+    32768,
+    65536,
+    131072
+  ],
+  "controls": [
+    "dense",
+    "routed_dense",
+    "routed_dense_contact",
+    "routed_hybrid",
+    "routed_hybrid_contact"
+  ],
+  "max_native_decisions": {
+    "core_train_and_data": 16000000,
+    "dev_and_diagnostics": 19000000,
+    "residual_and_model": 12000000,
+    "confirm": 15000000,
+    "stress": 4000000
+  },
+  "max_episode_decisions": 9702,
+  "wall_clock_limit": null
+}
