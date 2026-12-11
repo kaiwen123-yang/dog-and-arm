@@ -1,10 +1,10 @@
 # 项目状态：完整多模态腿臂算法主线
 
-## 2026-12-11 · MM11 联合腿臂算法新入口
+## 2026-12-11 · MM11 修订版，优先于后面的旧记录
 
-下一轮请从 [MM11 固定计划](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/MM11_JOINT.md) 和 [启动词](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/prompts/MM11_START.txt) 进入。分支 mm11-joint-20261211，提交 ddebe53332ec0e102f1dedd9de5bd03f172dc0d1，继承 MM10 实测运行版本 377938e5。D54 另开或接续 mm11-run-20261211。先查旧会话与现场账本，不重复运行。仅仿真，禁止实机运动。此处 main 保留历史迁移进度，旧入口按当时时点阅读。
+**面向接触丰富移动操作的多模态状态感知与世界模型引导腿臂联合控制**
 
-[总入口](CURRENT_MM11.md) · [最新实验复算](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/README.md) · [影像核对](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/video.md) · [Release 核查](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/releases.md) · [文献](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/JOINT_RESEARCH_20261211.md) · [完整日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/logs/DAILY_PROGRESS.md)
+固定执行提交 [e517d0116c](https://github.com/kaiwen123-yang/dog-and-arm/tree/e517d0116ca7bbf00f53403e071e64f7b50564b7)。 计划分支 mm11-joint-20261211，运行分支 mm11-run。先看 [当前入口](CURRENT_MM11.md)、[启动词](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/prompts/MM11_START.txt)、[任务图](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/config/mm11_dag.yaml) 与 [计分板](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/results/mm11/SCOREBOARD.md)。从计划提交建立独立工作树。检查已有运行、账本和恢复项再启动，禁止覆盖现场或重复运行。停用旧 J0–J4 和 15 包首发。S1 确认接触片段的模型梯度及整程监督能力，J1/J2/J3 确认即进 S2，完整 S1 另验收。机身增强 O+ 和原腕部 O-full 分列。仅仿真，无实机动作。当前没有新的 D54 训练、回收或学生达标证明。
 
 ## 2026-12-11 · 当前MM10扩展入口已发布
 

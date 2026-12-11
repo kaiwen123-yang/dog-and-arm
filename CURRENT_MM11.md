@@ -1,17 +1,25 @@
-# 腿臂协同 · MM11 当前入口
+# 面向接触丰富移动操作的多模态状态感知与世界模型引导腿臂联合控制
 
-[当前计划分支](https://github.com/kaiwen123-yang/dog-and-arm/tree/mm11-joint-20261211) · [固定提交](https://github.com/kaiwen123-yang/dog-and-arm/commit/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1) · [执行提示词](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/prompts/MM11_START.txt)
+**Multimodal State Estimation and World-Model-Guided Whole-Body Control for Contact-Rich Mobile Manipulation**
 
-**目标**　由同一个冻结的、只使用机载可得量的策略，从初态独立完成推拉各 15° 与 25° 四个任务，原裁判连续 12 个事件。特权工程解已通过名义任务，联合学生尚无完整成功。MM11 规划、离线复算及验收程序已发布，新训练和服务器清理等待 D54 现场执行。
+固定执行提交 [e517d0116c](https://github.com/kaiwen123-yang/dog-and-arm/tree/e517d0116ca7bbf00f53403e071e64f7b50564b7)。 暂定方法为 SuperMimic-VLA（SMV）。由语言找目标，机身与腕部多模态信念感知，世界模型校准接触动作、精修联合策略并参与执行纠偏。从初态连续推拉 15° 和 25°、保持、释放、撤离。原腕部 O-full 与新增 O+ 分列，远程找门、绕障到退离另列。
 
-| 需要查看 | 固定入口 |
-|---|---|
-| 当前程度、失败原始回执、历史对照 | [MM10 全批分析](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/README.md) |
-| 两条视频及对应原始波形 | [视频复核](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/video.md) |
-| GitHub 可恢复对象与待清理差额 | [Release 核查](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/reports/joint_20261211/releases.md) |
-| 下一步算法、总目标、阶段门槛 | [联合基线](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/MM11_JOINT.md) |
-| 近期文献、对照和适用边界 | [方法专题](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/JOINT_RESEARCH_20261211.md) |
-| tmux、并发、后台自动推进和存储 | [执行细则](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/docs/MM11_OPERATIONS.md) |
-| 每天的实际变化和证据 | [逐日记录](https://github.com/kaiwen123-yang/dog-and-arm/blob/ddebe53332ec0e102f1dedd9de5bd03f172dc0d1/logs/DAILY_PROGRESS.md) |
+冻结特权对照同一确认集各 512/512。33 个学习包整程共 0/4,224。S1 尚未签字。当前只发布规划与离线核查，训练、上传与清理需在 D54 接入后核实。禁止对实机发指令。先核对已有 tmux、独立账本和现场修改，计划分支 mm11-joint-20261211，运行分支 mm11-run。
 
-从 D54 已有仓库获取 origin/mm11-joint-20261211，在独立 mm11-run-20261211 上执行或继续。先检查正在运行的活动与最新回执。旧记录见 [MM10 入口](CURRENT_MM10.md)。
+- [总路线与 S1–S4](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_ROADMAP.md)
+- [机身相机、雷达与建图避障](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_NAVIGATION.md)
+- [六线与阶段目标](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_PLAN.md)
+- [执行细则与验收](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_OPERATIONS.md)
+- [D54 启动提示词](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/prompts/MM11_START.txt)
+- [当前计分板](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/results/mm11/SCOREBOARD.md)
+- [任务图](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/config/mm11_dag.yaml)
+- [数据契约](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/SMV_DATA_CONTRACT.md)
+- [世界模型继承](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_WM_REUSE.md)
+- [研究现状复核](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_ASSESSMENT_20261211.md)
+- [补充文献与版本](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/docs/MM11_LITERATURE_REVIEW.md)
+- [MM10 全部回执复算](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/reports/joint_20261211/README.md)
+- [机身传感器诊断](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/reports/joint_20261211/assessment_checks.md)
+- [四段影片和同拍时序](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/reports/joint_20261211/four_films.md)
+- [力峰和两部原片](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/reports/joint_20261211/video.md)
+- [Release 对账](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/reports/joint_20261211/releases.md)
+- [每日日志](https://github.com/kaiwen123-yang/dog-and-arm/blob/e517d0116ca7bbf00f53403e071e64f7b50564b7/logs/DAILY_PROGRESS.md)
