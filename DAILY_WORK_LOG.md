@@ -1,5 +1,12 @@
 # 腿臂协同控制项目逐日工作日志
 
+## 2026-12-11 · MM10 在 D54 运行中
+
+[现场验收和方法版本](reports/mm10_replan_execution/README.md) · [逐日记录](logs/DAILY_PROGRESS.md) · [实测回执](results/multimodal/mm10_replan_20261211/)
+
+先查独立运行分支 mm10-run-20261211 的最新头、D54 账本及活跃工作器。原 776 项和扩展同账。旧迁移另查最新 main 和 mm10-recovery-20261211，保留所有历史确认。禁止重复开跑和实机动作。下列内容保留原历史时点。
+
+
 ## 2026-12-11 · MM09 全批复核与 MM10 探索准备
 
 [当天详细记录](logs/DAILY_PROGRESS.md) · [分析总览](reports/mm09_20261211/README.md) · [证据图与影片](reports/mm09_20261211/evidence.md) · [实验计划](docs/MM10_EXECUTION.md) · [存储差额](docs/MM10_STORAGE.md) · [启动词](prompts/MM10_START.txt)
