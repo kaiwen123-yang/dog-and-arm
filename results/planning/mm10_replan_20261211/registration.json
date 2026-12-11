@@ -1,0 +1,433 @@
+{
+  "schema": "dog-and-arm.mm10-replan.registration.v1",
+  "date": "2026-12-11",
+  "timezone": "Asia/Shanghai",
+  "status": "planned_implementation_required",
+  "site_execution_verified": false,
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "evidence_commit": "5845e604a1157bf8d4a50477df1bf4da4126469c",
+  "mm09_run_commit": "9cd6e559d0380c3669972cd0b83940a1f4270740",
+  "storage_receipt_snapshot": "6de6b7da0b6ddc639dceb431a87df671fd444afc",
+  "storage_requires_latest_main": true,
+  "run_root_proposed": "/root/autodl-tmp/mm10-replan-20261211",
+  "tmux_proposed": "dog-arm-mm10-replan-20261211",
+  "judge": {
+    "backend": "MuJoCo 3.3.0",
+    "physics_dt_s": 0.002,
+    "policy_dt_s": 0.02,
+    "unchanged": true,
+    "events": 12
+  },
+  "tasks": [
+    "pull15",
+    "pull25",
+    "push15",
+    "push25"
+  ],
+  "budget": {
+    "unit": "native_control_decision",
+    "total": 67000000,
+    "development": 57000000,
+    "confirmation_reserved": 10000000,
+    "pools": {
+      "L1": 5000000,
+      "L2": 13000000,
+      "L3": 14000000,
+      "L4": 8000000,
+      "L5": 3000000,
+      "L6": 14000000
+    },
+    "already_paid_mm10_included": true,
+    "mm09_historical_only": true,
+    "wall_clock_deadline": null,
+    "forced_runtime_timeout": null,
+    "retain_inflight_reservations": true
+  },
+  "resources": {
+    "cpu_active_slots_initial": 22,
+    "cpu_reserved": 3,
+    "gpu_slots_initial": 3,
+    "benchmark_gpu_concurrency": [
+      2,
+      3,
+      5
+    ],
+    "benchmark_updates": 2048,
+    "effective_targets_per_update": 256,
+    "camera_jobs_initial_max": 4,
+    "goal": "valid_targets_and_native_receipts_per_second"
+  },
+  "existing_matrix": {
+    "native_tasks": 768,
+    "fit_tasks": 8,
+    "total_tasks": 776,
+    "execute_unique_identity_once": true,
+    "legacy_interface_preserved_as_control": true
+  },
+  "matrices": [
+    {
+      "id": "L1.force.initial",
+      "unit": "short_window",
+      "factors": {
+        "parents": 16,
+        "configs": 3
+      },
+      "cases": 48,
+      "case_native_bound": 300
+    },
+    {
+      "id": "L1.force.max",
+      "unit": "short_window",
+      "factors": {
+        "parents": 16,
+        "configs": 8
+      },
+      "cases": 128,
+      "case_native_bound": 300,
+      "conditional": true
+    },
+    {
+      "id": "L1.B0.confirm",
+      "unit": "full_episode",
+      "factors": {
+        "systems": 2,
+        "tasks": 4,
+        "independent_draws_per_task": 128
+      },
+      "cases": 1024,
+      "unique_environment_draws": 512,
+      "case_native_bound": 9702,
+      "required_success_per_system_per_task": 125
+    },
+    {
+      "id": "L1.stress",
+      "unit": "full_episode",
+      "factors": {
+        "systems": 2,
+        "cells": 8,
+        "draws_per_cell": 32
+      },
+      "cases": 512,
+      "conditional": true
+    },
+    {
+      "id": "L2.history",
+      "unit": "short_window",
+      "factors": {
+        "parents": 32,
+        "models": 2,
+        "modes": 4
+      },
+      "cases": 256,
+      "case_native_bound": 200,
+      "models": [
+        "pilot-V2-A-c0-r1",
+        "pilot-V3-A-c0-r1"
+      ],
+      "modes": [
+        "continuous_actor",
+        "legacy_warm",
+        "same_act_full_prefix",
+        "zero_history"
+      ]
+    },
+    {
+      "id": "L2.action_contract",
+      "unit": "control_replay",
+      "factors": {
+        "parents": 32,
+        "representations": 3
+      },
+      "cases": 96
+    },
+    {
+      "id": "L2.snapshots",
+      "unit": "snapshot",
+      "factors": {
+        "parents": 64,
+        "entrances": 11
+      },
+      "cases": 704,
+      "unique_parent_trajectories": 64
+    },
+    {
+      "id": "L2.stage_suffix.initial",
+      "unit": "data_suffix",
+      "factors": {
+        "tasks": 4,
+        "stages": 3,
+        "parents_per_task": 16,
+        "conditions": 3
+      },
+      "cases": 576
+    },
+    {
+      "id": "L2.stage_suffix.max",
+      "unit": "data_suffix",
+      "factors": {
+        "tasks": 4,
+        "stages": 11,
+        "parents_per_task": 16,
+        "conditions": 3
+      },
+      "cases": 2112,
+      "conditional": true
+    },
+    {
+      "id": "L2.dagger.per_generation",
+      "unit": "data_suffix",
+      "factors": {
+        "candidates": 9,
+        "tasks": 4,
+        "entrances": 3,
+        "parents_per_task_stage": 8
+      },
+      "cases": 864,
+      "max_generations": 3,
+      "conditional": true
+    },
+    {
+      "id": "L3.corrected_interface",
+      "unit": "fit_job",
+      "factors": {
+        "architectures": 2,
+        "cohorts": 2,
+        "seeds": 2
+      },
+      "cases": 8,
+      "updates_each": 16384
+    },
+    {
+      "id": "L3.main",
+      "unit": "fit_job",
+      "factors": {
+        "representations": 3,
+        "seeds": 3
+      },
+      "cases": 9,
+      "representations": [
+        "A",
+        "Bcmd",
+        "handle_frame_keypose"
+      ],
+      "seeds": [
+        1901,
+        1902,
+        1903
+      ],
+      "shared_history": "persistent_GRU128",
+      "cumulative_update_rungs": [
+        32768,
+        65536,
+        131072
+      ],
+      "effective_targets_per_update": 256
+    },
+    {
+      "id": "L3.main.eval_max",
+      "unit": "native_episode",
+      "factors": {
+        "candidates": 9,
+        "rungs": 3,
+        "panels": 2,
+        "cases_per_panel": 128
+      },
+      "cases": 6912,
+      "conditional": true,
+      "admission_limited_by_pool": true,
+      "first_rung_reserved_native": 12388608,
+      "conditional_panel_end_event": 4,
+      "conditional_case_bound": 1052,
+      "frame0_case_bound": 9702
+    },
+    {
+      "id": "L4.control_comparison",
+      "unit": "full_episode",
+      "factors": {
+        "controllers": 4,
+        "matched_draws": 128
+      },
+      "cases": 512,
+      "initial_draws_each": 32,
+      "controllers": [
+        "template",
+        "strict_handoff_only",
+        "continuous_geometry_servo",
+        "geometry_servo_plus_learned_residual"
+      ],
+      "estimator_frozen": true
+    },
+    {
+      "id": "L5.capture",
+      "unit": "exposure_trajectory",
+      "factors": {
+        "tasks": 4,
+        "yaw_bands": 4,
+        "distance_bands": 4,
+        "parents": 8
+      },
+      "cases": 512
+    },
+    {
+      "id": "L5.fit",
+      "unit": "fit_job",
+      "factors": {
+        "methods": 2,
+        "seeds": 2
+      },
+      "cases": 4,
+      "cumulative_update_rungs": [
+        10240,
+        20480,
+        40960
+      ]
+    },
+    {
+      "id": "L6.learning",
+      "unit": "fit_job",
+      "factors": {
+        "windows": 2,
+        "methods": 2,
+        "seeds": 3
+      },
+      "cases": 12,
+      "cumulative_native_rungs": [
+        262144,
+        524288,
+        1048576
+      ],
+      "methods": [
+        "native_RL_residual",
+        "equal_native_budget_RL_plus_short_WM"
+      ],
+      "wm_horizons": [
+        1,
+        4,
+        8,
+        16,
+        32
+      ],
+      "warp_blocks_native": false,
+      "windows": [
+        "settled_reach_to_grip",
+        "grip_to_initial_open"
+      ],
+      "training_budget": 10000000,
+      "evaluation_budget": 4000000,
+      "final_rung_max_complete_windows": 1,
+      "training_native_max_without_transfer": 9437184
+    },
+    {
+      "id": "L3.B2est.conditional",
+      "unit": "conditional_episode",
+      "factors": {
+        "seeds": 3,
+        "inputs": 2,
+        "draws": 32
+      },
+      "cases": 192,
+      "case_native_bound": 1052,
+      "conditional": true
+    },
+    {
+      "id": "L3.B2est.frame0",
+      "unit": "full_episode",
+      "factors": {
+        "candidates": 1,
+        "inputs": 2,
+        "draws": 32
+      },
+      "cases": 64,
+      "case_native_bound": 9702,
+      "conditional": true
+    },
+    {
+      "id": "L6.eval.first",
+      "unit": "short_window",
+      "factors": {
+        "windows": 2,
+        "controls_and_learned": 9,
+        "draws": 32
+      },
+      "cases": 576,
+      "window_bounds": [
+        1052,
+        300
+      ],
+      "native_bound": 389376
+    },
+    {
+      "id": "L6.eval.mid",
+      "unit": "short_window",
+      "cases": 2112,
+      "native_bound": 1427712,
+      "definition": "2 windows * (3 unchanged controls * 96 additional draws + 6 new learned models * 128 draws)",
+      "conditional": true
+    },
+    {
+      "id": "L6.eval.final",
+      "unit": "short_window",
+      "factors": {
+        "windows": 1,
+        "learned_models": 6,
+        "draws": 128
+      },
+      "cases": 768,
+      "case_native_bound_max": 1052,
+      "native_bound": 807936,
+      "conditional": true
+    },
+    {
+      "id": "L6.eval.frame0",
+      "unit": "full_episode",
+      "factors": {
+        "same_method_seeds": 3,
+        "draws": 32
+      },
+      "cases": 96,
+      "case_native_bound": 9702,
+      "native_bound": 931392,
+      "conditional": true
+    }
+  ],
+  "node_required_fields": [
+    "identity",
+    "parents",
+    "input_hashes",
+    "resources",
+    "reservation_bound",
+    "after_pass",
+    "after_fail",
+    "after_plateau",
+    "after_infra_error",
+    "terminal_status"
+  ],
+  "baselines": [
+    "B0-T",
+    "B0-H",
+    "B1",
+    "B2-priv",
+    "B2-est"
+  ],
+  "media_to_locate": {
+    "unique_movies": 496,
+    "unique_waveforms": 398,
+    "total_unique_sha256": 894,
+    "current_server_existence": "unknown"
+  },
+  "cleanup": {
+    "authorized_by_user": true,
+    "site_executed": false,
+    "verify_remote_payload": true,
+    "protect_active_and_future_dependencies": true,
+    "delete_exact_path_only": true,
+    "duplicate_local_archive": false
+  },
+  "daily_log": "logs/DAILY_PROGRESS.md",
+  "new_training_results": 0,
+  "hardware_commands": 0,
+  "documentation": "docs/MM10_REPLAN_20261211.md",
+  "L6_evaluation_bound": 3556416,
+  "L6_evaluation_reserved": 4000000,
+  "B2est_conditional_reserved_native": 822912
+}
