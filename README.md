@@ -1,5 +1,16 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+## 2026-12-12 · 单门推拉与带载腿臂协同
+
+[IROS 研究结论、图与视频](reports/iros_20261212/README.md) · [每日工作日志](logs/DAILY_PROGRESS.md) · [12 月 12 日详细记录](logs/daily/2026-12-12.md) · [IROS 数据卷与恢复索引](https://github.com/kaiwen123-yang/dog-and-arm/releases/tag/iros-dev-20261212)
+
+当前分开报告工程控制、学习策略和感知开发结果。已完成 D001、D002、D003 恢复组及只读复算。待解决的重点是拉门 25° 在中高阻下的跟踪和保持，同时验证机身运动对手端估力的干扰。下一批仿真保持暂停。下方旧阶段说明反映当时状态。
+
+- [历史与联合算法验收](reports/iros_20261212/review/01-工程与实验沿革.md) · [MM11 长期规划](CURRENT_MM11.md)
+- [接触时序复算](reports/iros_20261212/review/02-带载失效复算.md) · [视频与腕部图像](reports/iros_20261212/review/03-视频与时序.md)
+- [近期文献](reports/iros_20261212/review/04-文献与创新边界.md) · [执行器与力感知](reports/iros_20261212/review/05-NeuralActuator与轮足协同.md)
+- [并行与域随机化设计](reports/iros_20261212/review/06-随机化与并行实验.md) · [开发条件表](reports/iros_20261212/review/domain_design.csv)
+
 ## 2026-12-10 · MM07 已结案，下一阶段 MM08 已登记，尚未在 D54 启动
 
 本节与 [MM08 计划](docs/MM08_EXECUTION_20261210.md) 为当前入口，以下旧阶段状态均按历史时点阅读。以 [77a5b9d3](https://github.com/kaiwen123-yang/dog-and-arm/tree/77a5b9d3ff68c0b93a5355285a4df1eeca489d07) 复核 9,200 条案例。S1 采用驶近加停稳，特权 A 和 C 三包各 300/300 停稳，共用 100 个终测起点，A 仅 6 次到把手，抓住和完整均为 0。保留 A1702/u65536 与六个 A/C 导航终测包。未证明机载、自主步态或完整操作稳定。
