@@ -1,0 +1,83 @@
+{
+  "decision_id": "IROS-D005",
+  "revision": 6,
+  "issued_at": "2026-12-12T20:39:30+08:00",
+  "action": "start",
+  "active": true,
+  "host": "d54",
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "execution_branch": "codex/iros-d005-20261212",
+  "single_dispatch_owner": "training_thread",
+  "source_commit": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "research_commit": "3216f197c72b4bdce9e7aa28d62d81d01ffb8e47",
+  "previous_execution_commit": "f4b79f5507c9636a18528af0fda0c188befd23fb",
+  "previous_sha256": "6da7e265a2912cee4f7bd0b5d02ddb8d3faf6a106679afc7601a42ed17f68c3f",
+  "allow_new_dispatch": true,
+  "allow_new_training": true,
+  "allow_new_physical_jobs": true,
+  "allowed_simulation_only": true,
+  "real_hardware": false,
+  "automatic_continuation": true,
+  "formal_tests": false,
+  "wall_deadline": null,
+  "kill_on_chat_end": false,
+  "disturb_others": false,
+  "allow_cleanup": false,
+  "run_unrelated_jobs": false,
+  "objective": "Close the loop on measured history and frozen estimated force. Rescue prior failed push/pull door episodes through arm, wheel and independent leg posture commands with actual body response. Keep a matched test for incremental effects.",
+  "fixed": {
+    "station": "original",
+    "physics_ms": 2,
+    "control_ms": 20,
+    "camera_ms": 100,
+    "events": 12,
+    "tracking_mm": 5,
+    "force_N": 6,
+    "preserve": [
+      "plant and door in each pair",
+      "support and slip limits",
+      "timeouts",
+      "original parking and exit",
+      "actual motor limits",
+      "joint bounds",
+      "force clipping and original grading"
+    ],
+    "forbid_actor": [
+      "true load or friction",
+      "ground truth task stage, pose, TCP error, door angle or forces",
+      "scene identity",
+      "future frames",
+      "test set",
+      "per-root selection"
+    ],
+    "known": "Commanded task, wrist depth geometry, odometry, encoder/gyro history, K reference and actual previously applied actions only; label additional calibration clearly."
+  },
+  "program": {
+    "core": "D002 reg1/newpanel 12 pull K references. Include D004 opposite low/high pull counterexample. Probe full-body actuator response, then same-prefix contact tests and full frame-zero E12 trials. Do not relabel a changed plant as success.",
+    "sources": [
+      "frozen D004 mixed body5 or body9",
+      "analytical estimate",
+      "fixed time or no-force ablation"
+    ],
+    "allocation": [
+      "K",
+      "arm feedback only",
+      "whole body with active wheels, explicit leg posture and synchronous arm",
+      "remove posture",
+      "remove wheel request"
+    ],
+    "diagnostics": [
+      "actual vs requested arm, leg, wheel, body state",
+      "force to command causality including time/control ablation",
+      "grip-relative tangential and radial motion",
+      "force peak before and after E4",
+      "support, base slip, heading, joint margins, early permission",
+      "time of first change, physical prefix, skipped or missing cases"
+    ],
+    "qualification": "Calibrate no-contact actuation and validate matched prefixes. Predeclare candidate IDs and universal parameters before each panel. No deployment of unqualified postures.",
+    "selection": "Preserve all paired gains and losses. Seek one fixed method with at least one recovered E12, no loss of original success, no new adverse condition or early permission. Freeze before new development roots. If not eligible, proceed with separately identified diagnostic and redesigned batches. No test unlock.",
+    "validation": "New disjoint development roots including all four tasks and three loads with matched K when candidate qualifies. Include push regressions and postural/force ablations. Motion variants and perturbations separately labelled.",
+    "success": "Require same-root same-load E12 with no scoring relaxation. Report separately any residual early permit, new failure and validity limits. Attribute gain to closed-loop force or whole body only with comparative evidence."
+  },
+  "execution": "Single tmux ledger, autosuccessors, real training/evaluation allowed where justified. Stage-specific budgets fixed before issue, no wall clock cutoff. Actual CPU quota, no GPU preemption. No duplicate tasks or backups. Preserve original receipts. Write execution/status.json, \u6267\u884c\u72b6\u6001.md and branch daily worklog. Use /etc/network_turbo on D54 for GitHub. Parent owns main."
+}

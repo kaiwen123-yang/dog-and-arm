@@ -1,5 +1,11 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+## 2026-12-12 · D005 受力反馈与轮腿臂联合开门
+
+[研究结果与视频](reports/iros_d005_review/README.md) · [原生试验与实现](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-d005-20261212/reports/iros_d005) · [每日工作记录](logs/daily/2026-12-12.md)
+
+冻结的 D004 估力器已接入仿真控制。按条件比较原 K、时钟、解析估力、仅臂、去腿姿、去轮速与联合控制。旧条件、新起点和修正后回归单列，仍未进行实机或正式盲测。
+
 ## 2026-12-12 晚 · IROS-D004 本批仿真与训练已完成
 
 [研究审核和首批结果](reports/iros_d004_review/README.md) · [D54 执行分支](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-d004-20261212/reports/iros_d004) · [逐日工作日志](logs/daily/2026-12-12.md)
