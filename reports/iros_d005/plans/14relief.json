@@ -1,0 +1,369 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "14relief",
+  "notes": "Independent high-load mechanism study on D002 high pull15, two old roots, same six bounded laws. React to observed demand, inward radial relief after grip, smooth attenuation at high tangential load, non-extended hold. Large yaw is limited to nominal +5 degrees. Follow with separate tuning if neither reaches E12. No use of prior fresh panel for selection.",
+  "tasks": {
+    "h1_00_0": {
+      "worker": "high_run.py",
+      "source": 0,
+      "candidates": [
+        {
+          "id": "rad16",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -1.6,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        },
+        {
+          "id": "rad26",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -2.6,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry00"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 10,
+      "prefix_from": "entry00"
+    },
+    "h1_00_1": {
+      "worker": "high_run.py",
+      "source": 0,
+      "candidates": [
+        {
+          "id": "yaw5",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -1.6,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0
+        },
+        {
+          "id": "yaw5hard",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -4.0,
+          "inward": -2.3,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry00"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 10,
+      "prefix_from": "entry00"
+    },
+    "h1_00_2": {
+      "worker": "high_run.py",
+      "source": 0,
+      "candidates": [
+        {
+          "id": "soft",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.91,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -1.8,
+          "fade_at": 158,
+          "soft": 7.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "raise_mm": 0.65
+        },
+        {
+          "id": "brisk",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 1.04,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -3.0,
+          "inward": -2.1,
+          "fade_at": 158,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry00"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 10,
+      "prefix_from": "entry00"
+    },
+    "h1_09_0": {
+      "worker": "high_run.py",
+      "source": 9,
+      "candidates": [
+        {
+          "id": "rad16",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -1.6,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        },
+        {
+          "id": "rad26",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -2.6,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry09"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 10,
+      "prefix_from": "entry09"
+    },
+    "h1_09_1": {
+      "worker": "high_run.py",
+      "source": 9,
+      "candidates": [
+        {
+          "id": "yaw5",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -1.6,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0
+        },
+        {
+          "id": "yaw5hard",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.76,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -4.0,
+          "inward": -2.3,
+          "fade_at": 158,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry09"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 10,
+      "prefix_from": "entry09"
+    },
+    "h1_09_2": {
+      "worker": "high_run.py",
+      "source": 9,
+      "candidates": [
+        {
+          "id": "soft",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.91,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -2.0,
+          "inward": -1.8,
+          "fade_at": 158,
+          "soft": 7.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "raise_mm": 0.65
+        },
+        {
+          "id": "brisk",
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 1.04,
+          "accelerate": 53,
+          "rise": 42,
+          "extra_grip": -3.0,
+          "inward": -2.1,
+          "fade_at": 158,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry09"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 10,
+      "prefix_from": "entry09"
+    }
+  },
+  "sources": {
+    "native5_run.py": "7e0c84ef77d6697c0c17bd7a48e18d6ce8b21c2fd730e94aa16d0cb3b8143bd4",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050",
+    "yaw_seed.py": "6844d4009d6319c0483a00abb8b811c4c59cd56ef7269d04ff268634a458fece",
+    "revision_run.py": "742a9b9f4165634de753314e797abe4424a622b5632766685cd0dab9c3ca1162",
+    "native5_resume.py": "080c57dcf22e82352f7f649be0772ab67f9a349ce8da9812c059232eefa25306",
+    "sense.py": "6ae911a7abdd92b7aabece931e527377b64df32966cef9353fe4255d0fc83f8c",
+    "native5_source.py": "200afcc7f62f7f09e0b7dad619ad4702ccb730545b238dfd739e634eaadcbc9c",
+    "flex.py": "eae6534ade96cf1274e1d2162a3fad1f18c23adde52695321ddd737a1a264178",
+    "ctrl5.py": "d64acf8027018537443bb6bd989cac4401a79185c58533fd2d4ed3f10c651786",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "high_run.py": "c8e6292a27af6d387786a43b9a4f0f0249f7d5600567e84a476344d46c7ee860"
+  }
+}
