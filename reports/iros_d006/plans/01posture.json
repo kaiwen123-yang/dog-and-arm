@@ -1,0 +1,74 @@
+{
+  "decision": "1ebc9600366180a9dcb44354d8e01980b15150ad33625749873dc58d42a14fca",
+  "name": "01posture",
+  "notes": "Paired no-load commissioning. Check elevation, pitch, roll and wheels in combination before expanding the actuation envelope.",
+  "tasks": {
+    "posture_pull_height": {
+      "worker": "posture_run.py"
+    },
+    "posture_pull_pitch": {
+      "worker": "posture_run.py"
+    },
+    "posture_pull_roll": {
+      "worker": "posture_run.py"
+    },
+    "posture_pull_hp": {
+      "worker": "posture_run.py"
+    },
+    "posture_pull_hpr": {
+      "worker": "posture_run.py"
+    },
+    "posture_pull_whole": {
+      "worker": "posture_run.py"
+    },
+    "posture_pull_mirror": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_height": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_pitch": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_roll": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_hp": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_hpr": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_whole": {
+      "worker": "posture_run.py"
+    },
+    "posture_push_mirror": {
+      "worker": "posture_run.py"
+    },
+    "posture_gate": {
+      "worker": "posture_run.py",
+      "needs": [
+        "posture_pull_height",
+        "posture_pull_pitch",
+        "posture_pull_roll",
+        "posture_pull_hp",
+        "posture_pull_hpr",
+        "posture_pull_whole",
+        "posture_pull_mirror",
+        "posture_push_height",
+        "posture_push_pitch",
+        "posture_push_roll",
+        "posture_push_hp",
+        "posture_push_hpr",
+        "posture_push_whole",
+        "posture_push_mirror"
+      ]
+    }
+  },
+  "sources": {
+    "env.sh": "11600e20439c8d5939233082b7017bbb527dcca168c7f5600af5d8f98dc0cf5f",
+    "lead.py": "bc0ce262ac06490ff5e7672b106518f260be01137593ec928e89e952e2f0dcf0",
+    "posture_control.py": "7f6c275e8a1b596c6d5ebf551e53e0309d5846bc01e7ed09df6ed338cc76c419",
+    "posture_run.py": "0208e30b2e856dfa4fa4f8d8d1dd9d947ed5dbaad8e343918c33e1b33b229b5e"
+  }
+}

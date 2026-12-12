@@ -1,0 +1,32 @@
+{
+  "decision": "1ebc9600366180a9dcb44354d8e01980b15150ad33625749873dc58d42a14fca",
+  "name": "02eval",
+  "notes": "Independent causal deployment checks and matched evaluation, familiar and unseen motions kept separate.",
+  "tasks": {
+    "tx-eval": {
+      "worker": "tx_run.py",
+      "needs": [
+        "tx-train-4101",
+        "tx-train-4102",
+        "tx-train-4103"
+      ],
+      "priority": 1
+    },
+    "tx-shift": {
+      "worker": "tx_run.py",
+      "needs": [
+        "tx-train-4101",
+        "tx-train-4102",
+        "tx-train-4103"
+      ],
+      "priority": 1
+    }
+  },
+  "sources": {
+    "lead.py": "bc0ce262ac06490ff5e7672b106518f260be01137593ec928e89e952e2f0dcf0",
+    "tx_run.py": "3ce2623eee765257833d174afc07f30da54289d7ac32fa4ae6163ba60f86db94",
+    "tx_model.py": "6f421715168f61db5b3ba2419fd6ac1bb5a05f3c906711763543630ca4147e73",
+    "tx_eval.py": "cffab4857c502c1d64d74e9267dddde861a8353a872e82bbac94a4dfdcc5f62d",
+    "env.sh": "11600e20439c8d5939233082b7017bbb527dcca168c7f5600af5d8f98dc0cf5f"
+  }
+}
