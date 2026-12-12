@@ -1,0 +1,208 @@
+{
+  "revision": 3,
+  "decision_id": "IROS-D003",
+  "issued_at": "2026-12-12T18:23:57+08:00",
+  "action": "continue",
+  "scope": "Fixed original station. Paired pull control at startup, motion and hold, plus precontact recovery. Simulation development only.",
+  "project_id": "[private-id]",
+  "decision_thread": "[private-id]",
+  "training_thread": "[private-id]",
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "host": "d54",
+  "source_commit": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "baseline": "GEO+RZ",
+  "baseline_scope": "Wrist depth geometry, proprioception and odometry with calibrated known door geometry and offline templates. Preserve RZ with privileged geometry only as a separate diagnostic reference.",
+  "baseline_files_sha256": {
+    "seed_plan.json": "93259cfa763d588daada086cbae87699fc947555488f9f96b273736c768f05d5",
+    "seed_probe.py": "fc2bcbae83cba1533264e08c8a21446cab7bb6602aeb342497a2f02be6c242b5",
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2",
+    "transfer_plan.json": "0cf4a7db7ec532cb5dfd750836e421bb4087f5f7b1c2d04f221c24a0a844a2bc",
+    "handoff_supervisor.py": "5c4f9dea20ef4acfbfdc25485e5e952c8e1f040ad2b62a55802330c9288a7dec",
+    "下一批开发条件.csv": "83c20ef04cd58707d52b7a30f7bbb282b69db981bb614851bc4bb4a80c501cd7",
+    "IROS研究方案.md": "7b2584310ff9321bde3457e4580552d929ba81e3f7e4489b6efb49b635263c99"
+  },
+  "objectives": [
+    "Separate startup load buildup, bounded tangential feedback and terminal handover into hold.",
+    "Verify precontact endpose recovery at different times with matched camera use.",
+    "Audit early permission and impulse alarms without using the judge or an alarm alone as a control signal."
+  ],
+  "allowed_simulation_only": true,
+  "real_hardware": false,
+  "run_unrelated_jobs": false,
+  "wall_deadline": null,
+  "kill_on_chat_end": false,
+  "single_dispatch_owner": "training_thread",
+  "dedicated_gpu": false,
+  "primary_outcome": "E12 from frame zero by task and paired root",
+  "logged_separately": [
+    "training updates",
+    "reloaded offline evaluation",
+    "privileged geometry",
+    "onboard full E12",
+    "conditional recovery"
+  ],
+  "previous_work": "D002 closed with 170 receipts. Freeze reg1 as the immediate comparator K. No restart of closed jobs.",
+  "supersedes": "IROS-D002",
+  "previous_sha256": "4e0cc0ed6a9d14f2579d09dff88c0b398e1453d26df3f6bcfe013e414c7e965e",
+  "baseline_execution": "RZ",
+  "perception": "depth_geometry",
+  "station_mode": "fixed_original",
+  "expand_station_selection": false,
+  "train_station_selector": false,
+  "site_expansion_on_success": false,
+  "constraints": {
+    "station_expansion": "paused_until_new_decision",
+    "nominal_station_and_exit_unchanged": true,
+    "automatic_previous_panel_expansion": false,
+    "keep_original_12_events": true,
+    "tcp_limit_mm": 5,
+    "open_hold_force_limit_N": 6,
+    "unknown_load": "hold_without_automatic_opening_or_retraction",
+    "wall_deadline": null,
+    "h2": "diagnostic_only",
+    "p1": "proximity_only_not_unloaded_evidence",
+    "no_true_state_in_onboard_commands": true,
+    "no_blind_test": true,
+    "no_loaded_retraction": true,
+    "no_automatic_release": true,
+    "no_gating_on_impulse_alone": true,
+    "no_simulator_state_or_load_label_in_commands": true,
+    "known_geometry_and_template_allowed": true,
+    "allow_shared_gpu_preemption": false
+  },
+  "acceptance": [
+    "Report E4 to E5 to E6 to E7 to E12 transitions under matched loads, retaining early failures in the full denominator.",
+    "Report revocation triggers, confirmed clearance, remeasurement, reauthorization and E12 both conditionally and from frame zero. Do not count a short hold or time extension as successful recovery.",
+    "Keep privileged engineering, onboard, and replay results separate.",
+    "Show whether commands actually changed, peak 2ms force, TCP components, early permission, support, paired gains and losses, and independent root counts. Separate full attempts from within-episode actions.",
+    "Keep raw traces, receipt hashes, representative real-time videos or explain unavailable rendering. No automatic promotion, expansion, or publication."
+  ],
+  "evidence": {
+    "previous_verification": "续研/D002核验.json",
+    "sha256": "ed435b4cd81a8b55eda3f1a29e0c2c4c1ad26cb921dcba85baa2da2432661909",
+    "previous_receipts": 170,
+    "previous_complete_attempts": 170,
+    "previous_collection_segments": 0,
+    "previous_decision_artifact": "src/D002.json",
+    "depth_geometry_reference_sha256": {
+      "depth_pose.py": "2dd36022239087c694d37a6a1c398976a56c98405b01ef6131a377c13464928f",
+      "geo_rz.py": "f1278b2ed5c786b265757f93df7ff14fddab0b7da2e3e4ac8c22baa0ed20a6a2",
+      "geo_pair.py": "10370da15be8d6c5139b7cf365870de4e3c655ab4c95f595ab65a398b63d630c"
+    },
+    "warning_file": "续研/切向预警.json",
+    "warning_sha256": "bbf0bf05d928c14a7e58df2adb86ed34011b4ab4a5fa8786c17ebc48ea4e8490",
+    "d002_sources": {
+      "regular.py": "2d8369a0b34e6fa1e689664f16db914b70bd3966867a2f2291bb18bc3439d393",
+      "endpose.py": "74b486abe4dfe0f5e095c0da3a04f698f974df1f094ea631732998c729dd5c8a",
+      "arc.py": "2275400f1106e7d4ddace5b9e7ded02b96ffe89832e4996ebdca9c0a1c09acdb",
+      "effort_dynamic.py": "83732efe7aa9074d73a0c14e371eeae5edd9c360f9ab62af4c3c9755a566a385",
+      "joint.py": "519797f25e936996cd9d82e8f7e2471a2fc75148190cd013f868bb41ac09911d",
+      "tracking.py": "86c0be475abbd3c7052cd49634def4fd989c44650a451956518a423a3e59e050"
+    }
+  },
+  "change_control": "Apply this revision to subsequent dispatches. Read the highest current decision revision before each new batch. Preserve previously issued identities and report which decision was used in 训练状态.md.",
+  "experiment": {
+    "reference": "GEO + RZ reg1 (K), D002; G historical only",
+    "station": "fixed_original",
+    "hinge_frictionloss_Nm": [
+      0.1,
+      1.6,
+      3.2
+    ],
+    "ABC": {
+      "A": "smooth pull onset only",
+      "B": "bounded sensor-based tangential tracking correction",
+      "C": "pull deceleration and hold transition only",
+      "roots": "D002 reg1 and newpanel 4 existing pull roots x three loads",
+      "variants": [
+        "A",
+        "B",
+        "C",
+        "AB",
+        "AC",
+        "BC",
+        "ABC"
+      ],
+      "new_attempts": 84,
+      "reuse_matched_K": true,
+      "max_additional_K_if_incompatible": 12,
+      "same_parameters_across_combinations": true
+    },
+    "D": {
+      "controller": "frozen K + endpose",
+      "independent_roots_per_task": 2,
+      "tasks": [
+        "pull15",
+        "pull25",
+        "push15",
+        "push25"
+      ],
+      "load": "mid",
+      "modes": [
+        "hold",
+        "recover"
+      ],
+      "identical_camera_policy": true,
+      "conditions": [
+        "clean",
+        "original precontact pulse +245 pull or +300 push",
+        "one distinct predeclared precontact timing per side"
+      ],
+      "pulse": "one tick +22mm x estimate relative to initial permission",
+      "new_attempts": 48
+    },
+    "E": {
+      "read_only": true,
+      "early_entry": "first permit relative to E2 only for audit",
+      "shadow_impulse_Ns": 8,
+      "report_lead_Ns": [
+        6,
+        8,
+        10
+      ],
+      "controls": [
+        "elapsed time or nominal progress"
+      ],
+      "no_command_by_threshold_alone": true
+    },
+    "selection": {
+      "paired_delta_E12_min": 1,
+      "max_lost_E12": 0,
+      "max_new_violations_or_early_permits": 0,
+      "rank": [
+        "most rescued",
+        "fewest active modules",
+        "A B C AB AC BC ABC"
+      ],
+      "fixed_candidate_count": 1,
+      "no_eligible": "skip fresh panel and report"
+    },
+    "fresh": {
+      "conditional": true,
+      "development_only": true,
+      "independent_of_D_and_history": true,
+      "roots_per_task": 2,
+      "tasks": [
+        "pull15",
+        "pull25",
+        "push15",
+        "push25"
+      ],
+      "loads": [
+        "lo",
+        "mid",
+        "hi"
+      ],
+      "controllers": [
+        "K",
+        "one locked candidate"
+      ],
+      "new_attempts": 48
+    },
+    "dispatch": "Training thread only. New D54 root. tmux single writer, idempotent receipts, automatic conditional continuation, no wall deadline. Do not change or delete prior runs.",
+    "new_attempts_before_conditional": 132,
+    "new_attempts_with_conditional": 180,
+    "extra_if_K_incompatible_max": 12,
+    "decision_section_sha256": "89e42572ef41f167e07a5225a82058006338f644df695400141e0e9dab88a343"
+  }
+}

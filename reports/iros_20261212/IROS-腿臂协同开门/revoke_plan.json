@@ -1,0 +1,62 @@
+{
+  "study": "iros-door-revoke-20261212-01a2680e",
+  "draws": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "variants": [
+    "P",
+    "R",
+    "H",
+    "Z"
+  ],
+  "scope": "First actual revocation only. Fixed vis-geometric-1901-40960 engineering panel. Confirm prefix qpos, qvel, 4 original signals exactly before branching. No image redraw; conditional dynamics evidence. All revoked cases retained. Index 003 P reused from startup calibration.",
+  "workers": 3,
+  "preflight_file": "revoke_check.jsonl",
+  "preflight_sha256": "b72a38f0458fe21bf63dd4220d9dbcdfbf26c25ebe42c61f3f7e1f9f745a3268",
+  "selection": "P stop base + hold previous 7 commands 2s. R same but if jaw open >70 mm and smooth prior arm history, hold 10 ticks then reverse last 70 arm targets and wait 20 ticks. H keeps arm & jaw and replays recorded wheel requests. Z stops base replays recorded arm & jaw. H,Z truncated at the end of old log or 500 ms for attribution only.",
+  "outcomes": [
+    "old failure within 500ms vs P and R",
+    "prefix exactness",
+    "H,Z first failure before or at parent time capped 500ms",
+    "end stability and TCP displacement after 2s",
+    "No E12 or recovery claim"
+  ],
+  "files": {
+    "run_revocation.py": "7f77531082b13cfbf3f67a50a2f3e281d69d145f45abb658b291960cc446e467",
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2",
+    "revoke_probe.py": "ff729c9a76342709e627edc2386edbbca7cdbbeabe7b4cd78b1ac31af9d51989"
+  },
+  "base": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "wall_deadline": null
+}

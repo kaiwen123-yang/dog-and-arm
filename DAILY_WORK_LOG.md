@@ -1,5 +1,9 @@
 # 腿臂协同控制项目逐日工作日志
 
+## 2026-12-12 · 犬臂开门与 IROS 开发
+
+[12 月 12 日详记](logs/daily/2026-12-12.md) · [12 月 11 日结算与错误修订](logs/daily/2026-12-11.md) · [11 月 15 日起的逐日索引](logs/daily/history.md) · [工作总表](logs/DAILY_PROGRESS.md) · [IROS 研究复核](reports/iros_20261212/README.md)
+
 ## 2026-12-10 · MM08 原生队列和三表示试验启动
 
 [启动、恢复、资源和存储实测](logs/DAILY_PROGRESS.md) · [执行登记](results/planning/mm08_20261210/registration.json)

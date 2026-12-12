@@ -1,0 +1,66 @@
+{
+  "study": "iros-door-probe-20261212-01a2680e",
+  "base": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "scope": "Exploratory re-used MM09 engineering split; truth geometry, offline template and simulated plant. No learning, deployment or gate credit.",
+  "draws": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    34,
+    35
+  ],
+  "selection": "first eight common indices in each task, exclude 003 and 018 missing historical strict truth",
+  "variants": [
+    "SV",
+    "VS",
+    "SSI",
+    "SVI",
+    "SVA"
+  ],
+  "reference": [
+    "SS",
+    "VV"
+  ],
+  "protocol": "S strict, V servo. Before/after template cursor phase 4. I interpolate six targets over 10 substeps after the switch. SVA uses servo only in template 4..7. SS/VV reuse archived data. Not a live judge switch.",
+  "workers": 6,
+  "wall_deadline": null,
+  "trigger": "offline template phase>=4 once armed",
+  "outcomes": [
+    "E12",
+    "E5",
+    "peak",
+    "first failure",
+    "prefix equality"
+  ],
+  "files": {
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2",
+    "run_matrix.py": "b08e699569cd30fed64d2e7ab008a76af1d25bf9d594a6454fc12529b5380132"
+  }
+}

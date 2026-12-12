@@ -1,0 +1,85 @@
+{
+  "revision": 2,
+  "decision_id": "IROS-D002",
+  "issued_at": "2026-12-12T17:50:24+08:00",
+  "action": "continue",
+  "scope": "Fixed-station hinged-door simulation. Prioritize tracking under load and recovery after permission revocation.",
+  "project_id": "[private-id]",
+  "decision_thread": "[private-id]",
+  "training_thread": "[private-id]",
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "host": "d54",
+  "source_commit": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "baseline": "GEO+RZ",
+  "baseline_scope": "Wrist depth geometry, proprioception and odometry with calibrated known door geometry and offline templates. Preserve RZ with privileged geometry only as a separate diagnostic reference.",
+  "baseline_files_sha256": {
+    "seed_plan.json": "93259cfa763d588daada086cbae87699fc947555488f9f96b273736c768f05d5",
+    "seed_probe.py": "fc2bcbae83cba1533264e08c8a21446cab7bb6602aeb342497a2f02be6c242b5",
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2",
+    "transfer_plan.json": "0cf4a7db7ec532cb5dfd750836e421bb4087f5f7b1c2d04f221c24a0a844a2bc",
+    "handoff_supervisor.py": "5c4f9dea20ef4acfbfdc25485e5e952c8e1f040ad2b62a55802330c9288a7dec",
+    "下一批开发条件.csv": "83c20ef04cd58707d52b7a30f7bbb282b69db981bb614851bc4bb4a80c501cd7",
+    "IROS研究方案.md": "7b2584310ff9321bde3457e4580552d929ba81e3f7e4489b6efb49b635263c99"
+  },
+  "objectives": [
+    "Retain the depth-geometry plus RZ control path and original scoring at the fixed original station.",
+    "Prioritize loaded tracking from grasp through opening, holding and release. Separate TCP error, force, support and contact failures.",
+    "In parallel prioritize recovery after revocation: hold, establish unloaded evidence, check clearance and timing, remeasure, reauthorize and verify actual task completion."
+  ],
+  "allowed_simulation_only": true,
+  "real_hardware": false,
+  "run_unrelated_jobs": false,
+  "wall_deadline": null,
+  "kill_on_chat_end": false,
+  "single_dispatch_owner": "training_thread",
+  "dedicated_gpu": false,
+  "primary_outcome": "E12 from frame zero by task and paired root",
+  "logged_separately": [
+    "training updates",
+    "reloaded offline evaluation",
+    "privileged geometry",
+    "onboard full E12",
+    "conditional recovery"
+  ],
+  "previous_work": "D001 closed. Reuse existing references and failures. Any changed protocol gets a new identity; no silent replay or reuse of development data as blind confirmation.",
+  "supersedes": "IROS-D001",
+  "previous_sha256": "535e4765c0e4c3561b817a34d8bcdaf3865db27d272c8ecd46576280339c8970",
+  "baseline_execution": "RZ",
+  "perception": "depth_geometry",
+  "station_mode": "fixed_original",
+  "expand_station_selection": false,
+  "train_station_selector": false,
+  "site_expansion_on_success": false,
+  "constraints": {
+    "station_expansion": "paused_until_new_decision",
+    "nominal_station_and_exit_unchanged": true,
+    "automatic_previous_panel_expansion": false,
+    "keep_original_12_events": true,
+    "tcp_limit_mm": 5,
+    "open_hold_force_limit_N": 6,
+    "unknown_load": "hold_without_automatic_opening_or_retraction",
+    "wall_deadline": null,
+    "h2": "diagnostic_only",
+    "p1": "proximity_only_not_unloaded_evidence",
+    "no_true_state_in_onboard_commands": true
+  },
+  "acceptance": [
+    "Report E4 to E5 to E6 to E7 to E12 transitions under matched loads, retaining early failures in the full denominator.",
+    "Report revocation triggers, confirmed clearance, remeasurement, reauthorization and E12 both conditionally and from frame zero. Do not count a short hold or time extension as successful recovery.",
+    "Keep privileged engineering, onboard, and replay results separate."
+  ],
+  "evidence": {
+    "previous_verification": "首批核验.json",
+    "sha256": "74406574db2c682a5fa60f63ef3101d5c2279b2b142fbe8ee47848ba706d8e18",
+    "previous_receipts": 240,
+    "previous_complete_attempts": 180,
+    "previous_collection_segments": 60,
+    "previous_decision_artifact": "src/D001.json",
+    "depth_geometry_reference_sha256": {
+      "depth_pose.py": "2dd36022239087c694d37a6a1c398976a56c98405b01ef6131a377c13464928f",
+      "geo_rz.py": "f1278b2ed5c786b265757f93df7ff14fddab0b7da2e3e4ac8c22baa0ed20a6a2",
+      "geo_pair.py": "10370da15be8d6c5139b7cf365870de4e3c655ab4c95f595ab65a398b63d630c"
+    }
+  },
+  "change_control": "Apply this revision to subsequent dispatches. Read the highest current decision revision before each new batch. Preserve previously issued identities and report which decision was used in 训练状态.md."
+}

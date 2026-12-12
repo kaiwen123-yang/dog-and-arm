@@ -1,0 +1,52 @@
+{
+  "study": "iros-door-position-20261212-01a2680e",
+  "draws": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "variants": [
+    "N",
+    "A",
+    "B",
+    "D",
+    "NI",
+    "AI",
+    "BI"
+  ],
+  "scope": "Exploratory fixed-judge P6-v2 teacher sensitivity study. Only first 16 engineering scenes, 4 of each task, no training. N exact parent replay check. Do not combine with the template policy study.",
+  "workers": 6,
+  "selection": "World shifts (mm) fixed from prior teacher geometry probe, pull [+10,0], push [-5,-10] at D. A = D/2, B = -D/2. N original. I uses six-joint 2 ms interpolation within each 20 ms command when teacher commands open. No online judge signals used for switching. Starting pose, nominal judge and final parking target stay fixed.",
+  "outcomes": [
+    "E1",
+    "E2",
+    "E4",
+    "E5",
+    "E12",
+    "actual station shift at E2",
+    "opening+hold peak N",
+    "all-event force peak, impulse, duration",
+    "first failure",
+    "N identity"
+  ],
+  "files": {
+    "run_position.py": "78373ddc9571fa10f53e25d31e51cccf5b9ae7743a8eee70f340f2476d002444",
+    "position_probe.py": "1882a304b07d9dbfcb90951a36190ce632a82fbc2775eb0abab77fdac6e0cd54",
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2"
+  },
+  "base": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "wall_deadline": null
+}

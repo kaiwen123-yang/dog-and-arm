@@ -1,0 +1,36 @@
+{
+  "study": "iros-door-solver-20261212-01a2680e",
+  "draws": [
+    2,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    19
+  ],
+  "variants": [
+    "Replay",
+    "Zero",
+    "Applied"
+  ],
+  "workers": 4,
+  "scope": "Post-hoc counterfactual diagnosis only. All eight push tasks of first alignment series. Replay adds diagnostics of first large raw correction, first failed IK; compare to the saved original realtime control signal hash and do not count as independent evidence.",
+  "selection": "Same realtime moving transform RT. For solver initialization use previous raw correction, zero, or last actually requested minus reference. Keep the same accepted-residual rule and unchanged fallback on rejection.",
+  "outcomes": [
+    "first large correction",
+    "first rejected solve",
+    "E3",
+    "E12",
+    "compared to RT",
+    "peak door force"
+  ],
+  "files": {
+    "run_solver.py": "e766ef0992d370f59ea0bb48fd0ec4abc3e96922cfd13d277bdb9c927ad86f96",
+    "solver_probe.py": "c800138028c82822496997132cdd9cac4d9f67920f8796690d57454be38b31a7",
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2"
+  },
+  "base": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "wall_deadline": null
+}

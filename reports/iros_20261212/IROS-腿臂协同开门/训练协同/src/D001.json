@@ -1,0 +1,62 @@
+{
+  "revision": 1,
+  "decision_id": "IROS-D001",
+  "issued_at": "2026-12-12T16:54:35.0985089+08:00",
+  "action": "start",
+  "scope": "IROS hinged door simulation and training",
+  "project_id": "[private-id]",
+  "decision_thread": "[private-id]",
+  "training_thread": "[private-id]",
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "host": "d54",
+  "source_commit": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "baseline": "RZ",
+  "baseline_scope": "privileged_geometry_and_templates_only",
+  "baseline_files_sha256": {
+    "seed_plan.json": "93259cfa763d588daada086cbae87699fc947555488f9f96b273736c768f05d5",
+    "seed_probe.py": "fc2bcbae83cba1533264e08c8a21446cab7bb6602aeb342497a2f02be6c242b5",
+    "contact_probe.py": "e28dafaf2e6dba8b22045a7dbdbf64ec172c0ab707c5b96121a8916918eb1ec2",
+    "transfer_plan.json": "0cf4a7db7ec532cb5dfd750836e421bb4087f5f7b1c2d04f221c24a0a844a2bc",
+    "handoff_supervisor.py": "5c4f9dea20ef4acfbfdc25485e5e952c8e1f040ad2b62a55802330c9288a7dec",
+    "下一批开发条件.csv": "83c20ef04cd58707d52b7a30f7bbb282b69db981bb614851bc4bb4a80c501cd7",
+    "IROS研究方案.md": "7b2584310ff9321bde3457e4580552d929ba81e3f7e4489b6efb49b635263c99"
+  },
+  "objectives": [
+    "First real calibrated onboard relative position or confidence training, independently reload and validate",
+    "Check reactive hold, clearance and remeasurement in simulation with the full E12 denominator",
+    "Compare sites under matched load and actuator settings after input validation"
+  ],
+  "allowed_simulation_only": true,
+  "real_hardware": false,
+  "run_unrelated_jobs": false,
+  "wall_deadline": null,
+  "kill_on_chat_end": false,
+  "single_dispatch_owner": "training_thread",
+  "dedicated_gpu": false,
+  "primary_outcome": "E12 from frame zero by task and paired root",
+  "logged_separately": [
+    "training updates",
+    "reloaded offline evaluation",
+    "privileged geometry",
+    "onboard full E12",
+    "conditional recovery"
+  ],
+  "suggested_quick_panel": {
+    "status": "development_suggestion_after_component_validation",
+    "tasks": [
+      "pull15",
+      "pull25",
+      "push15",
+      "push25"
+    ],
+    "families_per_task": 8,
+    "arms": [
+      "prior_estimator+prior_recovery",
+      "new_estimator+prior_recovery",
+      "prior_estimator+new_recovery",
+      "new_estimator+new_recovery"
+    ],
+    "new_full_run_count": 128
+  },
+  "previous_work": "Do not reissue previous settled tasks or use known panels as unseen confirmation."
+}
