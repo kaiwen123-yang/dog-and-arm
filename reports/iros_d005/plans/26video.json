@@ -1,0 +1,119 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "26video",
+  "notes": "Pull15 independent high load from zero at 3.2 Nm against unchanged K. Use actual motion at original speed. No new dynamics.",
+  "tasks": {
+    "xfilm_0": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 0,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_1": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 1,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_2": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 2,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_3": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 3,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_4": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 4,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_5": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 5,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_6": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 6,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm_7": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "part": 7,
+      "needs": [
+        "phase16_hi"
+      ],
+      "priority": 12
+    },
+    "xfilm": {
+      "worker": "movie_transfer.py",
+      "pair": "phase16_hi:refined",
+      "parts": 8,
+      "segments": [
+        "xfilm_0",
+        "xfilm_1",
+        "xfilm_2",
+        "xfilm_3",
+        "xfilm_4",
+        "xfilm_5",
+        "xfilm_6",
+        "xfilm_7"
+      ],
+      "needs": [
+        "xfilm_0",
+        "xfilm_1",
+        "xfilm_2",
+        "xfilm_3",
+        "xfilm_4",
+        "xfilm_5",
+        "xfilm_6",
+        "xfilm_7"
+      ],
+      "priority": 8
+    }
+  },
+  "sources": {
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "movie5.py": "58385e0a261342af5a2874df23c10dbb18002a8389e8ad810cdf5dbc219497b2",
+    "movie_transfer.py": "758f2b66e44596e4cdf8132feadc598e8e6ead336c84526cef615708061c669b"
+  }
+}

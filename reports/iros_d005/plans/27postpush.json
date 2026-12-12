@@ -1,0 +1,211 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "27postpush",
+  "notes": "Exploratory diagnosis only, after all locked primary observations. Both held K push25 failures show high positive radial deviation at hold. Retain the unmodified push results. Compare signed radial correction and squeeze with measured high demand. No candidate used for regrading.",
+  "tasks": {
+    "postpush19": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 19,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "P0",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": -2.0,
+          "tang": 0.0,
+          "jaw": -2.0,
+          "pace": 0.0,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        },
+        {
+          "id": "P1",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": -3.0,
+          "tang": -1.0,
+          "jaw": -2.0,
+          "pace": 0.12,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        },
+        {
+          "id": "P2",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": -1.5,
+          "tang": 0.5,
+          "jaw": -3.0,
+          "pace": 0.16,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        },
+        {
+          "id": "P3",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": 1.0,
+          "tang": -0.5,
+          "jaw": -2.0,
+          "pace": 0.12,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "phase19_hi"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      }
+    },
+    "postpush23": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 23,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "P0",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": -2.0,
+          "tang": 0.0,
+          "jaw": -2.0,
+          "pace": 0.0,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        },
+        {
+          "id": "P1",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": -3.0,
+          "tang": -1.0,
+          "jaw": -2.0,
+          "pace": 0.12,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        },
+        {
+          "id": "P2",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": -1.5,
+          "tang": 0.5,
+          "jaw": -3.0,
+          "pace": 0.16,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        },
+        {
+          "id": "P3",
+          "both_sides": true,
+          "sense": "body5",
+          "band": [
+            3.45,
+            7.0
+          ],
+          "when": 55,
+          "rad": 1.0,
+          "tang": -0.5,
+          "jaw": -2.0,
+          "pace": 0.12,
+          "rise": 56,
+          "vx": -0.008,
+          "wz": 0.0035,
+          "pitch": 0.0012,
+          "height": -0.0012
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "phase23_hi"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      }
+    }
+  },
+  "sources": {
+    "native5_run.py": "7e0c84ef77d6697c0c17bd7a48e18d6ce8b21c2fd730e94aa16d0cb3b8143bd4",
+    "ctrl5.py": "d64acf8027018537443bb6bd989cac4401a79185c58533fd2d4ed3f10c651786",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "sense.py": "6ae911a7abdd92b7aabece931e527377b64df32966cef9353fe4255d0fc83f8c",
+    "native5_source.py": "200afcc7f62f7f09e0b7dad619ad4702ccb730545b238dfd739e634eaadcbc9c",
+    "flex.py": "eae6534ade96cf1274e1d2162a3fad1f18c23adde52695321ddd737a1a264178",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "flex_run.py": "81428a5dcf332731d52c6fa0c431d90e05b536108ed4032cb5f8e58e17aa7996",
+    "native5_resume.py": "080c57dcf22e82352f7f649be0772ab67f9a349ce8da9812c059232eefa25306",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050"
+  }
+}

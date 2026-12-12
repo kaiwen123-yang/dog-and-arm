@@ -1,0 +1,530 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "32long",
+  "notes": "Final bounded 25-degree capability check. Two previously failed development roots, five laws same for both, exact frozen original station. As-is 15 degree wide using native requested 25-degree trajectory. Limited adds only correction rate recovery, long and soft increase radial support through the additional arc plus late tangential relief keyed to the last 112 template ticks; neutral removes horizontal wrist seed. No true load or stage inputs. If no E12, stop exploration.",
+  "tasks": {
+    "long03_as_is": {
+      "worker": "longpull_run.py",
+      "source": 3,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.75,
+          "accelerate": 24,
+          "rise": 63,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 172,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 2.3,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "id": "as_is",
+          "after": 9999
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "wrist03"
+    },
+    "long03_limited": {
+      "worker": "longpull_run.py",
+      "source": 3,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.75,
+          "accelerate": 24,
+          "rise": 63,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 172,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 2.3,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "limited"
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "wrist03"
+    },
+    "long03_long": {
+      "worker": "longpull_run.py",
+      "source": 3,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.9,
+          "accelerate": 24,
+          "rise": 76,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 225,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 1.75,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "long",
+          "late_mm": 4.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "wrist03"
+    },
+    "long03_soft": {
+      "worker": "longpull_run.py",
+      "source": 3,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.52,
+          "accelerate": 40,
+          "rise": 92,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 224,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 1.7,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "soft",
+          "late_mm": 6.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "wrist03"
+    },
+    "long03_neutral": {
+      "worker": "longpull_run.py",
+      "source": 3,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.74,
+          "accelerate": 24,
+          "rise": 85,
+          "extra_grip": -1.5,
+          "inward": -3.9,
+          "fade_at": 223,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 0.0,
+          "pre": -0.65,
+          "raise_mm": 1.2,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "neutral",
+          "late_mm": 4.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "wrist03"
+    },
+    "long06_as_is": {
+      "worker": "longpull_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.75,
+          "accelerate": 24,
+          "rise": 63,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 172,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 2.3,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "id": "as_is",
+          "after": 9999
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry06"
+    },
+    "long06_limited": {
+      "worker": "longpull_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.75,
+          "accelerate": 24,
+          "rise": 63,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 172,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 2.3,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "limited"
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry06"
+    },
+    "long06_long": {
+      "worker": "longpull_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.9,
+          "accelerate": 24,
+          "rise": 76,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 225,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 1.75,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "long",
+          "late_mm": 4.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry06"
+    },
+    "long06_soft": {
+      "worker": "longpull_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.52,
+          "accelerate": 40,
+          "rise": 92,
+          "extra_grip": -1.5,
+          "inward": -3.7,
+          "fade_at": 224,
+          "soft": 3.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 5.0,
+          "pre": -0.85,
+          "raise_mm": 1.7,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "soft",
+          "late_mm": 6.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry06"
+    },
+    "long06_neutral": {
+      "worker": "longpull_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "sense": "body5",
+          "detect": 19,
+          "lower": 0.45,
+          "span": 1.1,
+          "rate": 0.74,
+          "accelerate": 24,
+          "rise": 85,
+          "extra_grip": -1.5,
+          "inward": -3.9,
+          "fade_at": 223,
+          "soft": 0.0,
+          "shorten": true,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "orientation": 0.0,
+          "pre": -0.65,
+          "raise_mm": 1.2,
+          "attenuation": 0.16,
+          "smooth": 0.00016,
+          "lt": 5.0,
+          "lr": 3.0,
+          "lz": 4.6,
+          "mt": 2.2,
+          "mr": 2.7,
+          "mz": 3.6,
+          "after": 25,
+          "slope": 0.0015,
+          "id": "neutral",
+          "late_mm": 4.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry06"
+    }
+  },
+  "sources": {
+    "native5_source.py": "200afcc7f62f7f09e0b7dad619ad4702ccb730545b238dfd739e634eaadcbc9c",
+    "blend_run.py": "160d5b8c7613b02d14386a57c0504b9481cc4cecbf1aa6cb4f9946183b45df0f",
+    "catch_run.py": "2504deb74c146f83b3eb4d63e71d4747c27295fc931c49c39f4d9b493fbe27bc",
+    "sense.py": "6ae911a7abdd92b7aabece931e527377b64df32966cef9353fe4255d0fc83f8c",
+    "yaw_seed.py": "6844d4009d6319c0483a00abb8b811c4c59cd56ef7269d04ff268634a458fece",
+    "steer_run.py": "bc110a8f5d13faf7d0716401e06b9fc9779c09845609e63a2b94d6ce4372f49c",
+    "longpull_run.py": "218c0bfb9de7f090fb5212ebedb87e4a8e27a1669bd4affb2da13d56307683aa",
+    "native5_run.py": "7e0c84ef77d6697c0c17bd7a48e18d6ce8b21c2fd730e94aa16d0cb3b8143bd4",
+    "high_run.py": "c8e6292a27af6d387786a43b9a4f0f0249f7d5600567e84a476344d46c7ee860",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050",
+    "revision_run.py": "742a9b9f4165634de753314e797abe4424a622b5632766685cd0dab9c3ca1162",
+    "flex.py": "eae6534ade96cf1274e1d2162a3fad1f18c23adde52695321ddd737a1a264178",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "team_run.py": "88e3074cc7c6fe9cf90abcf9a1ba675adb9405065d5bbb0c998620e8bf7f41e0",
+    "native5_resume.py": "080c57dcf22e82352f7f649be0772ab67f9a349ce8da9812c059232eefa25306",
+    "ctrl5.py": "d64acf8027018537443bb6bd989cac4401a79185c58533fd2d4ed3f10c651786"
+  }
+}
