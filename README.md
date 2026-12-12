@@ -1,5 +1,11 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+## 2026-12-12 晚 · IROS-D004 已启动
+
+[研究审核和首批结果](reports/iros_d004_review/README.md) · [D54 执行分支](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-d004-20261212/reports/iros_d004) · [逐日工作日志](logs/daily/2026-12-12.md)
+
+D004 已恢复仿真研究，覆盖拉门 A/B/C、不同携臂路径和门阻力、历史估力训练与重载。下方暂停记录为此前 D003 的状态。
+
 ## 2026-12-12 · 单门推拉与带载腿臂协同
 
 [IROS 研究结论、图与视频](reports/iros_20261212/README.md) · [每日工作日志](logs/DAILY_PROGRESS.md) · [12 月 12 日详细记录](logs/daily/2026-12-12.md) · [IROS 数据卷与恢复索引](https://github.com/kaiwen123-yang/dog-and-arm/releases/tag/iros-dev-20261212)
