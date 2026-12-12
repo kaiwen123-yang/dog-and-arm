@@ -1,0 +1,84 @@
+{
+  "decision_id": "IROS-D006",
+  "revision": 7,
+  "issued_at": "2026-12-12T21:44:46+08:00",
+  "action": "start",
+  "active": true,
+  "host": "d54",
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "execution_branch": "codex/iros-d006-20261212",
+  "single_dispatch_owner": "training_thread",
+  "source_commit": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "research_commit": "2bfa869801bd24f0adb15cc2feb9d4355f01b1dc",
+  "previous_execution_commit": "686562f2a25ce3cb04f872b9d9ea509d5f6ab101",
+  "previous_sha256": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "allow_new_dispatch": true,
+  "allow_new_training": true,
+  "allow_new_physical_jobs": true,
+  "allowed_simulation_only": true,
+  "real_hardware": false,
+  "automatic_continuation": true,
+  "formal_tests": false,
+  "wall_deadline": null,
+  "kill_on_chat_end": false,
+  "disturb_others": false,
+  "allow_cleanup": false,
+  "run_unrelated_jobs": false,
+  "objective": "Train a history Transformer for force estimation, close the loop with whole-body feedback and evaluate what actually recovers difficult doors. Prioritize 3.2 Nm pull 25 degrees, with posture as an active control variable, early load shaping and sustained grasp through release. Original D005 Refined and K retained.",
+  "fixed": {
+    "station": "original",
+    "physics_ms": 2,
+    "control_ms": 20,
+    "camera_ms": 100,
+    "events": 12,
+    "tracking_mm": 5,
+    "force_N": 6,
+    "preserve": [
+      "plant and door in each pair",
+      "support and slip limits",
+      "timeouts",
+      "original parking and exit",
+      "actual motor limits",
+      "joint bounds",
+      "force clipping and original grading"
+    ],
+    "forbid_actor": [
+      "true load or friction",
+      "ground truth task stage, pose, TCP error, door angle or forces",
+      "scene identity",
+      "future frames",
+      "test set",
+      "per-root selection"
+    ],
+    "known": "Commanded task, wrist depth geometry, odometry, encoder/gyro history, K reference and actual previously applied actions only; label additional calibration clearly."
+  },
+  "program": {
+    "core": "Parallelize supervised causal Transformer training and genuine native physics body/arm controller experiments. Preserve D004-D005. Simulation only. Development roots only. No truth for control.",
+    "sources": [
+      "Frozen D004 mixed body5",
+      "analytical observer",
+      "clock or no-force matched motion",
+      "causal residual Transformer 9 history ticks with position and last-token head, no future. Compare same history conv e.g. body9, identical D004 mixed split, labels, draws, updates, seeds 4101-03. Prefer an additional 5-tick control. Record size and measured latency."
+    ],
+    "training": "Train real model with 3 seeds. Use frozen training-only preprocessing. Group by physical root; exclude near copies from held-out groups. Evaluate active/tail/tangential force, free-space false positives, out-of-training motions, cost, signs and online/offline agreement. Mask or test causality. 20 ms estimate cannot certify 2 ms peaks.",
+    "allocation": [
+      "frozen D005 refined and K",
+      "one controller with estimator substitutions at fixed gains",
+      "whole body with explicit active leg posture from available load/motion and synchronous arm, grip, wheels",
+      "arm only",
+      "remove active leg posture",
+      "remove wheel request",
+      "frozen/time-only posture if feasible"
+    ],
+    "diagnostics": [
+      "same-root matched prefixes, early E2, full E12, first violation at 2 ms, actual body height/pitch/leg/wheel response and TCP margin; wrist geometry, cumulative grip motion, force transient, IK rejection, stability at hold/release",
+      "High pull25 D005 long activation 03/06 almost at 18 degrees. Distinguish early force buildup, relative drift and loss of IK. Allow new bounded posture and dynamic allocation after unloaded calibration. Keep force and tracking thresholds."
+    ],
+    "qualification": "Declare batches, hashes and global parameters before each panel. Disjoint development roots after freeze. Use old training and diagnostics as development only. No per-scene winner. No new time cutoff. Adapt subsequent separately identified proposals on dev failures.",
+    "selection": "Report gains and losses, new failure types and early permissions for all panels. Require at least one additional full E12 against D005 on same high pull25, no lost success or new early permit to promote. Keep Transformer deployment experimental if only offline improves. Run fair substitutions regardless of promotion.",
+    "validation": "Include complete starts against D005 refined on 03/06 and other roots, test low/mid regression, unseen disjoint paired development panel incl push and pull 15/25, all 3 loads. Vary arm motions and physical domains separately and together. Never open formal tests. Produce video and reproducible evidence for hard pair incl. failure if unresolved.",
+    "success": "Report raw E12 and clean E12 (no early authorization) separately. Treat forks as search, not separate full starts. Distinguish controller, posture, force feedback and Transformer gains. No body or Transformer benefit claim without component ablations."
+  },
+  "execution": "Single tmux ledger, autosuccessors, real training/evaluation allowed where justified. Stage-specific budgets fixed before issue, no wall clock cutoff. Actual CPU quota, no GPU preemption. No duplicate tasks or backups. Preserve original receipts. Write execution/status.json, \u6267\u884c\u72b6\u6001.md and branch daily worklog. Use /etc/network_turbo on D54 for GitHub. Parent owns main.",
+  "run_root": "/root/autodl-tmp/iros-d006-20261212"
+}

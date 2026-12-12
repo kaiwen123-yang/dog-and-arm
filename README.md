@@ -1,5 +1,11 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+## 2026-12-12 · D006 力觉 Transformer 与机身姿态
+
+[实验、代码和复核](reports/iros_d006_review/README.md) · [每日工作记录](logs/daily/2026-12-12.md)
+
+保留 D005 对照，检验不同历史估力器、主动腿姿与轮速对高阻拉门的实际贡献。仿真开发与正式测试分开。
+
 ## 2026-12-12 · D005 受力反馈与轮腿臂联合开门
 
 [研究结果与视频](reports/iros_d005_review/README.md) · [原生试验与实现](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-d005-20261212/reports/iros_d005) · [每日工作记录](logs/daily/2026-12-12.md)

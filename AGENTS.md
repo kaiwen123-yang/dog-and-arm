@@ -1,5 +1,9 @@
 # dog-and-arm 项目指令
 
+## D006 · 估力、机身姿态和高阻长行程开门
+
+以[第七版研究决策](reports/iros_d006_review/研究决策.md)、[执行复核](reports/iros_d006_review/README.md)、[工作日志](logs/daily/2026-12-12.md)和 D54 的实时记录为准。运行根 /root/autodl-tmp/iros-d006-20261212。执行端维护独立结果分支，规划端只读审核并维护 main 日志。检查已有任务、来源和冻结身份，禁止重复发令。仅仿真，保留旧记录。
+
 ## D005 · 受力反馈与联合执行
 
 以[研究报告](reports/iros_d005_review/README.md)、[日报](logs/daily/2026-12-12.md)和 D54 工作根 /root/autodl-tmp/iros-d005-20261212 的实时回执为准。仿真执行端维护独立结果分支，规划端只读审核并维护 main 日志。检查已有任务、来源和冻结身份，禁止重复发令。未授权真实硬件或盲测。
