@@ -1,0 +1,428 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "06attribution",
+  "notes": "Independent frame zero for both middle pull25 roots using positive travel. Same-root no-posture, no-wheels, clock with constant 2.2N at trigger, analytic. Additional high preload and early delay cases.",
+  "tasks": {
+    "entry09": {
+      "worker": "native5_run.py",
+      "source": 9,
+      "candidates": [
+        {
+          "id": "tight",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5
+        },
+        {
+          "id": "joint",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      }
+    },
+    "joint05_0": {
+      "worker": "native5_run.py",
+      "source": 5,
+      "candidates": [
+        {
+          "id": "joint",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      }
+    },
+    "joint05_1": {
+      "worker": "native5_resume.py",
+      "source": 5,
+      "candidates": [
+        {
+          "id": "no_legs",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry05"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry05"
+    },
+    "joint05_2": {
+      "worker": "native5_resume.py",
+      "source": 5,
+      "candidates": [
+        {
+          "id": "no_wheels",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry05"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry05"
+    },
+    "joint05_3": {
+      "worker": "native5_resume.py",
+      "source": 5,
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry05"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry05"
+    },
+    "joint05_4": {
+      "worker": "native5_resume.py",
+      "source": 5,
+      "candidates": [
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry05"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry05"
+    },
+    "joint08_0": {
+      "worker": "native5_run.py",
+      "source": 8,
+      "candidates": [
+        {
+          "id": "joint",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      }
+    },
+    "joint08_1": {
+      "worker": "native5_resume.py",
+      "source": 8,
+      "candidates": [
+        {
+          "id": "no_legs",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry08"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry08"
+    },
+    "joint08_2": {
+      "worker": "native5_resume.py",
+      "source": 8,
+      "candidates": [
+        {
+          "id": "no_wheels",
+          "sense": "body5",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry08"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry08"
+    },
+    "joint08_3": {
+      "worker": "native5_resume.py",
+      "source": 8,
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry08"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry08"
+    },
+    "joint08_4": {
+      "worker": "native5_resume.py",
+      "source": 8,
+      "candidates": [
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "pace": 0.46,
+          "pinch": -3.0,
+          "jaw": -1.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry08"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry08"
+    },
+    "squeeze00": {
+      "worker": "native5_resume.py",
+      "source": 0,
+      "candidates": [
+        {
+          "id": "hard",
+          "sense": "body5",
+          "pinch": -5.0,
+          "pace": 0.38,
+          "soft": 6.0
+        },
+        {
+          "id": "gentle",
+          "sense": "body5",
+          "pinch": -4.0,
+          "pace": 0.55,
+          "soft": 9.0,
+          "pre": -0.5
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry00"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry00"
+    },
+    "squeeze03": {
+      "worker": "native5_resume.py",
+      "source": 3,
+      "candidates": [
+        {
+          "id": "hard",
+          "sense": "body5",
+          "pinch": -5.0,
+          "pace": 0.38,
+          "soft": 6.0
+        },
+        {
+          "id": "gentle",
+          "sense": "body5",
+          "pinch": -4.0,
+          "pace": 0.55,
+          "soft": 9.0,
+          "pre": -0.5
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "wrist03"
+    },
+    "squeeze06": {
+      "worker": "native5_resume.py",
+      "source": 6,
+      "candidates": [
+        {
+          "id": "hard",
+          "sense": "body5",
+          "pinch": -5.0,
+          "pace": 0.38,
+          "soft": 6.0
+        },
+        {
+          "id": "gentle",
+          "sense": "body5",
+          "pinch": -4.0,
+          "pace": 0.55,
+          "soft": 9.0,
+          "pre": -0.5
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "prefix_from": "entry06"
+    }
+  },
+  "sources": {
+    "native5_source.py": "200afcc7f62f7f09e0b7dad619ad4702ccb730545b238dfd739e634eaadcbc9c",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "native5_run.py": "7e0c84ef77d6697c0c17bd7a48e18d6ce8b21c2fd730e94aa16d0cb3b8143bd4",
+    "sense.py": "6ae911a7abdd92b7aabece931e527377b64df32966cef9353fe4255d0fc83f8c",
+    "ctrl5.py": "d64acf8027018537443bb6bd989cac4401a79185c58533fd2d4ed3f10c651786",
+    "native5_resume.py": "080c57dcf22e82352f7f649be0772ab67f9a349ce8da9812c059232eefa25306"
+  }
+}

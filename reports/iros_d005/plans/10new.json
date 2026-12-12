@@ -1,0 +1,1843 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "10new",
+  "notes": "Locked after 8/12, zero loss or new adverse. Independent 8 fresh roots, 4 tasks x 2, three load levels. Both K and forward run from frame zero. Arm, no-leg, no-wheel in fresh middle pull. Clock and analytical controls at all three pull loads. No re-selection. Push no intervention by design.",
+  "tasks": {
+    "new01_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 1,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new01_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 1,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "arm",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_leg",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_wheel",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new01_mid"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new01_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 1,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new01_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 1,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new01_hi"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new01_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 1,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new01_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 1,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new01_lo"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new05_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 5,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new05_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 5,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "arm",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_leg",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_wheel",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new05_mid"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new05_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 5,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new05_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 5,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new05_hi"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new05_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 5,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new05_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 5,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new05_lo"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new00_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 0,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new00_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 0,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "arm",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_leg",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_wheel",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new00_mid"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new00_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 0,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new00_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 0,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new00_hi"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new00_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 0,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new00_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 0,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new00_lo"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new04_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 4,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new04_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 4,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "arm",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_leg",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": 0.0,
+          "pitch": 0.0,
+          "tang": 1.0
+        },
+        {
+          "id": "no_wheel",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.0,
+          "wz": 0.0,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new04_mid"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new04_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 4,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new04_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 4,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new04_hi"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new04_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 4,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "audit_new04_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 4,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "clock",
+          "sense": "clock",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        },
+        {
+          "id": "analytic",
+          "sense": "analytic",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "new04_lo"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 14
+    },
+    "new02_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 2,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new02_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 2,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new02_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 2,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new06_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 6,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new06_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 6,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new06_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 6,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new03_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 3,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new03_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 3,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new03_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 3,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new07_mid": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 7,
+        "load": "mid"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new07_hi": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 7,
+        "load": "hi"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    },
+    "new07_lo": {
+      "worker": "flex_run.py",
+      "source": {
+        "index": 7,
+        "load": "lo"
+      },
+      "candidates": [
+        {
+          "id": "K"
+        },
+        {
+          "id": "forward",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 12
+    }
+  },
+  "sources": {
+    "native5_source.py": "200afcc7f62f7f09e0b7dad619ad4702ccb730545b238dfd739e634eaadcbc9c",
+    "flex_run.py": "81428a5dcf332731d52c6fa0c431d90e05b536108ed4032cb5f8e58e17aa7996",
+    "sense.py": "6ae911a7abdd92b7aabece931e527377b64df32966cef9353fe4255d0fc83f8c",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050",
+    "ctrl5.py": "d64acf8027018537443bb6bd989cac4401a79185c58533fd2d4ed3f10c651786",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "flex.py": "eae6534ade96cf1274e1d2162a3fad1f18c23adde52695321ddd737a1a264178",
+    "native5_resume.py": "080c57dcf22e82352f7f649be0772ab67f9a349ce8da9812c059232eefa25306",
+    "native5_run.py": "7e0c84ef77d6697c0c17bd7a48e18d6ce8b21c2fd730e94aa16d0cb3b8143bd4"
+  }
+}

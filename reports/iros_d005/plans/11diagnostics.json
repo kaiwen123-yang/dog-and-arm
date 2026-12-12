@@ -1,0 +1,344 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "11diagnostics",
+  "notes": "Separate mechanism probes, not eligible for replacing the locked independent-development candidate. Add 20 consecutive stationary onboard ticks to the pre-existing 51 and preserve fresh image checks. Full 08, other 25deg middle, and the same 08 root at low/high. Independently rebuild nominal wrist yaw IK with tool center compensation and bounded timing at high load.",
+  "tasks": {
+    "dwell08": {
+      "worker": "revision_run.py",
+      "source": 8,
+      "candidates": [
+        {
+          "id": "extra",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0,
+          "extra_ticks": 20
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 9
+    },
+    "dwell05": {
+      "worker": "revision_run.py",
+      "source": 5,
+      "candidates": [
+        {
+          "id": "extra",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0,
+          "extra_ticks": 20
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 9
+    },
+    "dwell06": {
+      "worker": "revision_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "id": "extra",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0,
+          "extra_ticks": 20
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 9
+    },
+    "dwell07": {
+      "worker": "revision_run.py",
+      "source": 7,
+      "candidates": [
+        {
+          "id": "extra",
+          "sense": "body5",
+          "band": [
+            1.1,
+            3.35
+          ],
+          "when": 55,
+          "pace": 0.65,
+          "rise": 45,
+          "jaw": -4.5,
+          "vx": 0.008,
+          "wz": -0.004,
+          "height": -0.0015,
+          "pitch": 0.0015,
+          "tang": 1.0,
+          "extra_ticks": 20
+        }
+      ],
+      "mode": "full",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 9
+    },
+    "orient00": {
+      "worker": "revision_run.py",
+      "source": 0,
+      "candidates": [
+        {
+          "id": "u10",
+          "orientation": -10.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "u20",
+          "orientation": -20.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "v5",
+          "orientation": 5.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry00"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 11,
+      "prefix_from": "entry00"
+    },
+    "orient03": {
+      "worker": "revision_run.py",
+      "source": 3,
+      "candidates": [
+        {
+          "id": "u10",
+          "orientation": -10.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "u20",
+          "orientation": -20.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "v5",
+          "orientation": 5.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "wrist03"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 11,
+      "prefix_from": "wrist03"
+    },
+    "orient06": {
+      "worker": "revision_run.py",
+      "source": 6,
+      "candidates": [
+        {
+          "id": "u10",
+          "orientation": -10.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "u20",
+          "orientation": -20.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "v5",
+          "orientation": 5.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry06"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 11,
+      "prefix_from": "entry06"
+    },
+    "orient09": {
+      "worker": "revision_run.py",
+      "source": 9,
+      "candidates": [
+        {
+          "id": "u10",
+          "orientation": -10.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "u20",
+          "orientation": -20.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        },
+        {
+          "id": "v5",
+          "orientation": 5.0,
+          "soft": 4.0,
+          "pinch": -3.0,
+          "sense": "body5",
+          "pace": 0.35,
+          "accelerate": 65
+        }
+      ],
+      "mode": "fork",
+      "needs": [
+        "body_gate",
+        "sense-audit",
+        "body2_gate",
+        "entry09"
+      ],
+      "require": {
+        "sense-audit": "qualified",
+        "body2_gate": "qualified"
+      },
+      "priority": 11,
+      "prefix_from": "entry09"
+    }
+  },
+  "sources": {
+    "ctrl5.py": "d64acf8027018537443bb6bd989cac4401a79185c58533fd2d4ed3f10c651786",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "native5_run.py": "7e0c84ef77d6697c0c17bd7a48e18d6ce8b21c2fd730e94aa16d0cb3b8143bd4",
+    "native5_source.py": "200afcc7f62f7f09e0b7dad619ad4702ccb730545b238dfd739e634eaadcbc9c",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "sense.py": "6ae911a7abdd92b7aabece931e527377b64df32966cef9353fe4255d0fc83f8c",
+    "yaw_seed.py": "6844d4009d6319c0483a00abb8b811c4c59cd56ef7269d04ff268634a458fece",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050",
+    "native5_resume.py": "080c57dcf22e82352f7f649be0772ab67f9a349ce8da9812c059232eefa25306",
+    "flex.py": "eae6534ade96cf1274e1d2162a3fad1f18c23adde52695321ddd737a1a264178",
+    "revision_run.py": "742a9b9f4165634de753314e797abe4424a622b5632766685cd0dab9c3ca1162"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "01body",
+  "notes": "No-contact paired wheel, leg, attitude limits; original judge held at station, not E12.",
+  "tasks": {
+    "body_pull_idle": {
+      "worker": "body_run.py",
+      "needs": []
+    },
+    "body_pull_vx": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body_pull_yaw": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body_pull_height": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body_pull_pitch": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body_pull_combined": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body_push_idle": {
+      "worker": "body_run.py",
+      "needs": []
+    },
+    "body_push_vx": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body_push_yaw": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body_push_height": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body_push_pitch": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body_push_combined": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body_gate": {
+      "worker": "body_run.py",
+      "needs": [
+        "body_pull_idle",
+        "body_pull_vx",
+        "body_pull_yaw",
+        "body_pull_height",
+        "body_pull_pitch",
+        "body_pull_combined",
+        "body_push_idle",
+        "body_push_vx",
+        "body_push_yaw",
+        "body_push_height",
+        "body_push_pitch",
+        "body_push_combined"
+      ]
+    }
+  },
+  "sources": {
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c",
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "body_run.py": "d1f132451aa7f5a51aeac016a299b106c581c6d931409dcb5b569d6c0be8f377",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050"
+  }
+}

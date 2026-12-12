@@ -1,0 +1,75 @@
+{
+  "decision": "1baab7030c61033a4bb8bfe284db956e38d28f39fc9ac6cc62fd804ef8801f8f",
+  "name": "03vx",
+  "notes": "Separate longitudinal qualification, 2s signed pulses, no previous trial changes.",
+  "tasks": {
+    "body2_pull_v08": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body2_pull_v10": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body2_pull_v12": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body2_pull_c08": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_pull_idle"
+      ]
+    },
+    "body2_push_v08": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body2_push_v10": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body2_push_v12": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body2_push_c08": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body_push_idle"
+      ]
+    },
+    "body2_gate": {
+      "worker": "body2_run.py",
+      "needs": [
+        "body2_pull_v08",
+        "body2_pull_v10",
+        "body2_pull_v12",
+        "body2_pull_c08",
+        "body2_push_v08",
+        "body2_push_v10",
+        "body2_push_v12",
+        "body2_push_c08"
+      ]
+    }
+  },
+  "sources": {
+    "env.sh": "8759de4de896eea8f27947255d7091d186369f2f8854b91ecd930f7308a8f7b3",
+    "body2_run.py": "538f87129631f6ba09ee0d081475d3a0f0424a414da7772e939c1ee0cc4d401d",
+    "body_run.py": "d1f132451aa7f5a51aeac016a299b106c581c6d931409dcb5b569d6c0be8f377",
+    "body_control.py": "af2565f5200a9d1435c6e99bba86ad75c6e83ae0d9e1aa602de8c695fe237050",
+    "lead.py": "80d8d866a647b7aec367868831651e2d5f9d3e9c3560759c9898be34c718459c"
+  }
+}
