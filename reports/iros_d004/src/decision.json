@@ -1,0 +1,93 @@
+{
+  "decision_id": "IROS-D004",
+  "revision": 5,
+  "issued_at": "2026-12-12T19:54:00+08:00",
+  "single_dispatch_owner": "training_thread",
+  "repository": "kaiwen123-yang/dog-and-arm",
+  "host": "d54",
+  "source_commit": "377938e5b0c9246d6e9b3c1adc3dd39856c56a2d",
+  "research_commit": "24b9f201e8bddb1f0330b7e0a112b47e0417cd16",
+  "execution_branch": "codex/iros-d004-20261212",
+  "supersedes": "IROS-D003-HOLD",
+  "previous_sha256": "06921a6659814c131a8223b60139b36a88ac97ae61bec5a988832210ddb614f4",
+  "action": "start",
+  "allow_new_dispatch": true,
+  "allow_new_training": true,
+  "allow_new_physical_jobs": true,
+  "allowed_simulation_only": true,
+  "real_hardware": false,
+  "automatic_continuation": true,
+  "kill_on_chat_end": false,
+  "wall_deadline": null,
+  "run_unrelated_jobs": false,
+  "formal_tests": false,
+  "disturb_others": false,
+  "expand_station_selection": false,
+  "allow_cleanup": false,
+  "scope": "New D004 simulation identity. Resume previously unissued ABC and its conditional successor, plus the approved motion-diversity, domain randomization and causal force learning study. Never reissue D003 D or completed historical jobs.",
+  "invariants": {
+    "physics_ms": 2,
+    "policy_ms": 20,
+    "events": 12,
+    "tracking_mm": 5,
+    "force_N": 6,
+    "station": "fixed_original for primary ABC",
+    "exit": "unchanged",
+    "physics_timeout": "unchanged",
+    "inputs": "No judge, future frames, hidden truth, friction label, scenario IDs or teachers for commands. Freeze splits by physical source before windowing."
+  },
+  "abc": {
+    "draft_sha256": "95372184efb28684a2efd3baaf0e8a568ea77ca3eaa634973823291c4f1eb37d",
+    "k_table_sha256": "394d14a2b57fc0ea881c436e9c3cba5f0a8e1c08561517922e3f45d58e963eea",
+    "origin": "D002/reg1 and newpanel K pull roots, 4 x 3 friction levels",
+    "variants": [
+      "A",
+      "B",
+      "C",
+      "AB",
+      "AC",
+      "BC",
+      "ABC"
+    ],
+    "planned": 84,
+    "max_extra_K_if_incompatible": 12,
+    "select": "At least 1 gain, zero lost E12 and new violation/early permit. Most rescued, fewest components, order A B C AB AC BC ABC. No eligible -> skip fresh, diagnose failures, other lines continue.",
+    "conditional_fresh": "8 new disjoint dev roots x 3 loads x K/chosen=48, all four tasks. Keep timing-only and revised C2 separate."
+  },
+  "force": {
+    "do_train": true,
+    "history": [
+      1,
+      5,
+      9,
+      17
+    ],
+    "seeds": [
+      4101,
+      4102,
+      4103
+    ],
+    "baseline": "analytic residual, zero, clock/progress; compare onboard recurrent or convolution residual, motion ablation, then small transformer if justified",
+    "first": "New native train roots with held-out independent development; historical dev only diagnostics or separately labelled engineering smoke. CPU when occupied. Verify optimizer steps and checkpoint independently reloaded.",
+    "metrics": [
+      "force vector error mean and p95",
+      "false force at >0.5 and >1 N by moving/stopped",
+      "delay and contact-conditioned errors",
+      "losses and gains by root, seeds",
+      "no hidden fields"
+    ]
+  },
+  "domain": {
+    "csv_sha256": "2770ae096e6303f6fdce3bbfbeb8dfe7adacd69a6e88d763bf3c5d98cfb0f96d",
+    "counts": {
+      "train": 768,
+      "calibration": 192,
+      "dev": 192,
+      "shift_dev": 768
+    },
+    "design_roots": 80,
+    "admission": "Stage nominal and single-axis perturbation qualification, new held-out roots and nonidentical measured arm paths before mixed domains. Each row is a proposed condition, never a result. Log infeasible, invalid, duplicated, unimplemented separately. No leakage across splits."
+  },
+  "followups": "Respect 06 study. Carry out analytical/motion-aware baselines, conditional fresh, domain/motion learning, independent reload and controlled evaluation as ready. Require measured tracking and no support regressions before allowing bounded body coordination under separate protocol. No hardware. No blind set. Keep old identities unchanged.",
+  "execution": "tmux single scientific writer, persistent receipts, deterministic restart, automatic successors, no wall deadline. Adapt 2/3/6 parallelism to real capacity. No preemption, no timed task. Use D54 network_turbo for GitHub; coordinate via IROS-D004/execution/status.json and \u6267\u884c\u72b6\u6001.md. Execution branch logs only, mother owns main."
+}
