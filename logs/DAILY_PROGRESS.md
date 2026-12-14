@@ -1,5 +1,7 @@
 # 每天做了什么 · 腿臂协同控制
 
+**12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](../reports/iros_20261214/theory/priorities.md) · [论文横向比较与下一轮工作单](../reports/iros_20261214/theory/comparisons.md) · [七项技术附录](../reports/iros_20261214/theory/README.md)
+
 [12 月 14 日复核、实验设计和恢复测试](daily/2026-12-14.md) · [12 月 13 日历史恢复结算](daily/2026-12-13.md)
 
 [D006 训练、姿态校准与控制实验](daily/2026-12-12.md) · [独立复核](../reports/iros_d006_review/README.md)。轮次、分叉与完整起点分别统计。

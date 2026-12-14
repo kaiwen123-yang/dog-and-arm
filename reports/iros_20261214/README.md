@@ -1,5 +1,7 @@
 # M1 + Piper H 拉门研究复核
 
+**12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](theory/priorities.md) · [论文横向比较与下一轮工作单](theory/comparisons.md) · [七项技术附录](theory/README.md)
+
 **更新**　[80/20 正式研究方向与未知外载推门测试](load_response/README.md)。下文保留原分析和设计，P6-DR01 另行统计。
 
 **后续修订**　[控制与学习的两条科学问题](mechanism/README.md) · [机械臂和全身控制推导](mechanism/control.md) · [交互注意力与 PPO](mechanism/learning.md)。此次新核查把“机身调姿有用”和“需要特定腿臂配对”分开。以下保留原失效分析，实验矩阵待围绕新假设筛选。

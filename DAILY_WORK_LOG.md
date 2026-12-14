@@ -1,5 +1,7 @@
 # 腿臂协同控制项目逐日工作日志
 
+**12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](reports/iros_20261214/theory/priorities.md) · [论文横向比较与下一轮工作单](reports/iros_20261214/theory/comparisons.md) · [七项技术附录](reports/iros_20261214/theory/README.md)
+
 [12 月 14 日复核和恢复修复](logs/daily/2026-12-14.md) · [12 月 13 日迁移结算](logs/daily/2026-12-13.md)
 
 ## 2026-12-12 · 犬臂开门与 IROS 开发

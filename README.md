@@ -1,6 +1,6 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
-[未知外载下的腿臂协同推门 · 理论研究与离线阅读](reports/iros_20261214/theory/README.md)
+**12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](reports/iros_20261214/theory/priorities.md) · [论文横向比较与下一轮工作单](reports/iros_20261214/theory/comparisons.md) · [七项技术附录](reports/iros_20261214/theory/README.md)
 
 ## 2026-12-14 · IROS 80% 与长期 SMV 20%
 
