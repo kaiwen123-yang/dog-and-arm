@@ -1,5 +1,7 @@
 # IROS 现在要做出什么
 
+**COORD-02 · D54 已进入开发仿真**　[七模块与实测曲线](../coordination/README.md) · [后台队列和数据字典](../coordination/RUNBOOK.md) · [追加中的执行记录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/run) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md)
+
 [论文横向对比、A–F 版本、两种结局和后续并行分工](comparisons.md)
 
 **2026-12-14 · 以这页作为近期工作入口。** 七项改造都保留。已有的理论放在[技术附录](README.md)。接下来优先比较机器人实际能完成什么。当前按要求只做方案，尚未连接 D54 或发出新实验。

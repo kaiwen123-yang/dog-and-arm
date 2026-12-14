@@ -1,5 +1,7 @@
 # M1 + Piper H 拉门研究复核
 
+**COORD-02 · D54 已进入开发仿真**　[七模块与实测曲线](coordination/README.md) · [后台队列和数据字典](coordination/RUNBOOK.md) · [追加中的执行记录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/run) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md)
+
 **12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](theory/priorities.md) · [论文横向比较与下一轮工作单](theory/comparisons.md) · [七项技术附录](theory/README.md)
 
 **更新**　[80/20 正式研究方向与未知外载推门测试](load_response/README.md)。下文保留原分析和设计，P6-DR01 另行统计。

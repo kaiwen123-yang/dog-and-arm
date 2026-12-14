@@ -1,5 +1,9 @@
 # dog-and-arm 项目指令
 
+**COORD-02 · D54 已进入开发仿真**　[七模块与实测曲线](reports/iros_20261214/coordination/README.md) · [后台队列和数据字典](reports/iros_20261214/coordination/RUNBOOK.md) · [追加中的执行记录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/run) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md)
+
+2026-12-14 已获授权并启动 D54 独立工作根 /root/autodl-tmp/iros-coord-20261214-2026。先查 tmux dog-arm-iros-coord-1214、同根回执与实际 PID，避免重复发令。配对、消融、域随机化和回归按矩阵自动结算。保留已有任务与原始失败。主线保存源码与复核，执行分支持续追加实际记录。下方早期只做设计的状态按历史阅读。
+
 项目中每完成一个小任务就立即提交并推送到本仓库，回读核实。不按价值筛选。理论推导、文献核查、阶段性结果、失败、纠错与复核也逐项记录。北京时间日报与对应工作一起推送，写明输入、变化、公式或方法依据、过程、错误与修复、验证结果、限制和后续。研究任务只做理论时不由发布流程启动仿真或训练。
 
 ## 2026-12-14 · IROS 80% 与长期 SMV 20%

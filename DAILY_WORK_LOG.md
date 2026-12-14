@@ -1,5 +1,7 @@
 # 腿臂协同控制项目逐日工作日志
 
+**COORD-02 · D54 已进入开发仿真**　[七模块与实测曲线](reports/iros_20261214/coordination/README.md) · [后台队列和数据字典](reports/iros_20261214/coordination/RUNBOOK.md) · [追加中的执行记录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/run) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md)
+
 **12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](reports/iros_20261214/theory/priorities.md) · [论文横向比较与下一轮工作单](reports/iros_20261214/theory/comparisons.md) · [七项技术附录](reports/iros_20261214/theory/README.md)
 
 [12 月 14 日复核和恢复修复](logs/daily/2026-12-14.md) · [12 月 13 日迁移结算](logs/daily/2026-12-13.md)

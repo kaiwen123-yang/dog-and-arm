@@ -2,7 +2,7 @@
 
 **2026 年 12 月 14 日，开发仿真进行中。** 第一批有实际改善的功能是发现持续卡滞后恢复推进，并在短时加载时保留原手臂反馈。在两个新的开发起点上，仅臂与联合版本都从原仅臂反馈的 2/8 提升到 8/8。两者在突然卸载时的速度表现随起点改变，尚未观察到稳定的联合净收益。
 
-[正在追加的执行分支](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination) · [逐案回执](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/receipts) · [轨迹](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/traces) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md) · [主线日报](../../../logs/daily/2026-12-14.md)
+[运行与恢复说明](RUNBOOK.md) · [版本核验](run/verification.json) · [正在追加的执行分支](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination) · [逐案回执](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/receipts) · [轨迹](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/traces) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md) · [主线日报](../../../logs/daily/2026-12-14.md)
 
 ![门角、加载力峰、两起点完成对照和突撤运动](run/responses.png)
 

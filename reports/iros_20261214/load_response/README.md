@@ -1,5 +1,7 @@
 # 研究路线确定 · 未知负载下主动协调机身与机械臂推门
 
+**COORD-02 · D54 已进入开发仿真**　[七模块与实测曲线](../coordination/README.md) · [后台队列和数据字典](../coordination/RUNBOOK.md) · [追加中的执行记录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/run) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md)
+
 **12 月 14 日 · 当前研究重点**　[优先改进哪些推门动作](../theory/priorities.md) · [论文横向比较与下一轮工作单](../theory/comparisons.md) · [七项技术附录](../theory/README.md)
 
 2026 年 12 月 14 日。**IROS 占研究工作量 80%，长期研究占 20%。** 这是研究资源安排。服务器使用以不影响 D54 在跑任务为前提，不能用占满显卡来衡量进度。正式仿真、训练和实验验证在 D54 运行。本机负责编写、传输和版本管理。未启用实机。
