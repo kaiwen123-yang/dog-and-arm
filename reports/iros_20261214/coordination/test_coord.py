@@ -33,4 +33,17 @@ class Protocol(unittest.TestCase):
         for key in ("digest","failure","steps","door_deg","tcp_mm","peak_N","pass_p6"):
             self.assertEqual(old[key],r[key])
 
+    def test_bounded_contact_direction(self):
+        from contact_ik import corridor
+        from types import SimpleNamespace
+        z=SimpleNamespace(q=np.zeros(31),v=np.zeros(30),j=np.eye(6),limits=np.tile([-.6,.6],(6,1)))
+        z.limits[0,1]=.001
+        r=corridor(z,np.array([1.,0,0]),np.array([0.,1.,0.]))
+        self.assertLessEqual(r.forward,.00101)
+        self.assertGreater(r.retract,.01)
+        self.assertGreater(r.lateral,.01)
+        self.assertLessEqual(r.clip(np.array([.003,0,0]))[0],.00101)
+        z.j[0,:]=0
+        self.assertEqual(corridor(z,np.array([1.,0,0]),np.array([0.,1.,0.])).forward,0.)
+
 if __name__=="__main__": unittest.main(verbosity=2)
