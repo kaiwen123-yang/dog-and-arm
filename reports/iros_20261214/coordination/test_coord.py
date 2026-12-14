@@ -91,4 +91,14 @@ class Protocol(unittest.TestCase):
             for i in range(50):f,x,p,m=step(False)
             self.assertTrue(not np.any(p) and not np.any(x))
 
+    def test_sustained_stall(self):
+        from guarded import Demand
+        g=Demand()
+        for _ in range(110):self.assertEqual(g.next(.022,-1.1,1.2),0)
+        for _ in range(7):self.assertEqual(g.next(.004,-2.,2.6),0)
+        for _ in range(42):w=g.next(.004,-2.,2.6)
+        self.assertGreater(w,.5)
+        for _ in range(12):w=g.next(.009,-4.,5.)
+        self.assertEqual(w,0)
+
 if __name__=="__main__": unittest.main(verbosity=2)
