@@ -22,4 +22,15 @@ class Protocol(unittest.TestCase):
         f=dynamics_force(j,acc,np.full(6,2.),np.ones(6),acc+1.-[0.,0.,3.,0.,0.,0.])
         np.testing.assert_allclose(f,[0.,0.,3.],atol=.001)
 
+    def test_repeat_legacy(self):
+        import os
+        if not os.getenv("CHECK_P6_REPLAY"):self.skipTest("physical replay is a separate D54 job")
+        from engine import run,job
+        import json
+        from pathlib import Path
+        old=next(x for x in json.loads(Path("parent/trials.json").read_bytes()) if x['name']=='00-assist-arm')
+        r=run(job(0,"assist","arm"),save_trace=False)
+        for key in ("digest","failure","steps","door_deg","tcp_mm","peak_N","pass_p6"):
+            self.assertEqual(old[key],r[key])
+
 if __name__=="__main__": unittest.main(verbosity=2)
