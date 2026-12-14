@@ -1,5 +1,11 @@
 # dog-and-arm 项目指令
 
+## 2026-12-14 · IROS 80% 与长期 SMV 20%
+
+[研究方向与工作分配](reports/iros_20261214/load_response/README.md) · [七项算法和联合控制](reports/iros_20261214/load_response/algorithms.md) · [域随机化](reports/iros_20261214/load_response/protocol.md) · [当日日志](logs/daily/2026-12-14.md)
+
+用户已确定研究优先级。研究仿真、训练和测试放在 D54，优先保留 D54 已有任务，不在用户电脑启动实验。使用 AutoDL 官方学术加速访问 GitHub。采用可恢复的 tmux 自动队列，不设整批墙钟截止。先核对真实运行根和已有回执。每轮应包含域随机化对照。P6-DR01 是工程诊断，不能合并到 D006、正式 D007 或 MM11 的成功率。下方旧研究提案按各自时点阅读。
+
 ## 2026-12-14 · IROS 开门复核与 D007 设计
 
 [研究结论](reports/iros_20261214/README.md) · [逐案失效与视频](reports/iros_20261214/diagnosis.md) · [下一轮设计](reports/iros_20261214/D007.md) · [资产恢复](reports/iros_20261214/evidence.md) · [日报](logs/daily/2026-12-14.md)

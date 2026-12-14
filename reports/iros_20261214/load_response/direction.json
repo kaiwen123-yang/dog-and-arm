@@ -1,0 +1,76 @@
+{
+  "revision": "2026-12-14-load-response-1",
+  "status": "research_direction_confirmed",
+  "prior_execution": "D004-D006_immutable",
+  "scope": "simulation",
+  "execution": {
+    "server": "D54",
+    "windows": "authoring_transfer_and_git_only",
+    "protect_existing_sessions": true,
+    "use_available_capacity_only": true,
+    "wall_clock_deadline": null,
+    "autonomous_queue": "tmux",
+    "hardware": false
+  },
+  "work_share": {
+    "unit": "research effort points per 100, not guaranteed elapsed hours or GPU occupancy",
+    "iros": 80,
+    "long_term": 20
+  },
+  "iros": {
+    "goal": "Adjust the arm and wheeled-leg body pose from perceived load when door inertia, resistance and time-varying opposing or assisting load are unknown.",
+    "primary": "push",
+    "regression": "pull",
+    "work_points": {
+      "dynamics_observer": 9,
+      "force_transformer": 9,
+      "arm_contact_ik": 10,
+      "impedance_admittance": 8,
+      "hybrid_motion_force": 7,
+      "whole_body_control": 12,
+      "model_predictive_control": 9,
+      "joint_redesign_and_validation": 16
+    },
+    "evidence": "Develop mechanisms individually, then co-design them using the same admissible observations and physical conditions.",
+    "ppo": "auxiliary_only",
+    "inference_exclusions": [
+      "ground truth door mass and inertia",
+      "friction and damping parameters",
+      "external torque profile and change time",
+      "identity of a person",
+      "judge state",
+      "future measurements"
+    ]
+  },
+  "long_term": {
+    "goal": "Multimodal State Estimation and World-Model-Guided Whole-Body Control for Contact-Rich Mobile Manipulation",
+    "continuity": "SMV MM11 e517d0116ca7bbf00f53403e071e64f7b50564b7",
+    "work_points": {
+      "interaction_transformer": 5,
+      "paired_policy_and_ppo": 5,
+      "world_model_and_differentiable_control": 6,
+      "vla_and_multimodal_task_interface": 4
+    }
+  },
+  "randomization": {
+    "required": true,
+    "levels": [
+      "nominal",
+      "single-factor",
+      "matched combined domain",
+      "disjoint intervals",
+      "unseen mechanisms"
+    ],
+    "group_by": "physical source and mechanism, preserve paired exogenous time series",
+    "data_use": "development only until a separate holdout is registered"
+  },
+  "pilot": {
+    "name": "P6-DR01",
+    "authority": "D54 only",
+    "uses_privileged_teacher": true,
+    "blind": false,
+    "d007_formal": false,
+    "trained_policy": false,
+    "carry_local_attempts_into_results": false
+  }
+}
