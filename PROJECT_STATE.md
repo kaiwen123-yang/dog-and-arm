@@ -2,7 +2,7 @@
 
 ## 2026-12-14 · IROS 80% 与长期 SMV 20%
 
-[研究方向与工作分配](reports/iros_20261214/load_response/README.md) · [七项算法和联合控制](reports/iros_20261214/load_response/algorithms.md) · [域随机化](reports/iros_20261214/load_response/protocol.md) · [当日日志](logs/daily/2026-12-14.md)
+[研究方向与工作分配](reports/iros_20261214/load_response/README.md) · [七项算法和联合控制](reports/iros_20261214/load_response/algorithms.md) · [域随机化](reports/iros_20261214/load_response/protocol.md) · [D54 实测结果及图表](reports/iros_20261214/load_response/results.md) · [当日日志](logs/daily/2026-12-14.md)
 
 IROS 主任务改为未知门扇惯量、门轴阻力、对侧助力或反向施力及突卸载下，机器人依据力觉自主调整机身与机械臂位姿完成推门。拉门保留回归。同步推进多模态状态感知与世界模型引导腿臂联合控制，保持 MM11 独立验收。研究方向已定，算法创新与效果仍需验证。
 
