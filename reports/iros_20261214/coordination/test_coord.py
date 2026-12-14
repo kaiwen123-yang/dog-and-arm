@@ -72,4 +72,23 @@ class Protocol(unittest.TestCase):
             x[1]+=100.
             torch.testing.assert_close(out[0],model(x,x)[0])
 
+    def test_joint_action_and_ablation(self):
+        from control import Coordinator
+        from types import SimpleNamespace
+        from pathlib import Path
+        hold=SimpleNamespace(pos=np.array([1.6,.3,.85]),q=np.zeros(31),v=np.zeros(30),
+            velocity=np.array([-.002,0.,0.]),limits=np.tile([-.4,.4],(6,1)),
+            j=np.eye(6),base=np.zeros(3),target="push25",holding=False)
+        for name in ("A","D","E","no_ik","fixed_axes","fixed_imp","no_return","nominal"):
+            c=Coordinator(name,Path('.'))
+            step=lambda ok:c.command(hold,np.array([2.,0.,0.]),np.array([2.,0.,0.]),
+                np.zeros((12,8,6)),np.array([.4,.2,.35]),np.eye(3),ok)
+            for i in range(55):f,x,p,m=step(True)
+            self.assertLess(x[0],0)
+            self.assertLessEqual(np.linalg.norm(x),.00201)
+            self.assertEqual(m.shape,(14,))
+            self.assertEqual(bool(np.any(p)),name!="A")
+            for i in range(50):f,x,p,m=step(False)
+            self.assertTrue(not np.any(p) and not np.any(x))
+
 if __name__=="__main__": unittest.main(verbosity=2)
