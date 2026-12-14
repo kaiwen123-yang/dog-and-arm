@@ -60,4 +60,16 @@ class Protocol(unittest.TestCase):
         self.assertTrue(np.linalg.eigvalsh(s).min()>=-1e-9 and np.linalg.eigvalsh(s).max()<=1.00001)
         self.assertGreater(s[1,1],s[0,0])
 
+    def test_attention_history_and_batch_isolation(self):
+        import torch
+        from learning54 import Estimator
+        torch.manual_seed(13)
+        x=torch.randn(2,12,8,6)
+        for kind in ("structured","plain"):
+            model=Estimator(kind).eval()
+            out=model(x,x)
+            self.assertEqual(tuple(out.shape),(2,6))
+            x[1]+=100.
+            torch.testing.assert_close(out[0],model(x,x)[0])
+
 if __name__=="__main__": unittest.main(verbosity=2)
