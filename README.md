@@ -1,5 +1,11 @@
 # dog-and-arm：M1＋Piper H 腿臂协同控制
 
+## 2026-12-14 · IROS 开门复核与 D007 设计
+
+[研究结论](reports/iros_20261214/README.md) · [逐案失效与视频](reports/iros_20261214/diagnosis.md) · [下一轮设计](reports/iros_20261214/D007.md) · [资产恢复](reports/iros_20261214/evidence.md) · [日报](logs/daily/2026-12-14.md)
+
+D005 Refined 仍作保守基线。D006 主组清洁整程 21/24，交叉组 14/24 同时出现 8 次救回和 6 次退化。新复算发现受力信号有更早区分轻载的可能，下一轮优先验证抓持初值和分阶段姿态反馈。现有证据限仿真，D007 未启动。长期 [MM11](CURRENT_MM11.md) 另行验收。
+
 ## 2026-12-12 · D006 力觉 Transformer 与机身姿态
 
 [实验、代码和复核](reports/iros_d006_review/README.md) · [每日工作记录](logs/daily/2026-12-12.md)

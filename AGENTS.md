@@ -1,5 +1,11 @@
 # dog-and-arm 项目指令
 
+## 2026-12-14 · IROS 开门复核与 D007 设计
+
+[研究结论](reports/iros_20261214/README.md) · [逐案失效与视频](reports/iros_20261214/diagnosis.md) · [下一轮设计](reports/iros_20261214/D007.md) · [资产恢复](reports/iros_20261214/evidence.md) · [日报](logs/daily/2026-12-14.md)
+
+D004–D006 已结束，按各自回执为 252、410、296 项。D007 尚为设计，未绑定真实任务或派发。先查现有任务和在用资源，不干扰 D54 上的既有任务。IROS 仿真开发与 MM11 单独计分。旧迁移以 542 组完整回执和两个预发布索引为准，勿重复归档。
+
 ## D006 · 估力、机身姿态和高阻长行程开门
 
 以[第七版研究决策](reports/iros_d006_review/研究决策.md)、[执行复核](reports/iros_d006_review/README.md)、[工作日志](logs/daily/2026-12-12.md)和 D54 的实时记录为准。运行根 /root/autodl-tmp/iros-d006-20261212。执行端维护独立结果分支，规划端只读审核并维护 main 日志。检查已有任务、来源和冻结身份，禁止重复发令。仅仿真，保留旧记录。
