@@ -1,5 +1,7 @@
 # 腿臂协同控制项目逐日工作日志
 
+[12 月 14 日复核和恢复修复](logs/daily/2026-12-14.md) · [12 月 13 日迁移结算](logs/daily/2026-12-13.md)
+
 ## 2026-12-12 · 犬臂开门与 IROS 开发
 
 [12 月 12 日详记](logs/daily/2026-12-12.md) · [12 月 11 日结算与错误修订](logs/daily/2026-12-11.md) · [11 月 15 日起的逐日索引](logs/daily/history.md) · [工作总表](logs/DAILY_PROGRESS.md) · [IROS 研究复核](reports/iros_20261212/README.md)
