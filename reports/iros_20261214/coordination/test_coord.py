@@ -14,4 +14,12 @@ class Protocol(unittest.TestCase):
         self.assertGreater(external(s,"reverse",cut+100),0)
         self.assertEqual(external(s,"sustain",cut+5000),0)
 
+    def test_base_acceleration_is_not_external_load(self):
+        from sense import dynamics_force
+        j=np.c_[np.eye(3),np.zeros((3,3))]
+        acc=np.arange(6.)+1.
+        # First two coordinates include inertia and actuator torques with no external contact.
+        f=dynamics_force(j,acc,np.full(6,2.),np.ones(6),acc+1.-[0.,0.,3.,0.,0.,0.])
+        np.testing.assert_allclose(f,[0.,0.,3.],atol=.001)
+
 if __name__=="__main__": unittest.main(verbosity=2)
