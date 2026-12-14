@@ -1,5 +1,7 @@
 # dog-and-arm 项目指令
 
+项目正式成果与阶段性进展，包括理论稿、算法设计、验证证据及日志，应及时提交并推送到本仓库，核实远端。研究任务只做理论时不由发布流程启动仿真或训练。
+
 ## 2026-12-14 · IROS 80% 与长期 SMV 20%
 
 [研究方向与工作分配](reports/iros_20261214/load_response/README.md) · [七项算法和联合控制](reports/iros_20261214/load_response/algorithms.md) · [域随机化](reports/iros_20261214/load_response/protocol.md) · [当日日志](logs/daily/2026-12-14.md)
