@@ -46,4 +46,18 @@ class Protocol(unittest.TestCase):
         z.j[0,:]=0
         self.assertEqual(corridor(z,np.array([1.,0,0]),np.array([0.,1.,0.])).forward,0.)
 
+    def test_motion_and_compliance(self):
+        from impedance import Admittance,blend
+        a=Admittance()
+        for _ in range(15):
+            a.advance(np.array([-2.,0,0]),np.array([1.,0,0]),.003,True)
+        self.assertGreater(a.progress,0)
+        before=a.progress
+        a.advance(np.zeros(3),np.array([1.,0,0]),.06,True)
+        self.assertLess(a.progress,before)
+        self.assertGreaterEqual(a.energy,0)
+        s=blend(np.array([1.,0,0]),np.array([0.,1.,0.]),.5,np.eye(3)*.4)
+        self.assertTrue(np.linalg.eigvalsh(s).min()>=-1e-9 and np.linalg.eigvalsh(s).max()<=1.00001)
+        self.assertGreater(s[1,1],s[0,0])
+
 if __name__=="__main__": unittest.main(verbosity=2)
