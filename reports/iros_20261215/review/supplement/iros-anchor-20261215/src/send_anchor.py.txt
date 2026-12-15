@@ -1,0 +1,64 @@
+"""One-time publication of an already stopped diagnostic. No simulation imports."""
+import os,hashlib,subprocess as sp, json,datetime,collections,re
+from pathlib import Path as P
+import numpy as np
+root=P.cwd()
+old=root.parent/'iros-coord-20261214-2026'
+assert root.name=='iros-anchor-20261215' and (root/'HOLD').exists()
+assert not json.load(open('status.json'))['active'] and P('logs/anchor.exit').read_text().strip()=='0'
+def git(*a,b=None):
+ return sp.check_output(['git','-c','pack.threads=1','-C',str(old/'ledger.git'),*a],input=b,env=dict(os.environ,GIT_INDEX_FILE=str(root/'results.index'),GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0'))
+parent='b2c40e41c31c3b412bd34fbaa1a1b864c5661aa2'
+branch='refs/heads/codex/iros-follow-20261215'
+def head():return git('ls-remote','origin',branch).split()[0].decode()
+assert head()==parent
+git('read-tree',parent)
+out='reports/iros_20261215/anchor/'
+changes={}
+table=[]
+refs={}
+for f in sorted(P('receipts').glob('*.json')):
+ r=json.loads(f.read_bytes())
+ k=f.stem
+ assert k==r['id'] and re.fullmatch('[A-Za-z0-9_-]+',k)
+ changes[out+str(f)]=f.read_bytes()
+ for kind in ('snapshots','films'):
+  p=P(kind)/(k+'.npz')
+  with np.load(p,allow_pickle=False) as z:
+   raw=z['x'].tobytes()+z['door'].tobytes() if kind=='snapshots' else z['sample'].tobytes()
+  digest=hashlib.sha256(raw).hexdigest()
+  assert digest==r['trace_sha' if kind=='snapshots' else 'physical_sha']
+  if (kind,digest) not in refs:
+   if kind=='snapshots' and r['group']=='park' and r['domain']=='both':
+    src=next((old/'receipts').glob('transfer'+k[len('park'):] +'.json'))
+    assert json.loads(src.read_bytes())['trace_sha']==digest
+    refs[kind,digest]='reports/iros_20261214/coordination/traces/'+src.stem+'.npz'
+   else:
+    refs[kind,digest]=out+str(p)
+    changes[out+str(p)]=p.read_bytes()
+ table.append([k,r['pass_strict'],r['failure'],r['steps'],refs['snapshots',r['trace_sha']],refs['films',r['physical_sha']]])
+assert len(table)==4
+for f in [P('src/anchor.py'),P('src/anchor.sh'),P('status.json'),P('delivery/anchor.check.json'),P('delivery/anchor.plan.json')]:
+ changes[out+str(f)]=f.read_bytes()
+changes[out+'index.json']=json.dumps(dict(state='finished',columns=['id','pass','failure','steps','x_door_npz','motion_npz'],rows=table),indent=1).encode()
+note='''# 纵向跟踪起点归零
+同一 grip 前缀和移动评判轨迹，仅在轮速控制器内部改变纵向跟踪的参考起点。无学习。前缀四条配对，保留全部失败。'''
+changes[out+'README.md']=note.encode()
+log='logs/daily/2026-12-15.md'
+changes[log]=git('show',parent+':'+log)+('\n\n'+note+'\n'+'\n'.join('- '+str(row[:4]) for row in table)+'\n').encode()
+idx=b''
+for k,b in changes.items():
+ assert len(b)<5000000
+ h=git('hash-object','-w','--stdin',b=b).strip()
+ assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h.decode()
+ idx+=b'100644 '+h+b'\t'+k.encode()+b'\0'
+git('update-index','-z','--index-info',b=idx)
+tree=git('write-tree','--missing-ok').strip().decode()
+commit=git('commit-tree',tree,'-p',parent,'-m','保存纵向跟踪起点的单因素诊断与四条同态回执').decode().strip()
+P('follow.commit').write_text(commit)
+print('staged',commit,len(changes),flush=True)
+git('push','origin',commit+':'+branch)
+assert head()==commit
+print('verified',commit)
+
+

@@ -1,0 +1,62 @@
+"""One-time publication of an already stopped diagnostic. No simulation imports."""
+import os,hashlib,subprocess as sp, json,datetime,collections,re
+from pathlib import Path as P
+import numpy as np
+root=P.cwd()
+old=root.parent/'iros-coord-20261214-2026'
+assert root.name=='iros-follow-20261215' and (root/'HOLD').exists()
+assert not json.load(open('status.json'))['active'] and P('logs/follow.exit').read_text().strip()=='0' and P('logs/lead35b.exit').read_text().strip()=='0'
+def git(*a,b=None):
+ return sp.check_output(['git','-c','pack.threads=1','-C',str(old/'ledger.git'),*a],input=b,env=dict(os.environ,GIT_INDEX_FILE=str(root/'results.index'),GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0'))
+parent='cfce7c62e5b7ada2cf53b0f2cc0b4a22f7a34ec1'
+branch='refs/heads/codex/iros-follow-20261215'
+def head():return git('ls-remote','origin',branch).split()[0].decode()
+assert head()==parent
+git('read-tree',parent)
+out='reports/iros_20261215/follow/'
+changes={}
+table=[]
+refs={}
+for f in sorted(P('receipts').glob('*.json')):
+ r=json.loads(f.read_bytes())
+ k=f.stem
+ assert k==r['id'] and re.fullmatch('[A-Za-z0-9_-]+',k)
+ changes[out+str(f)]=f.read_bytes()
+ for kind in ('snapshots','films'):
+  p=P(kind)/(k+'.npz')
+  with np.load(p,allow_pickle=False) as z:
+   raw=z['x'].tobytes()+z['door'].tobytes() if kind=='snapshots' else z['sample'].tobytes()
+  digest=hashlib.sha256(raw).hexdigest()
+  assert digest==r['trace_sha' if kind=='snapshots' else 'physical_sha']
+  if (kind,digest) not in refs:
+   if kind=='snapshots' and r['group']=='park' and r['domain']=='both':
+    src=next((old/'receipts').glob('transfer'+k[len('park'):] +'.json'))
+    assert json.loads(src.read_bytes())['trace_sha']==digest
+    refs[kind,digest]='reports/iros_20261214/coordination/traces/'+src.stem+'.npz'
+   else:
+    refs[kind,digest]=out+str(p)
+    changes[out+str(p)]=p.read_bytes()
+ table.append([k,r['pass_strict'],r['failure'],r['steps'],refs['snapshots',r['trace_sha']],refs['films',r['physical_sha']]])
+assert len(table)==22
+for f in [P('src/follow.py'),P('src/lead_check.py'),P('src/follow.sh'),P('src/engine.py'),P('src/experiment.py'),P('src/sense.py'),P('src/pool54.py'),P('src/follow_audit.py'),P('src/baseline_geometry.py'),P('status.json'),P('delivery/done.json'),P('delivery/lead35.check.json'),*P('delivery').glob('*.plan.json')]:
+ changes[out+str(f)]=f.read_bytes()
+changes[out+'index.json']=json.dumps(dict(state='finished',columns=['id','pass','failure','steps','x_door_npz','motion_npz'],rows=table),indent=1).encode()
+note='''# M1 / Piper H · 已结算，无学习
+2026-12-15 下午。D54，MuJoCo 3.3.0。训练 HOLD。先核原站、移动加调姿、单独轮动、单独调姿，4×4 次。每组 3/4，90 号均因抓偏越界失败。0.35° 事后前视核查六例，只有名义两例完成。每组开启前摘要已核对。移动组相对移动参考算漂移，不作独立效应声明。
+见 index.json。films 每 20 ms 存步号、32 个 qpos、23 个 ctrl、4 轮法向力、双指法向力、门合力 xyz、开启标记、车身纵向参考、腿姿权重、双指同时接触。snapshots 为旧 COORD 数组格式。相同数组按哈希复用。原站无扰动三份另见 main 的 reference 目录。主线 reports/iros_20261215/baseline.md 负责汇报和复核。此分支只存结果，旧指令不启动。'''
+changes[out+'README.md']=note.encode()
+changes['logs/daily/2026-12-15.md']=(note+'\n\n'+'\n'.join('- '+str(row[:4]) for row in table)+'\n').encode()
+idx=b''
+for k,b in changes.items():
+ assert len(b)<5000000
+ h=git('hash-object','-w','--stdin',b=b).strip()
+ assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h.decode()
+ idx+=b'100644 '+h+b'\t'+k.encode()+b'\0'
+git('update-index','-z','--index-info',b=idx)
+tree=git('write-tree','--missing-ok').strip().decode()
+commit=git('commit-tree',tree,'-p',parent,'-m','保存 16 次非学习控制对照和 6 次领先角诊断的逐案回执及实发数组').decode().strip()
+P('follow.commit').write_text(commit)
+print('staged',commit,len(changes),flush=True)
+git('push','origin',commit+':'+branch)
+assert head()==commit
+print('verified',commit)

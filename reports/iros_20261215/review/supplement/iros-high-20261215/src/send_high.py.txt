@@ -1,0 +1,78 @@
+"""Publish only settled P6 evidence with P6 trajectory hash checks."""
+import os,hashlib,subprocess as sp,json,re,sys
+from pathlib import Path as P
+import numpy as np
+root=P.cwd();assert root.name=='iros-high-20261215'
+old=root.parent/'iros-coord-20261214-2026'
+def git(*a,b=None):
+ return sp.check_output(['git','-c','pack.threads=1','-C',str(old/'ledger.git'),*a],input=b,env=dict(os.environ,GIT_INDEX_FILE=str(root/'results.index'),GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0'))
+
+branch='refs/heads/codex/iros-high-20261215'
+def head():return git('ls-remote','origin',branch).split()[0].decode()
+parent=P('verified.head').read_text() if P('verified.head').exists() else '3a4a365883e35f0d92296decbbd33a9b497bfc30'
+assert parent==head()
+git('read-tree',parent)
+out='reports/iros_20261215/high/'
+changes={};table=[];refs={};stages=[];items=[]
+for stage in sys.argv[1:]:
+    spec=P('delivery/'+stage+'.plan.json')
+    desc=P('delivery/'+stage+'.checked.json')
+    p=json.loads(spec.read_bytes());a=json.loads(desc.read_bytes())
+    for file,h in p['sources'].items():
+        assert hashlib.sha256(P(file).read_bytes()).hexdigest()==h
+        if file.startswith('src/'):changes[out+file]=P(file).read_bytes()
+    changes[out+'run/'+spec.name]=spec.read_bytes()
+    changes[out+'run/'+desc.name]=desc.read_bytes()
+    assert len(a['summary'])==len(p['jobs'])
+    for r in json.loads(P('delivery/'+stage+'.json').read_bytes())['rows']:
+        k=r['id']
+        assert k in a['summary'] and r['build']==p['build'] and r['case'] in p['jobs'] and re.fullmatch('[A-Za-z0-9_-]+',k)
+        items.append(k)
+    stages.append(stage)
+assert len(set(items))==len(items)
+for item in json.loads(git('show',parent+':reports/iros_20261215/pull90/index.json'))['rows']:
+    r=json.loads((root.parent/'iros-pull90-20261215'/'receipts'/(item[0]+'.json')).read_bytes())
+    refs['snapshots',r['trace_sha']]=item[4]
+    refs['films',r['physical_sha']]=item[5]
+for k in items:
+ f=P('receipts')/(k+'.json');r=json.loads(f.read_bytes());assert r['id']==k
+ changes[out+str(f)]=f.read_bytes()
+ for kind in ('snapshots','films'):
+  p=P(kind)/(k+'.npz')
+  with np.load(p,allow_pickle=False) as z:
+   raw=z['x'].tobytes()+z['door'].tobytes() if kind=='snapshots' else z['sample'].tobytes()
+  digest=hashlib.sha256(raw).hexdigest()
+  assert digest==r['trace_sha' if kind=='snapshots' else 'physical_sha']
+  if (kind,digest) not in refs:
+    refs[kind,digest]=out+str(p)
+    changes[out+str(p)]=p.read_bytes()
+ table.append([k,r['pass_strict'],r['failure'],r['steps'],refs['snapshots',r['trace_sha']],refs['films',r['physical_sha']]])
+changes[out+'index.json']=json.dumps(dict(stages=stages,columns=['id','pass','failure','steps','x_door_npz','motion_npz'],rows=table),indent=1).encode()
+note='''# 第一步，高阻拉门原始仿真
+
+仅存已结算的物理测试，未做模型训练。复用源 cfce7c62 下的 COORD 和 P6-DR01，原站及移动参照用 52a0abf0。按 index.json 中两列路径读取 NPZ，内容相同的数组只存一次。按 run 中的 stage 和控制选项分组，不能把开发变体当独立样本。详细分析看主分支的 reports/iros_20261215/high.md。'''
+changes[out+'README.md']=note.encode()
+log='logs/daily/2026-12-15.md'
+prior=git('show',parent+':'+log)
+changes[log]=prior+('\n\n## 高阻固定控制原始记录，累计 '+str(len(table))+' 条\n\n本批 '+', '.join(stages)+'。输入 '+parent+'。同数组按摘要复用。\n'+'\n'.join('- '+str(row[:4]) for row in table if row[0] not in prior.decode())+'\n').encode()
+idx=b''
+for k,b in changes.items():
+ assert len(b)<5000000
+ h=git('hash-object','-w','--stdin',b=b).strip()
+ assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h.decode()
+ idx+=b'100644 '+h+b'\t'+k.encode()+b'\0'
+git('update-index','-z','--index-info',b=idx)
+tree=git('write-tree','--missing-ok').strip().decode()
+commit=git('commit-tree',tree,'-p',parent,'-m','提交固定拉门基线逐案原始证据').decode().strip()
+P('high.commit').write_text(commit)
+print('staged',commit,len(changes),flush=True)
+git('push','origin',commit+':'+branch)
+assert head()==commit
+P('verified.head').write_text(commit)
+print('verified',commit,len(table))
+
+
+
+
+
+

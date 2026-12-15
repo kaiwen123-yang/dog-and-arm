@@ -1,0 +1,62 @@
+"""One-time publication of an already stopped diagnostic. No simulation imports."""
+import os,hashlib,subprocess as sp, json,datetime,collections,re
+from pathlib import Path as P
+import numpy as np
+root=P.cwd()
+old=root.parent/'iros-coord-20261214-2026'
+assert root.name=='iros-causal-20261215' and (root/'HOLD').exists()
+assert not json.load(open('status.json'))['active'] and P('logs/matched.exit').read_text().strip()=='143'
+def git(*a,b=None):
+ return sp.check_output(['git','-c','pack.threads=1','-C',str(old/'ledger.git'),*a],input=b,env=dict(os.environ,GIT_INDEX_FILE=str(root/'results.index'),GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0'))
+parent='cfce7c62e5b7ada2cf53b0f2cc0b4a22f7a34ec1'
+branch='refs/heads/codex/iros-causal-20261215'
+def head():return git('ls-remote','origin',branch).split()[0].decode()
+assert head()==parent
+git('read-tree',parent)
+out='reports/iros_20261215/stopped/'
+changes={}
+table=[]
+refs={}
+for f in sorted(P('receipts').glob('*.json')):
+ r=json.loads(f.read_bytes())
+ k=f.stem
+ assert k==r['id'] and re.fullmatch('[A-Za-z0-9_-]+',k)
+ changes[out+str(f)]=f.read_bytes()
+ for kind in ('snapshots','films'):
+  p=P(kind)/(k+'.npz')
+  with np.load(p,allow_pickle=False) as z:
+   raw=z['x'].tobytes()+z['door'].tobytes() if kind=='snapshots' else z['sample'].tobytes()
+  digest=hashlib.sha256(raw).hexdigest()
+  assert digest==r['trace_sha' if kind=='snapshots' else 'physical_sha']
+  if (kind,digest) not in refs:
+   if kind=='snapshots' and r['group']=='replay':
+    src=next((old/'receipts').glob('*'+k[len('replay'):] +'.json'))
+    assert json.loads(src.read_bytes())['trace_sha']==digest
+    refs[kind,digest]='reports/iros_20261214/coordination/traces/'+src.stem+'.npz'
+   else:
+    refs[kind,digest]=out+str(p)
+    changes[out+str(p)]=p.read_bytes()
+ table.append([k,r['pass_strict'],r['failure'],r['steps'],refs['snapshots',r['trace_sha']],refs['films',r['physical_sha']]])
+assert len(table)==37
+for f in [P('src/matched.py'),P('src/run.sh'),P('status.json'),P('delivery/verified.json'),*P('delivery').glob('*.plan.json')]:
+ changes[out+str(f)]=f.read_bytes()
+changes[out+'index.json']=json.dumps(dict(state='HOLD',columns=['id','pass','failure','steps','x_door_npz','motion_npz'],rows=table),indent=1).encode()
+note="""# 12 月 15 日 · 已暂停
+只保留已发出的 37 条开发仿真。没有训练。四次基线一致、六次原样复演的物理摘要核对通过。拉门 27 条仅 91 号无载的三法完成。11:14:41 停止签发，11:14:55 在途完成。其余 117 条未运行。调度器空闲后人工终止。不要自动重启。
+索引按数组内容复用同一份 NPZ。films 下 sample 为每 20 ms 的物理步号、32 个 qpos、23 个 ctrl、四轮法向载荷、双指法向载荷、门净力 xyz。主线保存运动学分析和方法说明。"""
+changes[out+'README.md']=note.encode()
+changes['logs/daily/2026-12-15.md']=(note+'\n\n'+'\n'.join('- '+str(row[:4]) for row in table)+'\n').encode()
+idx=b''
+for k,b in changes.items():
+ assert len(b)<5000000
+ h=git('hash-object','-w','--stdin',b=b).strip()
+ assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h.decode()
+ idx+=b'100644 '+h+b'\t'+k.encode()+b'\0'
+git('update-index','-z','--index-info',b=idx)
+tree=git('write-tree','--missing-ok').strip().decode()
+commit=git('commit-tree',tree,'-p',parent,'-m','存入已停队列的 37 个逐案回执与去重观测，禁止自动续跑').decode().strip()
+P('stopped.commit').write_text(commit)
+print('staged',commit,len(changes),flush=True)
+git('push','origin',commit+':'+branch)
+assert head()==commit
+print('verified',commit)
