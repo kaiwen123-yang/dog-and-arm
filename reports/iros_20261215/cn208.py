@@ -1,0 +1,79 @@
+"""Presentation layer for the matched OPEN-phase comparison, no simulation."""
+from pathlib import Path
+import sys
+from PIL import Image,ImageFont,ImageDraw
+strings=[
+'208 号拉门     /     同一起点，目标 60°','A   同款手臂控制，保留驻车','B   同款手臂控制，配合退车','前后对照    ·    机身与机械臂同步运动',
+'抓紧把手','开门','保持','释放','撤臂','放手后保持','收臂','退车','最终停车','开启超时，已停止','整程通过',
+'门角','机身纵向位移','夹爪中心与把手距离','双指接触','门净力','双指接触中','未同时接触','画面暂停在最后记录的位姿',
+'驻车在 43.69° 超时','新方案完成保持、释放和退车','抓住把手后开始计时。下方近景跟随夹爪，负位移表示后退。',
+'左侧保持原站，右侧正在退车。双方使用相同的腕姿和夹持规则。','左侧推进变慢，右侧继续拉门。请对照门角和机身纵向位移。',
+'观察双指释放、撤臂和退车。放手后距离增大属于正常动作。','驻车在开启 55 秒后超时，联动版本完成所有 13 个阶段。',
+'仿真记录   /   5 倍速   /   相同抓持前缀   /   物理判据每 2 ms 检查   /   画面按 20 ms 姿态记录抽帧',
+'随动','原站','对齐至首个开启样本','联动已完成','停止']
+def atlas(fontpath):
+    img=Image.new('L',(1250,len(strings)*38))
+    for j,t in enumerate(strings):
+        font=ImageFont.truetype(fontpath,22 if j in (0,1,2) or 24<=j<=28 else 17)
+        ImageDraw.Draw(img).text((2,j*38+19),t,font=font,fill=255,anchor='lm')
+    img.save('cn208-text.png')
+if sys.argv[1]=='labels':
+    atlas(sys.argv[2])
+    raise SystemExit
+import pull90_video as v
+maps=Image.open(Path(__file__).with_name('cn208-text.png')).convert('L')
+def put(im,j,x,y,c=v.WHITE,right=False):
+    b=maps.crop((0,j*38,1250,(j+1)*38))
+    b=b.crop((0,0,b.getbbox()[2],38))
+    im.paste(c,(x-b.width if right else x,y-19,x if right else x+b.width,y+19),b)
+def panel(board,draw,film,pose,j,tick,frozen):
+    x=16+j*624; r=film.r
+    c=v.COLORS[j]; passed=r['pass_strict']
+    tone=(v.GOOD if passed else v.STOP) if frozen else c
+    draw.rounded_rectangle((x,65,x+607,672),10,fill=v.PANEL)
+    put(board,1+j,x+12,88,c)
+    ph={'OPEN':5,'HOLD':6,'RELEASE':7,'RETREAT ARM':8,'POST RELEASE HOLD':9,'STOW':10,'RETREAT BASE':11,'FINAL':12}
+    k=ph.get(pose['phase'],4)
+    put(board,(14 if passed else 13) if frozen else k,x+595,88,tone,True)
+    board.paste(pose['wide'],(x,111))
+    if frozen:
+        draw.rectangle((x,111,x+607,450),outline=tone,width=3)
+        draw.rounded_rectangle((x+12,121,x+270,157),5,fill=v.BG)
+        put(board,23 if not passed else 24,x+19,139,tone)
+    put(board,15,x+12,473,v.MUTED)
+    v.text(draw,x+74,473,'%5.2f°'%pose['angle'],24,c,True,True)
+    draw.rounded_rectangle((x+180,468,x+515,478),4,fill=v.TRACK)
+    draw.rectangle((x+180,468,x+180+int(335*min(1,max(0.,pose['angle']/60))),478),fill=c)
+    v.text(draw,x+591,473,'60°',18,v.MUTED,True,right=True)
+    board.paste(pose['detail'],(x+10,495))
+    for l,(key,value) in enumerate([(16,'%+.1f mm'%pose['long_mm']),(17,'%.3f mm'%pose['gap']),(18,None),(19,'%.2f N'%pose['load'])]):
+        y=508+36*l
+        put(board,key,x+273,y,v.MUTED)
+        if value:v.text(draw,x+592,y,value,20,c if l==0 else v.WHITE,True,True,right=True)
+        else:put(board,20 if pose['both'] else 21,x+592,y,v.GOOD if pose['both'] else v.MUTED,True)
+    if frozen:put(board,22,x+12,655,tone)
+    else:v.text(draw,x+12,655,'T %+.2f s   /   M1 + Piper H   /   MuJoCo 3.3.0'%((pose['i']-film.zero)*.02),15,c,mono=True)
+    if not j:
+        draw.rectangle((0,0,966,49),fill=v.BG)
+        put(board,0,16,27)
+        put(board,3,530,27,v.GOOD)
+def frames(*a,**kw):
+    for board,shot,last in baseframes(*a,**kw):
+        yield board,shot,last
+# Set the shared footer only after both sides have rendered.
+baseframes=v.frames
+def framepanel(board,draw,film,pose,j,tick,frozen):
+    panel(board,draw,film,pose,j,tick,frozen)
+    v.clock=tick*.02
+def labelled(*a,**kw):
+    for b,shot,last in baseframes(*a,**kw):
+        ImageDraw.Draw(b).rectangle((0,675,1263,733),fill=v.BG)
+        t=v.clock
+        put(b,25 if t<5 else 26 if t<16 else 27 if t<39.88 else 28 if t<55.02 else 29,16,691)
+        put(b,30,16,719,v.MUTED)
+        yield b,shot,last
+v.frames=labelled
+v.panel=framepanel
+v.main()
+
+
