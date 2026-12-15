@@ -1,4 +1,6 @@
-**2026-12-15 · 已按用户要求暂停训练和新仿真。当前只做研究梳理。**
+**[先读当前研究决定与交接](CURRENT_RESEARCH.md) · 训练和新仿真暂停。**
+
+2026-12-15 · 当前仅做研究梳理。
 
 [机身与机械臂怎样共同开门](reports/iros_20261215/coordination.md) · [项目全史、数据、文献与暂停记录](reports/iros_20261215/README.md) · [已停止的逐案索引](https://github.com/kaiwen123-yang/dog-and-arm/blob/ed4a53e1918b58ccc4fe9fba458c7bd4c01e7b70/reports/iros_20261215/stopped/index.json)
 
