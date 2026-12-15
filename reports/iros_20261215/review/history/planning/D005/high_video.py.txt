@@ -1,0 +1,7 @@
+from register import register
+jobs={}
+base=dict(worker='movie5.py',pair='j09_00:J09',parts=8)
+names=[f'highfilm_{n}' for n in range(8)]
+for n,k in enumerate(names):jobs[k]=dict(base,part=n,needs=['j09_00'],priority=14)
+jobs['highfilm']=dict(base,segments=names,needs=names,priority=8)
+register('19video',jobs,[],'Pull15 diagnostic J09 from zero at 3.2 Nm against unchanged K. Use actual motion at original speed. No new dynamics.')

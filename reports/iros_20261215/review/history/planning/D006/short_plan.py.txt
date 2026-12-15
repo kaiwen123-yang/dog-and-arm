@@ -1,0 +1,18 @@
+from wave import *
+def short(id,mm=8.,remaining=57,length=16):
+ return dict(previous['pull15'],id=id,mm=mm,remaining=remaining,length=length)
+def j(src,items,pre=None,w=1,build_prefix=False,priority=12):
+ z=spec(src,items,pre,w,priority=priority)
+ if build_prefix:z['mode']='fork'
+ z['worker']='short_run.py'
+ return z
+def issue(name,tasks,note):
+ submit(name,tasks,note,['short6.py'])
+if __name__=='__main__':
+ items=[short('pull8'),short('pull6',6.,57,12),short('later',9.,47,14),short('earlier',6.,72,20)]
+ jobs={}
+ for i in [8,12,20,16]:
+  jobs[f'short{i}']=j(dict(index=i,load='hi'),items,w=2,build_prefix=True)
+ for i in [0,9]:
+  jobs[f'short{i}']=j(i,items,'D005:entry%02d'%i,w=2)
+ issue('25short',jobs,'Independent appendix. Transfer only measured terminal relief into the frozen 15 degree strategy. Compare initial two high successes and old D005 08/12/16/20 high failures or successes. Four shared settings by remaining nominal ticks, physical ramp duration. Rank by gains vs previous, loss, new violations then declared order. No D006 new-panel selection. Evaluate low and middle regression separately.')

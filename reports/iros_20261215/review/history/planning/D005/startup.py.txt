@@ -1,0 +1,8 @@
+from register import register
+tasks={}
+for s in ('pull','push'):
+ for variant in ('idle','vx','yaw','height','pitch','combined'):
+  name='body_'+s+'_'+variant
+  tasks[name]=dict(worker='body_run.py',needs=[] if variant=='idle' else ['body_'+s+'_idle'])
+tasks['body_gate']=dict(worker='body_run.py',needs=list(tasks))
+register('01body',tasks,['body_control.py'],'No-contact paired wheel, leg, attitude limits; original judge held at station, not E12.')

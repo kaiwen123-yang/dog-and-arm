@@ -1,0 +1,13 @@
+from timing_plan import *
+from register import E
+def main():
+ s=json.loads((E/'status.json').read_bytes())
+ for i in range(3,9):
+  rows=s['results'][f'timing{i:02}']['rows']
+  assert rows[0]['id']=='adaptive' and rows[0]['clean_full'] and not rows[0]['violations']
+ tasks={}
+ for i in (57,61):
+  for l in ('hi','mid','lo'):
+   tasks[f'relief{i}_{l}']=stamp(dict(index=i,load=l),[pitch('prior'),*approaches()])
+ schedule('29timingnew',tasks,'Two additional disjoint pull25 development roots. The 342 nominal index, displacement-based lead, fixed six-cycle lead and the identical lead rule fed by convolution. All from zero. Hold all gains and switch definitions. No further selection.')
+if __name__=='__main__':main()

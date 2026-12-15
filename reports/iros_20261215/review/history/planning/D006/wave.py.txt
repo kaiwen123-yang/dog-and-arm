@@ -1,0 +1,22 @@
+from register import register,E
+import json
+previous=json.loads((E.parents[1]/'IROS-D005/execution/plans/24refine.json').read_bytes())['tasks']['phase16_lo']['candidates'][1].copy()
+previous.pop('id')
+def spec(src,items,pre=None,workers=1,priority=10,needs=(),**kw):
+ x=dict(worker='n6_run.py',source=src,mode='fork' if pre else 'full',candidates=items,workers=workers,priority=priority,needs=['tx-eval','posture2_gate',*needs],require={'tx-eval':'qualified','posture2_gate':'qualified'},**kw)
+ if pre:x.update(prefix_from=pre)
+ return x
+def submit(tag,tasks,notes,files=()):
+ register(tag,tasks,['n6_source.py','posture_control.py','act6.py','tx_model.py',*files],notes)
+def prefix(i):return 'D005:'+{3:'wrist03',6:'entry06'}[i]
+def long(name,**updates):
+ cfg=dict(previous['pull15'],id=name,mode='long',sense='tx9',roll=.0025,height=-.0028,pitch=.004,rate=.76,surge=.48,ramp_at=58,ramp_ticks=43,squeeze=1.8,fade_at=196,raise_mm=2.8)
+ cfg.update(updates)
+ return cfg
+if __name__=='__main__':
+ items=[long('speed'),long('firm',extra_grip=-2.7,squeeze=2.3,rate=.85,surge=.55),
+        long('late',surge=.70,ramp_at=74,ramp_ticks=50,inward=-4.1,fade_at=211),
+        long('reverse',roll=-.0025,surge=.65,rate=.86,pre=-.68),
+        long('prior',sense='body5'),long('arm',vx=0.,wz=0.,posture='none')]
+ submit('04first',{f'first{i:02}':spec(i,items,prefix(i),workers=3) for i in (3,6)},
+        'First transfer: continuous time filtered 3-axis posture and acceleration under measured load, accelerate after startup; compare signed roll, grip, arm-only and body5 substitute. Reuse sealed D005 sources, no grading change. Full suffix.')

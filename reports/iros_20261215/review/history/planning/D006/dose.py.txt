@@ -1,0 +1,14 @@
+from wave import *
+def control(name,**updates):
+ z=dict(previous['pull15'],id=name,mode='axial',sense='body5',boost=.90,firm=1.7,fade_at=180,back=3.5,ease=260,
+        new_z=.0035,new_pitch=.0035,new_roll=.0025,d0=1.2,ds=3.2,radial=1.0)
+ z.update(updates);return z
+def job(src,items,pre=None,workers=1,**kw):
+ s=spec(src,items,pre,workers,**kw);s['worker']='drift_run.py';return s
+def emit(name,jobs,note):
+ submit(name,jobs,note,['drift6.py'])
+if __name__=='__main__':
+ items=[control('conv'),control('attn',sense='tx9'),control('clockD',sense='tx9',drift='time'),control('zeroD',sense='tx9',drift='none'),
+        control('fast',boost=1.35,firm=1.,radial=1.4),control('calm',boost=.62,firm=.5,radial=.25)]
+ emit('05axial',{f'axial{i:02}':job(i,items,prefix(i),workers=5) for i in (3,6)},
+     'Feedback uses the last completed cycle projected onto previous TCP z. Identical coefficients 0.18781047 and 0.07461221 for all models. Use D as a scheduling feature, never a safety limit. Preserve the original RZ load startup, followed by extra posture, grip, advance and late relief. Compare time only and no accumulation holding the initial TX9 observer fixed.')

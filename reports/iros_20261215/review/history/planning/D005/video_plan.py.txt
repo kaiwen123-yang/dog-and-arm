@@ -1,0 +1,8 @@
+from register import register
+jobs={}
+for i in ['05','08']:
+ base=dict(worker='movie5.py',pair='frozen'+i+':forward',parts=8)
+ names=[f'movie{i}_{n}' for n in range(8)]
+ for n,k in enumerate(names):jobs[k]=dict(base,part=n,needs=['frozen'+i],priority=13 if i=='05' else 18)
+ jobs['movie'+i]=dict(base,segments=names,needs=names,priority=9)
+register('12movies',jobs,[],'Full recorded D002 and frozen D005 matched motion; 25 fps, wall-time equivalent, no integration or additional score. Stop left at its true failure. Same external camera and local view.')

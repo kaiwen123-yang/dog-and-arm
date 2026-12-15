@@ -1,0 +1,61 @@
+from register import E,F,sha
+import subprocess as sp,json,os,collections
+code="""
+import json,hashlib
+from pathlib import Path
+def read(p):return json.loads(Path(p).read_bytes())
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+s=read('status.json');s['manager_alive']=Path('/proc/%d'%s['pid']).exists()
+s['live_pids']={k:x['pid'] for k,x in s['active'].items() if Path('/proc/%d'%x['pid']).exists()}
+s['results']={};s['registered']={p.name:sha(p) for p in Path('src').glob('*.py')}
+s['registered']['env.sh']=sha('src/env.sh')
+for k in s['complete']:
+ p=Path('jobs')/k
+ a=read(p/'result.json')
+ rec=read(Path('receipts')/(k+'.json'))
+ assert sha(p/'result.json')==rec['result_sha'] and sha(p/'issued.json')==rec['issued_sha']
+ meta=read(p/'issued.json')
+ assert sha(p/'spec.json')==meta['spec_sha'] and meta['decision_sha']==s['decision_sha']
+ r={**rec,'wave':meta['wave']}
+ for name in ('qualified','modes','max_abs_N','eligible_vx_m_s','source','mode','prefix_from','shared_steps','reused_steps','rows'):
+  if name in a:r[name]=a[name]
+ if 'rows' in a:
+  for v in r['rows']:
+   v.pop('event_log',None)
+   if 'first_failure' in v and not v['first_failure']:v.pop('first_failure')
+ s['results'][k]=r
+print(json.dumps(s))
+"""
+def remote(code):
+ return sp.check_output(['ssh','-T','-o','BatchMode=yes','d54',f'cd {F} && /root/autodl-tmp/.mm04-py312/bin/python -B -'],input=code.encode())
+def put(p,t):
+ f=p.with_suffix('.new');f.write_text(t,encoding='utf8');os.replace(f,p)
+def snap():
+ s=json.loads(remote(code));assert s['decision_sha']==sha(E.parent/'decision.json')
+ rows=s['results'];res=s['resources'];pids=s['live_pids']
+ text=['# IROS-D005 执行状态','',f"北京时间 {s['at'][:19].replace('T',' ')}。运行目录 `{F}`，tmux `{s['tmux']}`，调度 PID {s['pid']}，当前活跃工作器 {len(pids)} 个。",'',
+ f"已结算 {len(rows)} 项，新增 {s['physics_steps']:,} 个原生物理子步，新增训练更新 {s['training_updates']} 次。载入 D004 mixed 固定网络，使用三种子的输出均值。调度使用 CPU，现场总占用 {res['cpu']} / 25 核，匿名内存 {res['anon_GiB']} GiB，显卡利用率 {res['gpu'].get('percent')}%。",'',
+ '## 准入与首批','','首份老轨迹复算回执为 jobs/scan/result.json，首份原生无载回执为 jobs/body_pull_idle/result.json。无载共 86,000 步。单轴 4 mm/s 未通过，第二批 8、10、12 mm/s 均通过，部署最大 8 mm/s。姿态通过四条腿的独立目标偏置执行。六份估力权重和 24 条历史轨迹已核对，最大差 4.77×10⁻⁷ N。','',
+ '## 冻结策略的原 K 配对','', '先用已完成的 6 个控制周期估力中位数判断是否启用。选择条件为 1.10–3.35 N，最早在开门模板第 55 拍改变命令。高阻早退仍计入原分母。','',
+ '| 条件 | 任务 | 阻力 | 原 K | D005 | 早许可 | 首次命令差拍 | 带载峰力 N | TCP 最大 mm |','|---|---|---|---|---|---|---:|---:|---:|']
+ frozen=[]
+ for i in range(12):
+  k=f'frozen{i:02}'
+  if k not in rows:continue
+  r=rows[k]['rows'][0];frozen.append(r)
+  text.append(f"| {i:02} | {r['task']} | {r['load']} | {int(r['K_full'])} | {int(r['full'])} | {int(r['early'])} | {r['first_diff'] if r['first_diff'] is not None else '未变化'} | {r['loaded_peak'] or 0:.4f} | {r['max_tcp_mm'] or 0:.4f} |")
+ text+=['',f"已结算 {len(frozen)}/12，其中原 K 完成 {sum(x['K_full'] for x in frozen)}，冻结策略完成 {sum(x['full'] for x in frozen)}。"]
+ if (E/'progress.md').exists():text+=['',(E/'progress.md').read_text(encoding='utf8')]
+ if (E/'commit.txt').exists():
+  h=(E/'commit.txt').read_text().strip()
+  text+=['',f"[已核验执行提交 {h[:10]}](https://github.com/kaiwen123-yang/dog-and-arm/tree/{h}/reports/iros_d005)"]
+ text+=['','## 当前工作器与核验','',', '.join(k+' '+str(v) for k,v in pids.items()) or '当前无在途工作器。','',f"待处置异常 {list(s['inspect'])}。待派发 {len(s['pending'])}，待前置 {len(s['waiting'])}。",'','```powershell',f"ssh d54 'cd {F} && cat status.json && tail -5 logs/writer.log'",'```','']
+ if s.get('terminal')=='drained' and not s['manager_alive']:
+  text[2]=f"北京时间 {s['at'][:19].replace('T',' ')} 完成。运行目录 `{F}`，原 tmux 会话 `{s['tmux']}` 和调度 PID {s['pid']} 已退出。"
+  text[4]=text[4].replace('现场总占用','结算时总占用')
+  text[10]='## 第一版 Forward 的原 K 配对'
+ put(E/'status.json',json.dumps(s,ensure_ascii=False,indent=2))
+ put(E.parent/'执行状态.md','\n'.join(text))
+ print(s['at'],s['physics_steps'],len(rows),len(pids),s['inspect'],s['waiting'])
+ return s
+if __name__=='__main__':snap()

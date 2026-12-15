@@ -1,0 +1,4 @@
+from register import register
+jobs={f'posture_{s}_{m}':dict(worker='posture_run.py') for s in ('pull','push') for m in ('height','pitch','roll','hp','hpr','whole','mirror')}
+jobs['posture_gate']=dict(worker='posture_run.py',needs=list(jobs))
+register('01posture',jobs,['posture_control.py'],'Paired no-load commissioning. Check elevation, pitch, roll and wheels in combination before expanding the actuation envelope.')

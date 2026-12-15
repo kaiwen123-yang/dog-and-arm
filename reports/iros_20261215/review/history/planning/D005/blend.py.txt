@@ -1,0 +1,20 @@
+from j09 import *
+def tune(id,**kw):
+ a=dict(J09,id=id,smooth=.00016)
+ a.update(kw)
+ return a
+def mix(i,seq,pre=None,**kw):
+ k=job(i,seq,pre,**kw)
+ k.update(worker='blend_run.py')
+ return k
+def launch(tag,tasks,notes,extra=()):
+ wave(tag,tasks,notes,extra=['high_run.py','revision_run.py','yaw_seed.py','blend_run.py',*extra])
+if __name__=='__main__':
+ tasks={}
+ for i in (0,9):
+  tasks[f'slew{i:02}']=mix(i,[tune('limited'),tune('slow',smooth=.00009)],f'entry{i:02}')
+ for i in (1,10,2,11):
+  items=[tune('p'+str(n),lt=lt,lr=lr,lz=lz,mt=mt,mr=mr,mz=mz) for n,(lt,lr,lz,mt,mr,mz) in enumerate([
+    (1.,2.,3.,1.,1.8,2.),(2.,3.,4.,1.5,2.5,3.),(0.,2.,2.,0.,2.,2.6),(4.,1.5,4.,2.,2.,3.2)])]
+  tasks[f'blend{i:02}']=mix(i,items,f'fill{i:02}')
+ launch('19blend',tasks,'J09 recovered both 3.2 Nm pull15 roots but lost both low and both medium cases. Prior five measured body5 tangential samples evaluated at ticks 12 and 47 control light and moderate corrections through smooth weights. Rate-limit independent posture at template rejoin. No true load input. Keep H3 intact.')

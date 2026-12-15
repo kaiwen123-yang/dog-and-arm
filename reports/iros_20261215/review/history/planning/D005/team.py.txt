@@ -1,0 +1,28 @@
+from steer import *
+from register import E
+import json
+def plan(name='team'):
+ v=candidate('wide',lt=5.,lr=3.,lz=4.6,mt=2.2,mr=2.7,mz=3.6)
+ u=FROZEN.copy()
+ for x in (v,u):
+  x.pop('id')
+  if name=='clock':x['sense']='clock'
+  if name=='analytic':x['sense']='analytic'
+  if name in ('arm','no_leg'):x.update(height=0.,pitch=0.)
+  if name in ('arm','no_wheel'):x.update(vx=0.,wz=0.)
+  if name=='none':x['sense']='none'
+ return dict(id=name,pull15=v,pull25=u,push='K')
+METHODS=['clock','analytic','arm','no_leg','no_wheel']
+def case(i,names,priority=10,**kw):
+ z=native_spec(i,[dict(id=n) if n=='K' else plan(n) for n in names],full=True,priority=priority)
+ z.update(worker='team_run.py',**kw)
+ return z
+def seal(name,jobs,notes):
+ launch(name,jobs,notes,extra=['steer_run.py'])
+if __name__=='__main__':
+ jobs={f'team{i:02}':case(i,['team']) for i in [0,9,1,2,10,11]}
+ for i in (0,9,1,2,10,11):
+  # Preserve identical selection criteria by using the exact same alternatives at each load.
+  z=make(i,[dict(plan(m)['pull15'],id=m) for m in [*METHODS,'none']],f'entry{i:02}' if i in (0,9) else f'fill{i:02}',priority=15)
+  jobs[f'teamcut{i:02}']=z
+ seal('19team',jobs,'Unified command-based policy. Pull15 wide had 4/4 preserved, maximum TCP 4.91 vs 4.96 for front, with high corrections gated out. Pull25 forward is unchanged and reuses its exact 6 full trials. Push retains K. Separate permission diagnostics are not substituted. Verify pull15 from zero on both old roots, plus paired removals. Require >=1 gain, no loss, no new adverse or early permit before disjoint transfer.')

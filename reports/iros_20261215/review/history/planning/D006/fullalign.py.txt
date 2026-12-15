@@ -1,0 +1,19 @@
+from align import *
+def chosen(id='hybrid',**kw):
+ base=dict(extra_ticks=20,pre_end=-48)
+ base.update(kw)
+ return setting(id,**base)
+def ablate(label):
+ update=dict(no_leg=dict(posture='none',height=0.,pitch=0.,pre_z=0.,pre_pitch=0.),
+  no_wheel=dict(pre_v=0.,vx=0.,wz=0.),arm=dict(posture='none',height=0.,pitch=0.,pre_v=0.,vx=0.,wz=0.),
+  tx9=dict(sense='tx9'),conv=dict(axial_observer='body5'),clock=dict(sense='clock',axial_observer='clock',drift='time',scheduled_pose=True),
+  analytic=dict(sense='analytic',axial_observer='analytic'),time=dict(drift='time'),fixed=dict(scheduled_pose=True),
+  zeroD=dict(drift='none'),no_trim=dict(pre_v=0.))
+ return chosen(label,**update[label])
+if __name__=='__main__':
+ tasks={f'aligned{i:02}':unit(i,[chosen()],priority=1) for i in range(3,9)}
+ for i in (6,7,8):
+  tasks[f'pitch{i:02}']=unit(i,[chosen('pitch',pre_end=-30,pre_z=-.0016,pre_pitch=.0023)],priority=5)
+ for label in ['arm','no_wheel','no_leg','fixed','time','zeroD','tx9','conv','analytic','clock']:
+  tasks['remove06_'+label]=unit(6,[ablate(label)],priority=7)
+ publish('18aligned',tasks,'v48 full six-condition validation. One trim rule from measured XY before grip; 20 additional stable samples, light-load bypass, common reaction and displacement controller. Priority v48 by same-source normalized maximum and no additional posture before grip. Contrast with positive-side pre-pitch and isolated removals. No-trim outcomes reuse the existing gated rows. Pure clock uses the original time reference and combined deterministic actuator demand.')

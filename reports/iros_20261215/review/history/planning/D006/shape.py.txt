@@ -1,0 +1,15 @@
+from wave import *
+def shape(name,**updates):
+ a=dict(previous['pull15'],id=name,mode='axial',sense='body5',boost=0.,firm=0.,back=0.,ease=256,
+        new_z=0.,new_pitch=0.,new_roll=0.,d0=1.1,ds=3.1,radial=0.,start=91,window=42)
+ a.update(updates);return a
+def job(src,items,pre=None,workers=1,**kw):
+ s=spec(src,items,pre,workers,**kw);s['worker']='shape_run.py';return s
+def emit(tag,jobs,note,extra=()):submit(tag,jobs,note,['shape6.py',*extra])
+if __name__=='__main__':
+ a=[shape('steady',boost=.55),shape('surge',boost=1.1),shape('sprint',boost=1.6,window=58),shape('relief',back=6.,ease=185),
+    shape('grip',firm=3.),shape('posture',new_z=.004,new_pitch=.003,new_roll=.0025),
+    shape('plus',boost=.9,firm=.5,new_z=.004,new_pitch=.003,new_roll=.0025,radial=1.,up=1.),
+    shape('minus',boost=.9,firm=.5,new_z=.004,new_pitch=.003,new_roll=.0025,radial=-1.,up=1.)]
+ emit('06sustain',{f'stay{i:02}':job(i,a,prefix(i),workers=5) for i in (3,6)},
+ 'Use original D005 limited startup through t91. Compare independent acceleration, grip, relief, active posture and sign-paired additional radial targets in the IK call. Coefficients fixed and prior-cycle update. Verify actual first divergence vs D005.')

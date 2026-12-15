@@ -1,0 +1,12 @@
+from load_plan import *
+def options():
+ z=dict(new_z=.0044,new_pitch=.003,new_roll=.0025)
+ return [entry('post',**z),entry('retain',carry=.65,**z),entry('fixed',posture='fixed',carry=.65,**z),
+  entry('contract',new_z=-.0014,new_pitch=-.005,new_roll=-.0025,carry=.65),
+  entry('transfer',new_z=.002,new_pitch=.002,new_roll=.0018,carry=.65),
+  entry('clock',carry=.65,**z,drift='time')]
+if __name__=='__main__':
+ tasks={f'keep{i:02}':run(i,options(),prefix(i),workers=5) for i in (3,6)}
+ for i in range(3,9):
+  tasks[f'gated{i:02}']=run(i,[entry('delay20',extra_ticks=20)],priority=8)
+ wave6('16retain',tasks,'No estimator change. Test 0.65 of predicted hand displacement due to additional load-driven posture vs RZ-only stabilization, timed posture and time-based D. Independently test a single low-load wrist bypass with an added 20 stable ticks on all six pull25 from frame zero.')

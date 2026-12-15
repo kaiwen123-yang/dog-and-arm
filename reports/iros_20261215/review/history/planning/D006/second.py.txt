@@ -1,0 +1,6 @@
+from register import register
+jobs={f'tx-{k}':dict(worker='tx_run.py',needs=[f'tx-train-{s}' for s in (4101,4102,4103)],priority=1) for k in ('eval','shift')}
+register('02eval',jobs,['tx_model.py','tx_eval.py'],'Independent causal deployment checks and matched evaluation, familiar and unseen motions kept separate.')
+jobs={f'posture2_{s}_{m}':dict(worker='posture2_run.py',needs=['posture_gate']) for s in ('pull','push') for m in ('small','smallrev','smallflat','plus','minus','flat','yaw')}
+jobs['posture2_gate']=dict(worker='posture2_run.py',needs=list(jobs))
+register('03combination',jobs,['posture_control.py','posture_run.py'],'Retain first negative combined velocity result; test smaller and larger wheel/posture combinations independently.')

@@ -1,0 +1,15 @@
+import h2,h3
+from high_plan import *
+def items():
+ a=h2.candidates();b=h3.candidates()
+ return [dict(base,backoff=gap,id=f'{tag}u{gap}',unload_begin=when,unload_interval=width)
+   for tag,base,when,width in [('H05',a[5],168,85),('J05',b[5],175,75),('J08',b[8],184,68)]
+   for gap in [4,8,12]]
+def branch(i,seq,**kwargs):
+ x=setup(i,seq)
+ x.update(worker='unload_run.py',**kwargs);return x
+def emit(name,jobs,notes):wave(name,jobs,notes,extra=['revision_run.py','yaw_seed.py','high_run.py'])
+if __name__=='__main__':
+ a=items()
+ emit('17unload',{f'h4_{i:02}_{j}':branch(i,a[j:j+3]) for i in (0,9) for j in (0,3,6)},
+ 'Late finger unloading using smoothly reduced pull reference before nominal dwell. Same 3.2 Nm paired high roots. Ramp independent leg posture back before any template jump. H05, J05, J08 schedules x 4/8/12 mm. Require original E12; rank by gains then force, TCP fractional peak and smaller retreat.')

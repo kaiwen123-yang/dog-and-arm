@@ -1,0 +1,18 @@
+from catch_plan import *
+def options():
+ raw=plan()['pull15']
+ standard=dict(raw,after=25,slope=.0015)
+ return [
+  dict(raw,id='as_is',after=9999),
+  dict(standard,id='limited'),
+  dict(standard,id='long',fade_at=225,rate=.90,rise=76,raise_mm=1.75,late_mm=4.),
+  dict(standard,id='soft',fade_at=224,rate=.52,rise=92,accelerate=40,soft=3.,raise_mm=1.7,late_mm=6.),
+  dict(standard,id='neutral',fade_at=223,rate=.74,rise=85,orientation=0.,pre=-.65,inward=-3.9,raise_mm=1.2,late_mm=4.)]
+jobs={}
+for i in (3,6):
+ for a in options():
+  p='wrist03' if i==3 else 'entry06'
+  q=native_spec(i,[a],p)
+  q['worker']='longpull_run.py'
+  jobs[f'long{i:02}_'+a['id']]=q
+launch('32long',jobs,'Final bounded 25-degree capability check. Two previously failed development roots, five laws same for both, exact frozen original station. As-is 15 degree wide using native requested 25-degree trajectory. Limited adds only correction rate recovery, long and soft increase radial support through the additional arc plus late tangential relief keyed to the last 112 template ticks; neutral removes horizontal wrist seed. No true load or stage inputs. If no E12, stop exploration.',extra=['high_run.py','revision_run.py','yaw_seed.py','steer_run.py','team_run.py','catch_run.py'])

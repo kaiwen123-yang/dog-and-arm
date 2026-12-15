@@ -1,0 +1,13 @@
+from load_plan import *
+def setting(name,**kw):
+ cfg=dict(pre_v=.008,pre_end=-44)
+ cfg.update(kw);return entry(name,**cfg)
+def unit(i,items,p=None,workers=1,**kw):
+ s=run(i,items,p,workers,**kw);s['worker']='align_run.py';return s
+def publish(name,tasks,note,addons=()):
+ wave6(name,tasks,note,['align6.py','load6.py',*addons])
+if __name__=='__main__':
+ variants=[setting(f'v{abs(j)}',pre_end=j) for j in (-62,-48,-36,-25)]
+ variants+=[setting('pitch',pre_z=-.0016,pre_pitch=.0023,pre_end=-30),setting('up',pre_z=.002,pre_pitch=-.0025,pre_end=-32)]
+ tasks={'trim06':unit(6,variants,prefix(6),workers=6),'trim03':unit(3,variants[1:2],prefix(3))}
+ publish('17pregrasp',tasks,'Apply identical smooth positive-error policy at nominal t=-119, before jaw closure. Forward demand 8 mm/s maximum, original station and all thresholds unchanged. First use observed positive case for duration search plus the first no-move crosscheck on the negative case. No actual position input. Compare later commanded and achieved motion.')

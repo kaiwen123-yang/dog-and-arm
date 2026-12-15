@@ -1,0 +1,11 @@
+from shape import *
+items=[
+ shape('g6',firm=6.),shape('g8',firm=8.),shape('g8early',firm=8.,start=72,window=48),
+ shape('g6drive',firm=6.,boost=.6,start=84,window=55),
+ shape('g6rise',firm=6.,boost=.5,radial=1.,up=1.1,new_z=.004,new_pitch=.002,new_roll=.002),
+ shape('g6feed',firm=6.,boost=.52,radial=-1.,new_z=.004,new_pitch=.002,new_roll=-.002),
+ shape('g4pressure',firm=4.,boost=.33,fade_at=200,back=4.,ease=238,radial=1.5,up=1.,start=78,window=58),
+ shape('g4fast',firm=4.,boost=.67,fade_at=186,radial=.6,up=1.2,start=70,window=76)]
+if __name__=='__main__':
+ emit('07grip',{f'grip{i:02}':job(i,items,prefix(i),workers=6) for i in (3,6)},
+ 'Follow up 19.82 degrees. Longer closure adjustment after accelerating, stagger pressure and force-scheduled advance. Fixed joint limits and hinge. Compare active posture with phase support, signed compensations and bounded extra grip.')

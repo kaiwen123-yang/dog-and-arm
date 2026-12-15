@@ -1,0 +1,13 @@
+from blend import *
+def candidate(id='relay',**kw):
+ params=dict(lt=4.,lr=2.5,lz=4.,mt=1.6,mr=2.,mz=3.)
+ params.update(kw)
+ return tune(id,**params)
+def make(i,items,pre=None,**kw):
+ s=mix(i,items,pre,**kw);s['worker']='steer_run.py';return s
+if __name__=='__main__':
+ jobs={}
+ for i in (1,10,2,11):
+  seq=[candidate(),candidate('wide',lt=5.,lr=3.,lz=4.6,mt=2.2,mr=2.7,mz=3.6),candidate('fast',lt=3.4,lr=2.1,lz=4.5,ramp_l=19,mt=2.2,mr=2.1,mz=3.5,ramp_m=7),candidate('front',lt=4.6,lr=1.7,lz=3.9,mt=2.8,mr=2.,mz=2.3)]
+  for j in (0,2):jobs[f'steer{i:02}_{j}']=make(i,seq[j:j+2],f'fill{i:02}')
+ launch('19steer',jobs,'Retain slew-limited J09 high response. Use prior five readings at t=12 to detect light motion, prior three readings at t=44 for intermediate motion. Smoothly trim lift and inward relief before the end of the turn. Freeze per-response settings by paired completed outcomes with no original loss, then maximum individual normalized peak and command order.')

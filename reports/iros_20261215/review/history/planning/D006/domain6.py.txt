@@ -1,0 +1,18 @@
+"""Fresh 2 x 2 physical and motion challenge; same fixed law throughout."""
+from panel6 import *
+import random
+rnd=random.Random(121206)
+tasks={}
+for i,arm in [(49,'low_carry'),(53,'high_carry')]:
+ damping=round(rnd.uniform(.22,.38),6)
+ scale=round(rnd.uniform(.8,1.),6)
+ for l,lo,hi in [('hi',2.75,3.2),('mid',1.30,1.94),('lo',.15,.55)]:
+  mu=round(rnd.uniform(lo,hi),6)
+  for env in (0,1):
+   for move in (0,1):
+    src=dict(index=i,load=l)
+    if env:src.update(friction=mu,damping=damping)
+    if move:src.update(arm=arm,scale=scale)
+    k=f'dom{i}_{l}_{env}{move}'
+    tasks[k]=conditions(src,[ref(),policy()],priority=15)
+formal('22domain',tasks,'Predeclared seed 121206. Two independent pull25 roots; 3 loads times reference or continuous friction/damping and reference or non-nominal carry. Low or high held per root to preserve within-root matching. Same exact Refined and mixed policy as panel. Report paired switches and measured arm path changes. No altered geometry claim.')

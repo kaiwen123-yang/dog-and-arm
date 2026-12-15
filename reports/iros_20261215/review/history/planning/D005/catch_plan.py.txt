@@ -1,0 +1,16 @@
+from team import *
+def revision(label,slope=.0015,limit=0):
+ a=plan();a['id']=label
+ a['pull15'].update(slope=slope,after=25,max_xy=limit)
+ return a
+def setupcase(src,candidates,priority=9):
+ x=case(src,[],priority=priority);x.update(worker='catch_run.py',candidates=candidates);return x
+def publish(tag,tasks,notes):
+ launch(tag,tasks,notes,extra=['team_run.py','steer_run.py'])
+if __name__=='__main__':
+ jobs={}
+ for l in ('mid','hi','lo'):
+  for i,(tag,rate,limit) in enumerate([('s15',.0015,0),('s05',.0005,0),('s30',.003,0),('gate',.0015,.003)]):
+   x=setupcase(dict(index=12,load=l),[revision(tag,rate,limit)])
+   jobs[f'catch_{l}_{i}']=x
+ publish('22catch',jobs,'Independent post hoc mechanism study on the impaired root only. A single constant threshold 25 prior consecutive IK rejections. Compare three correction-only vector slew limits (0.0015, 0.0005, 0.003 rad/tick) and a K fallback before wrist changes at measured 25-sample XY median above 3 mm. Prefer a rate rule with no loss vs K and no new failure type, then more recovered E12, then smaller peak utilization. Use fallback if smoothing remains unsafe. Never change the completed 20transfer record.')

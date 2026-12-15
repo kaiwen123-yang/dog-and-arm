@@ -1,0 +1,9 @@
+from frozen import *
+jobs={}
+for i in (8,5,6,7):
+ z=native_spec(i,[dict(FROZEN,id='extra',extra_ticks=20)],full=True,priority=9)
+ z['worker']='revision_run.py';jobs[f'dwell{i:02}']=z
+for i in (0,3,6,9):
+ z=native_spec(i,[dict(id=name,orientation=angle,soft=4.,pinch=-3.,sense='body5',pace=.35,accelerate=65) for name,angle in [('u10',-10.),('u20',-20.),('v5',5.)]],'wrist03' if i==3 else f'entry{i:02}',priority=11)
+ z['worker']='revision_run.py';jobs[f'orient{i:02}']=z
+wave('11diagnostics',jobs,'Separate mechanism probes, not eligible for replacing the locked independent-development candidate. Add 20 consecutive stationary onboard ticks to the pre-existing 51 and preserve fresh image checks. Full 08, other 25deg middle, and the same 08 root at low/high. Independently rebuild nominal wrist yaw IK with tool center compensation and bounded timing at high load.',extra=['yaw_seed.py'])

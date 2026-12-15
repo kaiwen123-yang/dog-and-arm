@@ -1,0 +1,15 @@
+from positive import *
+def method(name,**kw):
+ a=dict(turn_deg=12.,onset=342,duration=16,relief=8.)
+ a.update(kw)
+ return positive(name,**a)
+def paired(i,items,pre=None,workers=1,**kw):
+ s=spec(i,items,pre,workers,**kw);s['worker']='reg_run.py';return s
+def study(tag,tasks,note,extra=()):
+ submit(tag,tasks,note,['shape6.py','turn6.py','regulate6.py',*extra])
+if __name__=='__main__':
+ a=[method('u6',relief=6,duration=12),method('u8'),method('u11',relief=11,duration=20),method('later',onset=352,relief=9,duration=14),
+    method('firm',retain=4.),method('keep',retain=2.5,fastmiddle=.35),method('speed',fastmiddle=.55),
+    method('hybrid',axial_observer='tx9',retain=2.5,fastmiddle=.35)]
+ study('11terminal',{f'end{i:02}':paired(i,a,prefix(i),workers=6) for i in (3,6)},
+       'Original r12 until the specified change. Count actual control ticks for unloading across the shortened clock. Compare 6/8/11 mm, 12–20 cycle taper, retained pressure and later mid-arc rate; compare observer over cumulative displacement only.')

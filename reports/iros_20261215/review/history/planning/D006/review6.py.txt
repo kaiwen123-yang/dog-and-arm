@@ -1,0 +1,30 @@
+"""Compact public extracts. Native arrays stay on D54."""
+from snapshot6 import snap,E,put,remote,json
+D=E/'evidence'
+D.mkdir(exist_ok=True)
+def save(name,d):put(D/(name+'.json'),json.dumps(d,ensure_ascii=False,indent=2,sort_keys=True))
+s=snap()
+keys=sorted(s['results'])
+q=json.loads(remote("keys="+repr(keys)+"""
+from pathlib import Path
+import json
+def read(p):return json.loads(Path(p).read_bytes())
+z={k:read('jobs/'+k+'/result.json') for k in keys if k.startswith('tx-') or k.endswith('_gate') or k in ('film03','leg03','film06','leg06','wheel06','film41','film45')}
+for k in keys:
+ if k in ('tx-eval','tx-shift'):
+  z[k+'_by_root']=read('jobs/'+k+'/by_root.json')
+  z[k+'_paired']=read('jobs/'+k+'/paired.json')
+  z[k+'_window']=read('jobs/'+k+'/by_window.json')
+ if k.startswith('tx-train-'):
+  z[k+'_plan']=read('jobs/'+k+'/tx_plan.json')
+for f in Path('logs').glob('20*.jsonl'):
+ z[f.name]=[json.loads(x) for x in f.read_text().splitlines() if json.loads(x).get('job') in keys or not json.loads(x).get('job')]
+print(json.dumps(z))
+"""))
+for name,data in q.items():
+ if name.endswith('jsonl'):put(D/name,''.join(json.dumps(r)+'\n' for r in data))
+ else:save(name,data)
+save('jobs',{k:{a:v for a,v in r.items() if a!='rows'} for k,r in s['results'].items()})
+for wave in s['waves']:
+ data={k:v['rows'] for k,v in s['results'].items() if v['wave']==wave and v.get('rows')}
+ if data:save(wave[:-5],data)

@@ -1,0 +1,25 @@
+from fullalign import *
+def pitch(name='pitch',**kw):
+ cfg=dict(pre_end=-30,pre_z=-.0016,pre_pitch=.0023)
+ cfg.update(kw);return chosen(name,**cfg)
+removal={
+ 'analytic':dict(sense='analytic',axial_observer='analytic'),
+ 'conv':dict(axial_observer='body5'),'tx9':dict(sense='tx9'),
+ 'clock':dict(sense='clock',axial_observer='clock',drift='time',scheduled_pose=True),
+ 'arm':dict(pre_z=0.,pre_pitch=0.,pre_v=0.,height=0.,pitch=0.,posture='none',vx=0.,wz=0.),
+ 'no_leg':dict(pre_z=0.,pre_pitch=0.,height=0.,pitch=0.,posture='none'),
+ 'no_wheel':dict(pre_v=0.,vx=0.,wz=0.),'fixed':dict(scheduled_pose=True),'time':dict(drift='time'),
+ 'zeroD':dict(drift='none'),'no_trim':dict(pre_v=0.,pre_z=0.,pre_pitch=0.),
+ 'no_pre_pose':dict(pre_z=0.,pre_pitch=0.),'no_pre_v':dict(pre_v=0.),
+ 'no_loaded_v':dict(vx=0.,wz=0.),'no_loaded_pose':dict(height=0.,pitch=0.,posture='none')
+}
+def drop(label):return pitch(label,**removal[label])
+if __name__=='__main__':
+ jobs={f'pitch{i:02}':unit(i,[pitch()],priority=1) for i in (3,4,5)}
+ for name in removal:
+  # gated06 is the known no-trim control. New methods isolate phase-specific roles with identical clocks.
+  if name=='no_trim':continue
+  jobs['cause06_'+name]=unit(6,[drop(name)],priority=3 if name.startswith('no_') else 6)
+ for name in ['arm','no_leg','no_wheel','fixed','time','zeroD','tx9','conv','analytic','clock']:
+  jobs['cause03_'+name]=unit(3,[drop(name)],priority=7)
+ publish('19pitch',jobs,'Uniform pitch policy. Preserve full 06-08 results from 18aligned and verify same parameters on 03-05. Match every removal with fixed pre_end=-30 including no pre posture, no pre velocity, no loaded velocity, no loaded posture. First stable permit uses 71 ticks. Mixed body5 plus TX9 drift. Retain v48 separately.')

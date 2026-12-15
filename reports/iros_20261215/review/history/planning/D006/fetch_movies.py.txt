@@ -1,0 +1,8 @@
+from pathlib import Path
+import subprocess as sp,hashlib,json
+from register import E,F
+for k,name in [('film06','06-pregrasp'),('leg06','06-legs'),('wheel06','06-wheel'),('film41','41-high'),('film45','45-failure')]:
+ r=json.load(open('evidence/'+k+'.json'));p=E/f'D006-{name}.mp4'
+ if not p.exists():sp.run(['scp','-q',f'd54:{F}/jobs/{k}/movie.mp4',str(p)],check=True)
+ assert hashlib.sha256(p.read_bytes()).hexdigest()==r['sha256']
+ print(k,r['bytes'],r['frames'],r['metadata']['pair'],flush=True)

@@ -1,0 +1,14 @@
+import h3
+from h4 import *
+J09=h3.candidates()[9]
+def job(i,items,pre=None,**kw):
+ z=native_spec(i,items,prefix=pre,full=not pre,**kw); z['worker']='high_run.py'
+ return z
+if __name__=='__main__':
+ tasks={f'j09_{i:02}':job(i,[J09]) for i in (0,9,1,10,2,11)}
+ for i in (0,9):
+  for n,over in enumerate([dict(id='clock',sense='clock'),dict(id='no_leg',pitch=0.,height=0.),
+               dict(id='no_wheel',vx=0.,wz=0.),dict(id='arm',pitch=0.,height=0.,vx=0.,wz=0.),
+               dict(id='analytic',sense='analytic'),dict(id='none',sense='none')]):
+   tasks[f'jcompare{i:02}_{n}']=job(i,[dict(J09,**over)],pre=f'entry{i:02}')
+ issue('18j09',tasks,'J09 alone completed both H3 3.2 Nm roots. Full rerun and low/mid preservation across all old pull15 roots. Same contact plan: fixed clock, remove leg posture, remove wheel request, arm only, analytical, no feedback. Independent identity, primary forward not replaced.')

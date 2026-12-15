@@ -1,0 +1,13 @@
+from frozen import *
+# Post-hoc push exploration. Never include this family in the three locked panels.
+def options():
+ for i,(rad,tang,jaw,rate) in enumerate([(-2.,0.,-2.,0.),(-3.,-1.,-2.,.12),(-1.5,.5,-3.,.16),(1.,-.5,-2.,.12)]):
+  yield dict(id=f'P{i}',both_sides=True,sense='body5',band=[3.45,7.],when=55,rad=rad,tang=tang,
+             jaw=jaw,pace=rate,rise=56,vx=-.008,wz=.0035,pitch=.0012,height=-.0012)
+if __name__=='__main__':
+ items=list(options())
+ tasks={}
+ for i in (19,23):
+  tasks[f'postpush{i}']=native_spec(dict(index=i,load='hi'),items)
+  tasks[f'postpush{i}']['needs'].append(f'phase{i}_hi')
+ wave('27postpush',tasks,'Exploratory diagnosis only, after all locked primary observations. Both held K push25 failures show high positive radial deviation at hold. Retain the unmodified push results. Compare signed radial correction and squeeze with measured high demand. No candidate used for regrading.')

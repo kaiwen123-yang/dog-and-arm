@@ -1,0 +1,6 @@
+from shape import *
+if __name__=='__main__':
+ a=[shape(name,turn_deg=v) for name,v in [('neg12',-12.),('neg6',-6.),('pos4',4.),('pos8',8.)]]
+ a+=[shape('ng',turn_deg=-6.,firm=4.,boost=.35),shape('pg',turn_deg=4.,firm=4.,boost=.35)]
+ emit('08turn',{f'turn{i:02}':job(i,a,prefix(i),workers=5) for i in (3,6)},
+      'Preserve the solved +5 degree nominal path through nominal begin4+120. Compare isolated signed yaw increments and then combined late grip and limited boost. Retain actual command separation and radial drift. Geometric feasibility is not physical passage.', ['turn6.py'])

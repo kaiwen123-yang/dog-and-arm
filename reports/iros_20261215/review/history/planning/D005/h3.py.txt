@@ -1,0 +1,17 @@
+from high_plan import *
+def candidates():
+ out=[]
+ # Earlier radial recovery to free final TCP margin. Increase pad depth and reduce exposure time under load.
+ for idx,(rot,pre,relief,grip,rate,at,rise,late) in enumerate([
+ (5.,-.75,-4.6,-2.5,.64,33,79,197),(5.,-1.1,-4.,-2.8,.61,26,83,188),
+ (5.,-.9,-4.5,-2.,.73,30,80,189),(5.,-1.25,-4.3,-3.,.68,32,77,195),
+ (0.,-.96,-3.7,-2.,.61,24,64,193),(0.,-1.2,-3.6,-2.,.67,28,72,202),
+ (5.,-.8,-4.8,-3.2,.82,36,84,181),(5.,-1.0,-4.5,-3.6,.74,40,73,192),
+ (5.,-.55,-4.0,-2.3,.82,20,58,175),(5.,-.85,-3.7,-1.5,.75,24,63,172)]):
+  out.append(high('J%02d'%idx,orientation=rot,pre=pre,inward=relief,extra_grip=grip,rate=rate,
+       accelerate=at,rise=rise,fade_at=late,soft=0.,raise_mm=2.3 if rot else 1.6,attenuation=.16))
+ return out
+if __name__=='__main__':
+ a=candidates()
+ issue('16depth',{f'h3_{i:02}_{j}':setup(i,a[j:j+2]) for i in (0,9) for j in range(0,len(a),2)},
+       'H2 crossed 13 deg but missed terminal tolerance. New two-root fixed matrix to reduce residual TCP error, with deeper initial pad pose, earlier radial recovery and changed ramp. Rank by paired E12, then worst progress and peak constraint fraction.')

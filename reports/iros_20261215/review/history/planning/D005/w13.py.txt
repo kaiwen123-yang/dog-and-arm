@@ -1,0 +1,10 @@
+from frozen import *
+from register import E
+# Fill missing comparisons. Reuse already measured old time and middle source diagnostics.
+jobs={}
+for i in (0,1,2,3,4,6,7,9,10,11):
+ hi=i in (0,3,6,9)
+ prefix='wrist03' if i==3 else f'entry{i:02}' if hi else None
+ candidates=[a for a in ablations() if a['id']=='analytic' or (a['id']=='clock' and not hi) or (i in (2,11) and a['id'] in ('no_leg','no_wheel','arm'))]
+ jobs[f'fill{i:02}']=native_spec(i,candidates,prefix,priority=16)
+wave('13oldablation',jobs,'Complete the all-load fixed-time and analytical comparisons using already recorded time00, time03, time06, time09 and ab05/08. Finish all four active middle root body removals. Any non-trigger ground comparison reuses identical K if component removal can have no effect. No target or model changes.')

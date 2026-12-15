@@ -1,0 +1,27 @@
+"""Desktop submission of new immutable task specifications to the single D006 writer."""
+import hashlib,json,subprocess as sp,os,sys,re
+from pathlib import Path
+E=Path(__file__).resolve().parent
+F='/root/autodl-tmp/iros-d006-20261212'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def register(name,tasks,files,notes):
+ assert re.fullmatch('[a-zA-Z0-9_-]+',name)
+ p=E/'plans'/(name+'.json');p.parent.mkdir(exist_ok=True)
+ src={f:sha(E/f) for f in set(['env.sh','lead.py',*files,*[s['worker'] for s in tasks.values()]])}
+ w=dict(decision=sha(E.parent/'decision.json'),name=name,notes=notes,tasks=tasks,sources=src)
+ if p.exists():assert json.loads(p.read_bytes())==w
+ else:p.write_text(json.dumps(w,indent=2,ensure_ascii=False),encoding='utf8')
+ cmd="""from pathlib import Path
+import sys,hashlib,json
+F=Path('"""+F+"""')
+data=sys.stdin.buffer.read()
+wave=json.loads(data)
+assert all(hashlib.sha256((F/'src'/k).read_bytes()).hexdigest()==v for k,v in wave['sources'].items())
+p=F/'plans'/(wave['name']+'.json')
+if p.exists():assert p.read_bytes()==data
+else:
+ t=p.with_suffix('.pending');t.write_bytes(data);t.replace(p)
+print(p,len(wave['tasks']))"""
+ import base64
+ b=base64.b64encode(cmd.encode()).decode()
+ sp.run(['ssh','-T','d54',f"/root/autodl-tmp/.mm04-py312/bin/python -c \"import base64;exec(base64.b64decode('{b}'))\""],input=p.read_bytes(),check=True)

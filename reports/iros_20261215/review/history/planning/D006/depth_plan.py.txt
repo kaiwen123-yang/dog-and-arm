@@ -1,0 +1,15 @@
+from full6 import *
+def depth(name,**kw):
+ cfg=dict(axial_observer='tx9',target=2.,max_depth=1.45,depth_gain=1.)
+ cfg.update(kw);return method(name,**cfg)
+def job6(i,items,p=None,workers=1,**kw):
+ x=paired(i,items,p,workers,**kw);x['worker']='depth_run.py';return x
+def submit6(name,jobs,note,extra=()):
+ study(name,jobs,note,['deeper.py','regulate6.py','turn6.py',*extra])
+if __name__=='__main__':
+ tasks={f'wait{i:02}':paired(i,[exact('stable',axial_observer='tx9',extra_ticks=20)],priority=2) for i in (3,6,7)}
+ for i in (3,6):
+  items=[depth('gain'+str(n),depth_gain=g) for n,g in enumerate((.65,1.,1.45,1.90))]
+  items+=[depth('early',depth_gain=1.45,turn_at=103,turn_finish=238),depth('held',depth_gain=1.45,retain=1.8)]
+  tasks[f'deeper{i:02}']=job6(i,items,prefix(i),workers=4)
+ submit6('13depth',tasks,'Use previous onboard station estimate and current TCP FK at pregrasp t=-100. No scene ID or hidden geometry, single horizontal x target at the known handle. Preserve deeper entries. Extra image-confirmed 20 calm ticks for both high roots and a low control from frame zero.')

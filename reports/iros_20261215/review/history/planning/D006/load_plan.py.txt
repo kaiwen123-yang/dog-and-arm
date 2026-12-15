@@ -1,0 +1,18 @@
+from depth_plan import *
+def entry(name,**kw):
+ z=dict(depth_gain=0.,delayed_yaw=True)
+ z.update(kw)
+ return depth(name,**z)
+def run(src,items,pre=None,workers=1,**kw):
+ s=job6(src,items,pre,workers,**kw);s['worker']='load_run.py';return s
+def wave6(tag,tasks,note,extra=()):
+ submit6(tag,tasks,note,['load6.py','deeper.py',*extra])
+if __name__=='__main__':
+ tasks={}
+ for i in (3,6):
+  for k,params in [('no_leg',dict(posture='none',height=0.,pitch=0.)),('no_wheel',dict(vx=0.,wz=0.)),
+                   ('arm',dict(vx=0.,wz=0.,height=0.,pitch=0.,posture='none')),('fixed',dict(scheduled_pose=True))]:
+   tasks[f'hyb{i:02}_{k}']=run(i,[entry(k,delayed_yaw=False,**params)])
+ for i in (4,7):
+  tasks[f'light{i:02}']=run(i,[entry('skip'),entry('approach',light_advance=1.,light_center=1.),entry('assist',light_advance=2.,light_center=-1.,light_up=-1.1)])
+ wave6('14hybrid',tasks,'Complete full hybrid component comparisons against old03/06_hybrid. Keep early sensor and TX9 integral; remove independent components or replace posture by nominal clock pulse. Low-load pilot suppresses secondary wrist turn only by the observed early light-load weight; compare retreat and vertical trim. No per-root routing.')

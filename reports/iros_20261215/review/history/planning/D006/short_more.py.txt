@@ -1,0 +1,21 @@
+from short_plan import *
+from register import E
+def main():
+ rows=[json.loads((E/'status.json').read_bytes())['results'][f'short{i}']['rows'] for i in (0,9,8,12,16,20)]
+ assert all(x[0]['id']=='pull8' and x[3]['id']=='earlier' for x in rows)
+ assert [x[0]['full'] for x in rows]==[True,True,True,False,True,False]
+ assert all(x[3]['peak']<=6. and x[3]['full']==x[0]['full'] for x in rows)
+ items=[short('pull8'),short('earlier',6.,72,20)]
+ tasks={}
+ for i in (0,1,2,9,10,11,8,12,16,20):
+  src=i if i in (0,1,2,9,10,11) else dict(index=i,load='hi')
+  tasks[f'oldshort{i}']=j(src,items,priority=16)
+ issue('26shortold',tasks,'Keep preregistered first tied method pull8. Distinct pressure-risk comparison earlier has all prior full-run peaks <=6 N and the same gains. Re-evaluate 10 old conditions from zero, no tuning. Report release separately and assess at the original 2 ms.')
+ fresh={}
+ for i in (56,60):
+  for l in ('hi','mid','lo'):
+   k=f'newshort{i}_{l}'
+   fresh[k]=j(dict(index=i,load=l),[dict(previous['pull15'],id='refined'),*items],priority=18)
+   fresh[k]['needs']+=list(tasks)
+ issue('27shortnew',fresh,'One independent transfer panel of two additional pull15 roots, three loads. Full starts. Keep original ranking irrespective of release risk. No change to the primary motion. Fresh decisions are not used for selection.')
+if __name__=='__main__':main()

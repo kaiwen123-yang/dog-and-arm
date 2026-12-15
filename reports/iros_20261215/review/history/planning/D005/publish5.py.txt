@@ -1,0 +1,55 @@
+"""Publish new research records only to the designated D005 execution branch."""
+import subprocess as sp
+import os,json,hashlib,re,sys
+from pathlib import Path
+E=Path(__file__).resolve().parent
+repo=Path('<LOCAL_BARE_REPOSITORY>')
+d=json.loads((E.parent/'decision.json').read_bytes())
+branch='refs/heads/codex/iros-d005-20261212'
+assert d['execution_branch']==branch[11:]
+os.environ.update(GIT_INDEX_FILE=str(E/'d005.index'),GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0')
+def git(*args,b=None):
+ return sp.check_output(['git','-C',str(repo),*args],input=b)
+assert git('remote','get-url','origin').strip().decode()=='https://github.com/kaiwen123-yang/dog-and-arm.git'
+def remote():
+ rows=git('ls-remote','--heads','origin',branch).decode().split()
+ return rows[0] if rows else ''
+head=remote()
+track=E/'commit.txt'
+if head:
+ assert track.exists() and head==track.read_text().strip(), 'unexpected remote history'
+parent=head or d['research_commit']
+git('read-tree',parent)
+prefix='reports/iros_d005/'
+def blob(path,raw):
+ assert '..' not in path and not path.startswith('/')
+ assert not re.search(rb'gh[pousr]_[A-Za-z0-9]{18}|github[_]pat_|(?i:BEGI[N] .*?PRIVATE KEY|code[x]://|https?://chatgpt.com/|[a-z]:[\\/]+Users[\\/]|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',raw),path
+ digest=git('hash-object','-w','--stdin',b=raw).decode().strip()
+ git('update-index','--add','--cacheinfo','100644',digest,prefix+path)
+s=json.loads((E/'status.json').read_bytes())
+for name,h in s['registered'].items():
+ p=E/name
+ assert p.is_file() and h==hashlib.sha256(p.read_bytes()).hexdigest(),name
+ blob('src/'+name,p.read_bytes())
+for k in ['project_id','decision_thread','training_thread']:d.pop(k)
+blob('src/decision.json',json.dumps(d,indent=2).encode())
+for p in (E/'evidence').glob('*'):
+ assert p.suffix in ('.json','.jsonl')
+ blob('evidence/'+p.name,p.read_bytes())
+for p in (E/'plans').glob('*.json'):
+ if p.name not in s['waves']:continue
+ assert hashlib.sha256(p.read_bytes()).hexdigest()==s['waves'][p.name]
+ blob('plans/'+p.name,p.read_bytes())
+blob('README.md',(E/'README.md').read_bytes())
+if (E/'results.md').exists():blob('results.md',(E/'results.md').read_bytes())
+tree=git('write-tree','--missing-ok').strip().decode()
+if tree==git('rev-parse',parent+'^{tree}').strip().decode():print('up to date',parent);sys.exit()
+paths=git('diff-tree','--no-commit-id','--name-only','-r',parent,tree).decode().splitlines()
+assert paths and all(x.startswith(prefix) for x in paths)
+commit=git('commit-tree',tree,'-p',parent,'-m',f"D005 simulation and force learning | {s['at']} | {s['physics_steps']} steps").strip().decode()
+(E/'pending_commit.txt').write_text(commit+'\n')
+print('pushing',commit,len(paths),flush=True)
+git('push','origin',commit+':'+branch)
+assert remote()==commit
+track.write_text(commit+'\n')
+print('verified',commit)

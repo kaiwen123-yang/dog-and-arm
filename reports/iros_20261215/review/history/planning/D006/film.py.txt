@@ -1,0 +1,11 @@
+from register import register
+def film(tag,pairs):
+ tasks={}
+ for key,pair in pairs.items():
+  base=dict(worker='movie6.py',pair=pair,parts=7)
+  seg=[key+'_'+str(i) for i in range(7)]
+  for i,n in enumerate(seg):tasks[n]=dict(base,part=i,priority=17)
+  tasks[key]=dict(base,segments=seg,needs=seg,priority=3)
+ register(tag,tasks,[],'Recorded native full starts only; synchronized 25 fps real time, 500 Hz evidence, no new integration.')
+if __name__=='__main__':
+ film('15replay',dict(film03='D005:frozen03:forward|old03_hybrid:hybrid',leg03='hyb03_no_leg:no_leg|old03_hybrid:hybrid'))

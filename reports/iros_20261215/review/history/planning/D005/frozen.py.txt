@@ -1,0 +1,20 @@
+from w07 import *
+FROZEN=method('forward',tang=1.,pace=.65)
+def ablations():
+ a=FROZEN
+ return [dict(a,id='clock',sense='clock'),dict(a,id='no_force',sense='none'),dict(a,id='analytic',sense='analytic'),
+         dict(a,id='arm',vx=0.,wz=0.,height=0.,pitch=0.),dict(a,id='no_leg',height=0.,pitch=0.),dict(a,id='no_wheel',vx=0.,wz=0.)]
+if __name__=='__main__':
+ p={f'frozen{i:02}':native_spec(i,[FROZEN],full=True) for i in range(12)}
+ wave('08frozen',p,'Fixed across 12 source-matched K. Two full fork gains, then smallest observed maximum of force/6 and TCP/5 across both medium pull25 roots. Version forward frozen before frame-zero 12. No post-selection replacements.')
+ jobs={}
+ for i in (5,8):
+  for cfg in ablations():
+   jobs[f'ab{i:02}_'+cfg['id']]=native_spec(i,[cfg],f'entry{i:02}')
+ for i in (0,3,6,9):
+  jobs[f'time{i:02}']=native_spec(i,ablations()[:1],f'entry{i:02}' if i!=3 else 'wrist03')
+ for task in ['pull15','pull25']:
+  for load in ['low','mid','high']:
+   src=f'domain-train-{task}-00-mix_{load}_reference'
+   jobs[f'counter_{task}_{load}']=native_spec(src,[FROZEN,*ablations()[:1]])
+ wave('09controls',jobs,'Preset calibration diagnostics. Two recovered roots with constant clock, no estimate, analytic, arm only, no posture, no wheel; high-load clock adverse controls. D004 counterexample roots in all three load strata. Screening evidence only.')

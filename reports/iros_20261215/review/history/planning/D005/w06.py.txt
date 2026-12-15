@@ -1,0 +1,15 @@
+from wave5 import *
+base=dict(sense='body5',pace=.46,pinch=-3.,jaw=-1.5)
+def controls():
+ return [dict(id='joint',**base,**whole(-1)), dict(id='no_legs',**base,vx=.008,wz=-.004),
+         dict(id='no_wheels',**base,height=-.0015,pitch=.0015),dict(id='clock',**dict(base,sense='clock'),**whole(-1)),
+         dict(id='analytic',**dict(base,sense='analytic'),**whole(-1))]
+if __name__=='__main__':
+ jobs={'entry09':native_spec(9,[dict(id='tight',**base),dict(id='joint',**base,**whole(-1))],classic=True)}
+ for i in [5,8]:
+  for n,arm in enumerate(controls()):
+   k=f'joint{i:02}_{n}'
+   jobs[k]=native_spec(i,[arm],None if n==0 else f'entry{i:02}',full=n==0,classic=True)
+ for i in [0,3,6]:
+  jobs[f'squeeze{i:02}']=native_spec(i,[dict(id='hard',sense='body5',pinch=-5.,pace=.38,soft=6.),dict(id='gentle',sense='body5',pinch=-4.,pace=.55,soft=9.,pre=-.50)],f'entry{i:02}' if i!=3 else 'wrist03',classic=True)
+ wave('06attribution',jobs,'Independent frame zero for both middle pull25 roots using positive travel. Same-root no-posture, no-wheels, clock with constant 2.2N at trigger, analytic. Additional high preload and early delay cases.',classic=True)

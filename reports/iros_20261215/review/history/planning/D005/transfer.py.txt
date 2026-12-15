@@ -1,0 +1,24 @@
+from team import *
+def main():
+ s=json.loads((E/'status.json').read_bytes())
+ source=json.loads((E.parents[1]/'IROS-D004/execution/panel.json').read_bytes())['K']
+ pairs=[]
+ for i,k in enumerate(source):
+  is15=k['task']=='pull15'
+  row=s['results'][(f'team{i:02}' if is15 else f'frozen{i:02}')]['rows'][0]
+  assert row['K_trace']==k['trace'] and row['prefix_equal'] and row['from_zero']
+  assert row['cfg']==({a:v for a,v in plan().items() if a!='id'} if is15 else plan()['pull25'])
+  assert not (k['full'] and not row['full']) and not (row['early'] and not k['early'])
+  assert not set(row['violations'])-set(k['violations'])
+  pairs.append(row)
+ assert sum(x['full'] for x in pairs)>6
+ tasks={}
+ for i in [8,12,9,13,10,14,11,15]:
+  for level in ('hi','mid','lo'):
+   name=f'stage{i:02}_{level}'
+   src=dict(index=i,load=level)
+   tasks[name]=case(src,['K','team'])
+   if i%4<2:
+    tasks['cut_'+name]=case(src,METHODS,priority=14,needs=[name])
+ seal('20transfer',tasks,'Frozen 2nd transfer. Eight more disjoint roots 08 to 15, no instance or load tuning. All runs full. Both methods from frame zero plus five alternatives on each pull case. Compare one preselected command routing unchanged. All failures kept. Push is active-negative control; original permission retained.')
+if __name__=='__main__':main()

@@ -1,0 +1,52 @@
+"""Fetch only sealed small evidence. Never transfers rollouts or weights."""
+import json,subprocess as sp,sys
+from pathlib import Path
+from snapshot import E,R,save,snap
+code="""
+import json,hashlib,glob,sys
+from pathlib import Path
+def read(p):return json.loads(Path(p).read_bytes())
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+z=dict(preflight=read('jobs/preflight/result.json'),locks=read('frozen.json'),episodes={},force={},abc={},logs={})
+for k in KEYS:
+ d=Path('jobs')/k
+ r=read(d/'result.json')
+ c=read(Path('receipts')/(k+'.json'))
+ assert c['result_sha']==sha(d/'result.json') and sha(d/'issued.json')==c['issued_sha']
+ if k.startswith('force-'):
+  z['force'][k]=r
+  if '-train-' in k:z['force'][k]['training_plan']=read(d/'force_plan.json')
+  if '-eval-' in k:
+   z['force'][k]['delay_by_trajectory']=[dict(key=t['key'],onset=t.get('onset')) for t in read(d/'cases.json')['traces']]
+ elif k in ('abc_gate','abc_report','shifteval-summary'):
+  z['abc'][k]=r
+ elif k.startswith('verify-'):
+  z['abc'][k]=r
+  for file,info in r.get('evidence',{}).items():
+   assert sha(d/file)==info['sha256']
+   data=read(d/file)
+   if 'scores' in data:
+    data['scores']={a:v for a,v in data['scores'].items() if a=='analytic' or a.startswith('body9_')}
+   z['abc'][k+'-'+Path(file).stem]=data
+ else:
+  z['episodes'][k]={a:b for a,b in r.items() if a not in ('event_log','pid','wall_s','detail','first_failure')}
+  z['episodes'][k]['event_steps']=[a['end_step'] for a in r['event_log']]
+  z['episodes'][k]['receipt']=c
+if Path('frozen-v3.json').exists():z['locks_v3']=read('frozen-v3.json')
+for log in Path('logs').glob('20*.jsonl'):
+ z['logs'][log.stem]=[json.loads(l) for l in log.read_text().splitlines() if not json.loads(l).get('job') or json.loads(l)['job'] in KEYS]
+print(json.dumps(z))
+"""
+if __name__=='__main__':
+ s=snap()
+ result=json.loads(sp.check_output(['ssh','-T','-o','BatchMode=yes','d54',f'cd {R} && /root/autodl-tmp/.mm04-py312/bin/python -B -'],input=('KEYS='+repr(s['complete'])+'\n'+code).encode()))
+ dst=E/'evidence'
+ dst.mkdir(exist_ok=True)
+ for a,v in result.items():
+  if a in ('abc','force'):
+   for name,data in v.items():save(dst/(name+'.json'),data)
+  elif a=='logs':
+   for name,data in v.items():
+    (dst/(name+'.jsonl')).write_text(''.join(json.dumps(x,sort_keys=True)+'\n' for x in data),encoding='utf8')
+  else:save(dst/(a+'.json'),v)
+ print('episodes',len(result['episodes']),'force',len(result['force']))

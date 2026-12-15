@@ -1,0 +1,81 @@
+"""Report only. No remote writes."""
+from pathlib import Path
+import subprocess as sp
+import json, hashlib, os, collections
+E=Path(__file__).resolve().parent
+R='/root/autodl-tmp/iros-d004-20261212'
+def put(p,s):
+ tmp=p.with_suffix('.snapshot')
+ tmp.write_text(s,encoding='utf8')
+ os.replace(tmp,p)
+def save(p,v):put(p,json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+code="""
+import json,os,hashlib,glob,subprocess
+from pathlib import Path
+def read(p):return json.loads(Path(p).read_bytes())
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+s=read('status.json')
+s['tmux_alive']=subprocess.call(['tmux','has-session','-t','dog-arm-iros-d004'],stderr=subprocess.DEVNULL)==0
+s['manager_alive']=Path('/proc/%s'%s['manager_pid']).exists()
+s['live_pids']={k:v['pid'] for k,v in s['active'].items() if Path('/proc/%s'%v['pid']).exists()}
+s['first_receipt']=None
+s['sealed']={}
+for k in s['complete']:
+ d=Path('jobs')/k
+ c=read(Path('receipts')/(k+'.json'))
+ if not s['first_receipt']:s['first_receipt']=c
+ row=read(d/'result.json')
+ assert c['result_sha']==sha(d/'result.json')
+ s['sealed'][k]={**c,**{a:row[a] for a in ('task','split','design_root','variant','events','loaded_peak','max_tcp_mm','support_fraction','both_fraction','early','audit','selected','scores','arm_verified','factor_verified','train_windows','partition') if a in row}}
+ if 'reload' in row:s['sealed'][k]['reload']=row['reload']
+ if row.get('first_failure'):s['sealed'][k]['failure_sample']=row['first_failure']
+s['log_tail']=Path('logs/writer.log').read_text().splitlines()[-3:]
+s['installed']={p.name:sha(p) for p in Path('src').glob('*') if p.is_file()}
+print(json.dumps(s))
+"""
+def snap():
+ s=json.loads(sp.check_output(['ssh','-T','-o','BatchMode=yes','d54',f'cd {R} && /root/autodl-tmp/.mm04-py312/bin/python -B -'],input=code.encode()))
+ assert s['decision_sha']==hashlib.sha256((E.parent/'decision.json').read_bytes()).hexdigest()
+ save(E/'status.json',s)
+ z=s['sealed'];r=s['resources'];g=r['gpu']
+ first=s['first_receipt']
+ if first:save(E/'first-receipt.json',first)
+ lines=['# IROS-D004 执行状态','',f"北京时间 {s['at'][:19].replace('T',' ')}。本地为取样快照，D54 的 status.json 随运行更新。", '',
+ f"运行根目录 `{R}`，tmux `{s['tmux']}`，调度 PID {s['manager_pid']}，进程存活 {s['manager_alive']}。第 5 版决策 SHA-256 `{s['decision_sha']}`。", '',
+ f"已结算 {len(z)} 项，物理步 {s['physics_steps']:,}，优化器更新 {s['training_updates']:,}。另有运行中已上报 {s['running_steps']:,} 物理步与 {s['running_updates']:,} 次更新。", '',
+ f"CPU 采样占用 {r['cpu_used']} / 25 核，匿名内存 {r['anon_GiB']} / 120 GiB，剩余磁盘 {r['free_disk_GiB']} GiB。GPU 利用率 {g.get('util_pct')}%，显存 {g.get('used_MiB')} / {g.get('total_MiB')} MiB。D004 工作器仅用 CPU。", '',
+ '## 在跑的工作器','', '| 任务 | PID | 物理步 | 更新 |','|---|---:|---:|---:|']
+ for k,v in s['active'].items():
+  q=v['progress'];lines.append(f"| {k} | {v['pid']} | {q.get('physics_steps',0)} | {q.get('training_updates',0)} |")
+ lines+=['','## 已核验的记录','', '12 个旧 K 对照已验，6 个 E12，5 个 TCP 超差，1 个力超限。新采集和对照按各自分母记录。']
+ if first:lines+=['',f"首个新物理回执 [本地副本](execution/first-receipt.json) 对应 `jobs/{first['job']}/result.json`，SHA-256 `{first['result_sha']}`，物理步 {first['physics_steps']:,}。"]
+ for family in ('domain','abc','force','verify','shifteval'):
+  seq=[v for k,v in z.items() if k.startswith(family)]
+  if seq:
+   labels={'domain':'场景采集','abc':'ABC 试验与汇总','force':'估力训练与评估','verify':'独立复算','shifteval':'留出组合评估'}
+   suffix=f"，重载核对 {sum(len(v.get('reload',{}).get('verified',{})) for v in seq)} 个模型" if family=='force' else ''
+   lines+=['',f"{labels[family]}已结算 {len(seq)} 项，物理步 {sum(v['physics_steps'] for v in seq):,}，更新 {sum(v['training_updates'] for v in seq):,} 次{suffix}。"]
+ lines+=['', '## 关键问题','', '首批中阻拉 25° 的训练与开发根在带载失败。B 的首次实发差和 C 的提前到达分别核验，预先登记的选择规则仍生效。历史开发轨迹未进入 D004 训练。']
+ if s['inspect']:lines+=['',f"待核查 {list(s['inspect'])}。"]
+ if s.get('terminal')=='drained':lines+=['','所有符合前置条件的任务均已结算。调度者正常退出，原始材料保留在 D54。']
+ if (E/'开发结果.md').exists():lines+=['','[分组结果与误差表](execution/开发结果.md)']
+ if 'abc_gate' in z:
+  g=z['abc_gate']
+  lines+=['','### ABC 84 条结算','',('入选 '+g['selected'] if g['selected'] else '无符合条件的组合，跳过条件后继 48 条。'),'','| 组合 | 救回 | 退化 | 新违规或提前许可 | 实发变化 |','|---|---:|---:|---:|---:|']
+  for a,x in g['scores'].items():lines.append(f"| {a} | {x['saved']} | {x['lost']} | {x['new_adverse']} | {x['changed']} |")
+ if (E/'latest_commit.txt').exists():
+  c=(E/'latest_commit.txt').read_text().strip()
+  lines+=['',f"[已核验的执行分支提交 {c[:10]}](https://github.com/kaiwen123-yang/dog-and-arm/tree/{c}/reports/iros_d004)。分支以发布时的封账记录为准。"]
+ if (E/'milestones.md').exists():lines+=['',(E/'milestones.md').read_text(encoding='utf8')]
+ lines+=['','## 核验命令','','```powershell',f"ssh d54 'cd {R} && cat status.json && tail -6 logs/writer.log'",f"ssh d54 'cd {R} && tmux list-panes -t dog-arm-iros-d004 -F \"#{{pane_pid}} #{{pane_current_command}}\" && sha256sum jobs/domain-train-pull25-00-nominal/result.json'",'```','']
+ if not s['active']:lines[10:14]=['## 进程状态','','当前没有活跃工作器。']
+ if s.get('terminal')=='drained' and not s['manager_alive']:
+  lines[2]=f"北京时间 {s['at'][:19].replace('T',' ')} 完成第 5 版决策的本批开发任务。"
+  lines[4]=f"运行根目录 `{R}`，原 tmux 会话 `{s['tmux']}`，最后一任调度 PID {s['manager_pid']} 已退出。决策 SHA-256 `{s['decision_sha']}`。"
+  lines[6]=f"已结算 {len(z)} 项，物理步 {s['physics_steps']:,}，优化器更新 {s['training_updates']:,}。当前无在途任务。"
+  lines[8]='结算时 '+lines[8] if lines[8].startswith('CPU') else lines[8]
+ lines[-3]=f"ssh d54 'cd {R} && sha256sum jobs/domain-train-pull25-00-nominal/result.json && cat receipts/abc_gate.json'"
+ put(E.parent/'执行状态.md','\n'.join(lines))
+ print(s['at'],len(z),s['physics_steps'],s['training_updates'],s['live_pids'],s['inspect'])
+ return s
+if __name__=='__main__':snap()

@@ -1,0 +1,18 @@
+from frozen import *
+def high(id,**kw):
+ z=dict(id=id,sense='body5',detect=19,lower=.45,span=1.1,rate=.76,accelerate=53,rise=42,extra_grip=-2.,inward=-1.6,fade_at=158,soft=3.,shorten=True,**whole(-1))
+ z.update(kw);return z
+def setup(i,items,priority=10):
+ pre='wrist03' if i==3 else f'entry{i:02}'
+ z=native_spec(i,items,pre,priority=priority)
+ z['worker']='high_run.py';return z
+def issue(name,tasks,notes):
+ wave(name,tasks,notes,extra=['revision_run.py','yaw_seed.py'])
+if __name__=='__main__':
+ jobs={}
+ for i in (0,9):
+  for m,items in enumerate([[high('rad16'),high('rad26',inward=-2.6)],
+                             [high('yaw5',orientation=5.),high('yaw5hard',orientation=5.,inward=-2.3,extra_grip=-4.)],
+                             [high('soft',inward=-1.8,soft=7.,rate=.91,raise_mm=.65),high('brisk',inward=-2.1,rate=1.04,extra_grip=-3.,soft=0.)]]):
+   jobs[f'h1_{i:02}_{m}']=setup(i,items)
+ issue('14relief',jobs,'Independent high-load mechanism study on D002 high pull15, two old roots, same six bounded laws. React to observed demand, inward radial relief after grip, smooth attenuation at high tangential load, non-extended hold. Large yaw is limited to nominal +5 degrees. Follow with separate tuning if neither reaches E12. No use of prior fresh panel for selection.')

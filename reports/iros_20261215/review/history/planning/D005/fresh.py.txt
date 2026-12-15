@@ -1,0 +1,26 @@
+from frozen import *
+import json
+from register import E
+def main():
+ s=json.loads((E/'status.json').read_bytes())
+ d=json.loads((E.parents[1]/'IROS-D004/execution/panel.json').read_bytes())['K']
+ b=[s['results'][f'frozen{i:02}']['rows'][0] for i in range(12)]
+ for x,y in zip(b,d):
+  assert x['cfg']=={k:v for k,v in FROZEN.items() if k!='id'}
+  assert x['from_zero'] and x['prefix_equal'] and x['K_trace']==y['trace'] and not x['truncated']
+  assert not (y['full'] and not x['full']) and not (x['early'] and not y['early']) and not (set(x['violations'])-set(y['violations']))
+ assert sum(r['full'] for r in b)>6
+ jobs={}
+ for index in (1,5,0,4,2,6,3,7):
+  for label in ['mid','hi','lo']:
+   src=dict(index=index,load=label)
+   name=f'new{index:02}_{label}'
+   jobs[name]=native_spec(src,[dict(id='K'),FROZEN],full=True,priority=12)
+   if index%4<2:
+    controls=ablations()
+    # Mid: disabling each active component. All resistance bands: constant and analytical input.
+    controls=[q for q in controls if q['id'] in ('clock','analytic') or (label=='mid' and q['id']!='no_force')]
+    jobs['audit_'+name]=native_spec(src,controls,priority=14)
+    jobs['audit_'+name]['needs'].append(name)
+ wave('10new',jobs,'Locked after 8/12, zero loss or new adverse. Independent 8 fresh roots, 4 tasks x 2, three load levels. Both K and forward run from frame zero. Arm, no-leg, no-wheel in fresh middle pull. Clock and analytical controls at all three pull loads. No re-selection. Push no intervention by design.')
+if __name__=='__main__':main()

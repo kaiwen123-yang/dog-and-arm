@@ -1,0 +1,15 @@
+from high_plan import *
+def candidates():
+ out=[]
+ for idx,(rot,pre,relief,grip,rate,at,rise,late) in enumerate([
+   (0,-.48,-3.8,-2.,.44,22,44,236),(0,-.48,-3.8,-3.5,.38,80,55,265),
+   (5.,0.,-3.6,-2.,.37,26,40,245),(5.,0.,-3.6,-2.,.14,110,45,250),
+   (0,-.55,-5.,-3.,.52,34,75,250),(5.,0.,-5.,-2.5,.50,35,85,230),
+   (0,-.48,-4.,-3.5,.13,108,44,235),(5.,0.,-3.,-4.,0.,100,45,255)]):
+  out.append(high('H%02d'%idx,orientation=rot,pre=pre,inward=relief,extra_grip=grip,
+         rate=rate,accelerate=at,rise=rise,fade_at=late,soft=0.,raise_mm=1.8 if rot else 1.2,attenuation=.16))
+ return out
+if __name__=='__main__':
+ a=candidates()
+ issue('15sustain',{f'h2_{i:02}_{j}':setup(i,a[j:j+2]) for i in (0,9) for j in range(0,len(a),2)},
+       'Follow-up on twelve H1 force excursions. Sustain radial relief past peak acceleration, compare earlier ramps with slow/late and unaccelerated runs. Test independently solved +5 degree nominal yaw and compensated height. Preserve grip and contact bounds.')

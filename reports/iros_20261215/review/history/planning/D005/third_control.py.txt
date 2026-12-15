@@ -1,0 +1,15 @@
+from catch_plan import *
+from register import E
+if __name__=='__main__':
+ jobs={}
+ for i in (16,20,17,21):
+  for band in ('hi','mid','lo'):
+   methods=[]
+   for m in METHODS:
+    candidate=plan(m)
+    candidate['pull15'].update(slope=.0015,after=25,max_xy=0)
+    methods.append(candidate)
+   k=f'phase{i:02}_{band}'
+   x=setupcase(dict(index=i,load=band),methods,priority=14);x['needs'].append(k)
+   jobs['cut_'+k]=x
+ publish('25ablation',jobs,'Supplemental attribution. All 12 pull pairs of the already frozen third development panel, full from zero, same five substitutions as the previous panel. No further tuning.')

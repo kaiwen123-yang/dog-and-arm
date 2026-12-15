@@ -1,0 +1,17 @@
+from push_diagnostic import options
+from frozen import *
+z=next(options())
+assert z['id']=='P0' and z['pace']==0
+if __name__=='__main__':
+ tasks={}
+ for i in (19,23):
+  src=dict(index=i,load='hi')
+  tasks[f'pushreplay{i}']=native_spec(src,[z],full=True,priority=8)
+  substitutes=[dict(z,id='analytic',sense='analytic'),dict(z,id='clock',sense='clock',clock_force=4.5),
+     dict(z,id='arm',height=0.,pitch=0.,vx=0.,wz=0.),dict(z,id='no_leg',height=0.,pitch=0.),
+     dict(z,id='no_wheel',vx=0.,wz=0.)]
+  tasks[f'pushcut{i}']=native_spec(src,substitutes,f'postpush{i}',priority=11)
+ for i in (27,31,35,39):
+  for level in ('hi','mid','lo'):
+   tasks[f'push{i}_{level}']=native_spec(dict(index=i,load=level),[dict(id='K'),z],full=True)
+ wave('28push',tasks,'Supplemental push25 experiment only. Fix the first registered successful method P0, no retiming. Two observed exceptions replayed independently from frame zero and matched ablations. Four disjoint new push25 roots chosen only by the cyclic commanded task, all 3 loads, full independent pair, no substitution into any previous panel. Raw thresholds and earlier permissions retained.')

@@ -1,0 +1,3 @@
+from register import register
+jobs={f'tx-train-{s}':dict(worker='tx_run.py',seed=s,priority=0) for s in (4101,4102,4103)}
+register('00transformer',jobs,['tx_model.py'],'Train shared D004 mixed histories with matching seeds, labels, draws and update budget. Two masked attention networks per seed; independent process reload. No model selection from development data.')

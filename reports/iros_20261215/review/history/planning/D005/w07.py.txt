@@ -1,0 +1,17 @@
+from wave5 import *
+def method(id='adapt',**kw):
+ # Rate, contact and platform change only in the observed middle force band.
+ c=dict(id=id,sense='body5',band=[1.1,3.35],when=55,pace=.52,rise=45,jaw=-4.5,**whole(-1))
+ c.update(kw);return c
+def generate():
+ jobs={}
+ for i in [5,8]:
+  for label,variants in [
+    ('a',[method(),method('quick',pace=.76,jaw=-6.)]),
+    ('b',[method('slight',pace=.39,jaw=-3.),method('level',height=.0015,pitch=.0015)]),
+    ('c',[method('lateral',rad=1.1,pace=.6),method('reverse',rad=-1.1,pace=.6)]),
+    ('d',[method('forward',tang=1.,pace=.65),method('reverse',tang=-1.,pace=.65)])]:
+   jobs[f'select{i:02}_{label}']=native_spec(i,variants,f'entry{i:02}')
+ return jobs
+if __name__=='__main__':
+ wave('07select',generate(),'Middle load band from prior six tangential force estimates, neural weights frozen. Original contact prefix. Constant decision time 55, bounded allocation. Compare regular, increased/decreased pressure and rate, opposite radial and tangential actions. Select by recovered full pairs, then smaller peak fraction; no per-root selection.')

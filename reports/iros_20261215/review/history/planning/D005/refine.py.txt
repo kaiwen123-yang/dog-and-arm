@@ -1,0 +1,23 @@
+from catch_plan import *
+from register import E
+import json
+def pick():
+ s=json.loads((E/'status.json').read_bytes())
+ z=s['results']
+ scores=[]
+ for i in range(3):
+  controls=[z['catch_'+l+'_'+str(i)]['rows'][0] for l in ('lo','mid','hi')]
+  eligible=all(r['full'] for r in controls[:2]) and set(controls[2]['violations'])<=set(['TCP']) and not any(r['early'] for r in controls)
+  if eligible:scores.append((-sum(r['full'] for r in controls),max(max(r['loaded_peak']/6,r['max_tcp_mm']/5) for r in controls),i))
+ print(scores)
+ assert sorted(scores)[0][2]==0
+ for i in (0,1,2,9,10,11):assert z[f'team{i:02}']['rows'][0]['ikfail']<25
+ for l in ('lo','mid','hi'):assert z['stage08_'+l]['rows'][1]['ikfail']<25
+if __name__=='__main__':
+ pick()
+ jobs={}
+ for i in (16,20,17,21,18,22,19,23):
+  for l in ('lo','mid','hi'):
+   n=f'phase{i:02}_{l}'
+   jobs[n]=setupcase(dict(index=i,load=l),[dict(id='K'),revision('refined')])
+ publish('24refine',jobs,'Independent development panel 3. K and refined from zero on indices 16 through 23. Fixed slew after >=25 consecutive failed solves for pull15, 0.0015 rad per 20 ms on IK correction only. No station fallback. Pull25 and push unchanged. Retain previous panel failures and count earlier change from net force to TCP at stage08_hi. No claim of zero changed violations across all panels.')

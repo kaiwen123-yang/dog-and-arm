@@ -1,0 +1,10 @@
+from register import register
+native=['native5_source.py','ctrl5.py','sense.py','body_control.py']
+def spec(source,items,**options):
+ return dict(worker='native5_run.py',source=source,candidates=items,mode='fork',needs=['body_gate','sense-audit'],require={'sense-audit':'qualified'},**options)
+if __name__=='__main__':
+ jobs={f'body2_{s}_{m}':dict(worker='body2_run.py',needs=['body_'+s+'_idle']) for s in ('pull','push') for m in ('v08','v10','v12','c08')}
+ jobs['body2_gate']=dict(worker='body2_run.py',needs=list(jobs))
+ register('03vx',jobs,['body_run.py','body_control.py'],'Separate longitudinal qualification, 2s signed pulses, no previous trial changes.')
+ cfg=[dict(id='advance',sense='body5',pace=.54,accelerate=40,rise=52),dict(id='tight',sense='body5',pace=.46,pinch=-3.,jaw=-1.5),dict(id='align',sense='body5',pace=.38,pre=-.46,center=.35,soft=3.)]
+ register('04pilot',{'entry05':spec(5,cfg),'entry08':spec(8,cfg),'entry00':spec(0,cfg),'entry06':spec(6,cfg)},native,'Contact diagnosis. Same K prefix up to 10 ticks before phase 3. D004 mixed body5 mean, causal retiming and grip changes. Hold device bounds unchanged. Full E12 or original failure.')

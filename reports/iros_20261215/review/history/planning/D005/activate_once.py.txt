@@ -1,0 +1,8 @@
+from team import *
+jobs={}
+for i in (3,6):
+ candidate=dict(plan()['pull15'],after=25,slope=.0015,id='earlier',late_mm=4.)
+ q=native_spec(i,[candidate],'wrist03' if i==3 else 'entry06')
+ q['worker']='longactivation_run.py'
+ jobs[f'unload{i:02}']=q
+launch('33activation',jobs,'One final matched intervention check, limited vs earlier. Original late onset 256 was not reached by the three H25 schedules that included unloading. Move the same bounded 4 mm unloading onset to 158 on both sources to test actual authority before the prior position failures. No further sweep.',extra=['high_run.py','revision_run.py','yaw_seed.py','steer_run.py','team_run.py','catch_run.py'])

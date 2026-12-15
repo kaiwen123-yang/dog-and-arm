@@ -1,0 +1,29 @@
+from pitch import *
+from register import E
+def policy(name='policy'):
+ current=pitch() if name=='policy' else drop(name)
+ current.pop('id')
+ return dict(id=name,routes=dict(pull15=dict(previous['pull15'],mode='adaptive'),pull25=current,push='K'))
+def conditions(src,items,priority=10,**kw):
+ x=unit(src,items,priority=priority,**kw);x['worker']='team6_run.py'
+ return x
+def formal(name,tasks,description):
+ publish(name,tasks,description,['team6_run.py','align6.py'])
+def approve():
+ s=json.loads((E/'status.json').read_bytes())['results']
+ for i in range(3,9):
+  r=s[f'pitch{i:02}']['rows'][0]
+  assert r['cfg']==policy()['routes']['pull25'] and r['full'] and not r['early'] and r['from_zero'] and r['prefix_equal']
+if __name__=='__main__':
+ approve()
+ jobs={};controls={}
+ for i in [41,45,40,44,42,46,43,47]:
+  for level in ('hi','mid','lo'):
+   src=dict(index=i,load=level)
+   name=f'panel{i}_{level}'
+   jobs[name]=conditions(src,[dict(id='K'),ref(),policy()])
+   if i%4==1:
+    labels=['analytic','conv','tx9','clock','arm','no_leg','no_wheel','fixed','time','zeroD','no_trim']
+    controls[f'cut{i}_{level}']=conditions(src,[policy(l) for l in labels],priority=14,needs=[name])
+ formal('20panel',jobs,'After 6/6 clean E12 in the 25 degree development series, lock the same pitch controller for all pull25 cases. Unchanged prior pull15 law and push K. Eight disjoint roots by commanded task, three loads, full K vs D005 Refined vs new. Count early separately. Never use these outcomes for choosing this policy.')
+ formal('21ablate',controls,'Same primary pull25 sources and frozen gains. Eleven full reference controls on every condition. Single estimator controls include their own axial integral, aided control swaps only the integral or the named component. No removal of original balance controller.')

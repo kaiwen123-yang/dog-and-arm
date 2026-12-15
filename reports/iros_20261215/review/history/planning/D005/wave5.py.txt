@@ -1,0 +1,24 @@
+from pilot import *
+def native_spec(i,items,prefix=None,full=False,classic=False,**kw):
+ x=spec(i,items,**kw);x['needs']+=['body2_gate'];x['require']['body2_gate']='qualified'
+ if full:x['mode']='full'
+ if prefix:
+  x.update(prefix_from=prefix,worker='native5_resume.py')
+  x['needs'].append(prefix)
+ if not classic:x['worker']='flex_run.py'
+ return x
+def wave(tag,jobs,notes,classic=False,extra=()):
+ register(tag,jobs,native+['native5_run.py','native5_resume.py']+([] if classic else ['flex.py'])+list(extra),notes)
+def whole(sign=1):return dict(vx=-.008*sign,wz=.004*sign,height=.0015*sign,pitch=-.0015*sign)
+if __name__=='__main__':
+ jobs={}
+ for i in [5,8,0,6]:
+  head=f'entry{i:02}'
+  cfg=dict(sense='body5',pace=.46,pinch=-3.,jaw=-1.5)
+  jobs[f'whole{i:02}']=native_spec(i,[dict(id='tplus',**cfg,**whole()),dict(id='tminus',**cfg,**whole(-1))],head,classic=True)
+ for i in [5,8]:
+  jobs[f'arm{i:02}']=native_spec(i,[dict(id='tight',sense='body5',pace=.46,pinch=-3.,jaw=-1.5)],full=True,classic=True)
+ for i in [0,3,6,9]:
+  pre=f'entry{i:02}' if i!=3 else None
+  jobs[f'wrist{i:02}']=native_spec(i,[dict(id='minus',yaw=-3.,pinch=-2.,soft=4.),dict(id='plus',yaw=3.,pinch=-2.,soft=4.)],pre,classic=True)
+ wave('05whole',jobs,'First qualification of actual combined control. Sign-paired medium and high rolling/posture plus arm trials, independent full arm rerun on both medium 25. Wrist yaw signs on all high resistance. Original judge. Fresh candidates frozen later.',classic=True)

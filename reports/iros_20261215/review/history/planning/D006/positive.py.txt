@@ -1,0 +1,11 @@
+from shape import *
+def positive(name,**kw):
+ cfg=dict(turn_deg=8.,firm=4.,boost=.35)
+ cfg.update(kw)
+ return shape(name,**cfg)
+if __name__=='__main__':
+ a=[positive('carry'),positive('advance',boost=.5,firm=3.,start=105,window=52),positive('ease',back=4.,ease=246),positive('continuous',firm=4.5,start=78,window=70,boost=.24),
+    positive('attn',sense='tx9'),positive('fixed',drift='time'),positive('post',new_z=.0044,new_pitch=.003,new_roll=.0028),
+    positive('lift',up=.5,radial=.8,boost=.25,firm=3.5)]
+ emit('09positive',{f'positive{i:02}':job(i,a,prefix(i),workers=6) for i in (3,6)},
+      'Positive rather than negative turn maintained progress at the same force. Combined 8 deg additional wrist turn with late force-driven squeeze, controlled clock change, early unloading, body compensation and small radial positioning. Compare time schedule and tx9 with the same force calibration.', ['turn6.py'])

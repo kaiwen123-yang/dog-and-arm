@@ -1,0 +1,7 @@
+from positive import *
+def sweep(deg):
+ return [positive('r%d'%deg,turn_deg=deg),positive('e%d'%deg,turn_deg=deg,back=4.,ease=250)]
+if __name__=='__main__':
+ items=sum((sweep(x) for x in (10,12,15,18,21,24)),[])
+ emit('10angle',{f'angle{i:02}':job(i,items,prefix(i),workers=6) for i in (3,6)},
+ 'Extend signed yaw study at fixed 120 to 250 nominal ticks. Pre-checked bounds. Pair no unload and 4 mm late unloading. Score by count of E12 across both roots, then minimax force/6 and TCP/5 among successful rows, then smaller yaw. No single-root switching.', ['turn6.py'])

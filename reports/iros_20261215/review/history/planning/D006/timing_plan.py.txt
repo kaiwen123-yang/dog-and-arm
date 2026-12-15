@@ -1,0 +1,9 @@
+from pitch import *
+def approaches():
+ return [pitch('adaptive',timing='dose'),pitch('fixed6',timing='fixed6'),pitch('convD',timing='dose',axial_observer='body5')]
+def stamp(i,c,**options):
+ z=unit(i,c,**options);z['worker']='timing_run.py';return z
+def schedule(tag,jobs,note):publish(tag,jobs,note,['timing6.py','align6.py'])
+if __name__=='__main__':
+ jobs={f'timing{i:02}':stamp(i,approaches(),priority=16) for i in range(3,9)}
+ schedule('28timing',jobs,'Separate, bounded 25 degree appendix. Reuse the frozen 342 references pitch03 to pitch08 without replaying them. Before each action estimate a nominal step displacement from the last two schedule indices, clip [1,2.5]. Lead in physical ticks = 4*smooth((D-6.6)/1.8)+4*smooth((D-8)/1) vs fixed 6 and D from body5. Floor index 324. Keep 8 mm and 16 physical ticks. No panel45 rerun, no blind tests. Freeze all comparisons, proceed to 2 independent roots only if adaptive has no new penalty relative to pitch on the old six.')
