@@ -1,0 +1,18 @@
+diff --git a/scripts/mm08/ship_server.py b/scripts/mm08/ship_server.py
+index e994224f..7ac1b421 100644
+--- a/scripts/mm08/ship_server.py
++++ b/scripts/mm08/ship_server.py
+@@ -135,6 +135,13 @@ def retire(i,group,receipt):
+     return done
+ def main():
+     op=sys.argv[1];i=int(sys.argv[2]) if len(sys.argv)>2 else 0
++    # MM09 only defers a new stage. Never block retry, stream, apply or status.
++    if op == "stage":
++        import fcntl
++        gate=R.parent/"mm09-20261210/queue/science.lock"
++        if gate.is_file() and not (S/"manifests"/f"{i:04}.json").exists():
++            with gate.open("rb") as admission:
++                fcntl.flock(admission,fcntl.LOCK_SH)
+     with mutex(S/("stream-%04d.lock"%i if op=="stream" else "publish.lock"),True):
+         groups=inventory()
+         seal(S/"groups.json",groups)

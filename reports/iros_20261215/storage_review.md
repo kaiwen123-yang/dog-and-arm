@@ -26,3 +26,10 @@
 - 除软件环境自带压缩包外，扫描项目 ZIP 只找到 mm08-20261210/storage/B0-hot/0010.zip 和 0011.zip。两者共 289,367,350 字节，实算 SHA-256 与 [远端恢复卷](https://github.com/kaiwen123-yang/dog-and-arm/releases/tag/mm08-recovery-20261210) 一致。现有 [恢复校验脚本](https://github.com/kaiwen123-yang/dog-and-arm/blob/64b361e1cbba33ca01d2b7c44f51c94faa63efa9/scripts/mm08/b0_restore_test.py) 直接读取这个位置。
 - .mm04-code-incoming 约 272 KiB，24 份早期脚本中 13 份合计 101,293 字节与远端历史对象完全相同，另 11 份没有相同对象。其总量不足以缓解空间问题。.mm06-obs-source/.git 是 dog-and-arm-mm06-obs 使用的公共对象库，dog-and-arm-mm07/.git 也被 MM08、MM09、MM10 工作树共享。
 - 未发现有充分依据认定可直接回收的大型失效传输包。当前容量主要在原始视觉轨迹、控制和训练状态。目录大小与实际可回收量不能互换。以上仅是盘点，不构成删除清单。
+## 逐字段复核和小文件补充
+
+此节在以上只读盘点之后补写。COORD-02 的 12 个原始 stage 文件按 rows 逐项比较同名回执，共 736/736 全字段相同。前置 52 份见执行分支 run 内 legacy、fitdata、preflight、sensorcheck、recheck 和 recheck2，主矩阵 684 份见 receipts。重复的阶段合并不增加信息。P6-DR01 的 128 个 rows 全字段与 trials.json 对应行一致。contrasts.json 与 mechanism/contrasts.json 解析后相同。D54 的 [geometry.json 数值](geometry_d54.json) 比主线 arm_geometry.json 有 48 个数值末位不同，绝对差最大 1.67×10⁻¹¹，原始计算均没有推进物理。
+
+- [MM08 工作树差异](mm08.patch) 基于 6de6b7da0b6ddc639dceb431a87df671fd444afc，只有对新 stage 的锁。
+- [MM10 工作树日报差异](mm10-replan.patch) 基于 377938e5b0c9246d6e9b3c1adc3dd39856c56a2d，收录 11 日更新和 12 至 15 日的自动快照。相同计数在各天重复，属于历史回执。两份补丁都通过隔离索引 git apply --cached --check，未应用至现有工作树。MM10 仅见 transport release、daily 和 publisher，非新训练。
+- [停止后的逐案索引](https://github.com/kaiwen123-yang/dog-and-arm/blob/ed4a53e1918b58ccc4fe9fba458c7bd4c01e7b70/reports/iros_20261215/stopped/index.json)按数组摘要复用。已完成观测保留，未运行部分没有结果。D54 源数据、早期暂存版本和未证实可删文件未动。没有另制压缩包，未声称 D54 全盘每一份中间文件都已上传。
