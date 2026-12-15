@@ -1,3 +1,13 @@
+**2026-12-15 · 已按用户要求暂停训练和新仿真。当前只做研究梳理。**
+
+[机身与机械臂怎样共同开门](reports/iros_20261215/coordination.md) · [项目全史、数据、文献与暂停记录](reports/iros_20261215/README.md) · [已停止的逐案索引](https://github.com/kaiwen123-yang/dog-and-arm/blob/ed4a53e1918b58ccc4fe9fba458c7bd4c01e7b70/reports/iros_20261215/stopped/index.json)
+
+COORD-02 已结算 684 条矩阵与 52 条前置。12 月 15 日 D54 新队列保留 37 条物理回执，另 117 条未执行。HOLD 保留，空闲调度器已退出。当前不续跑、不启动 MM11、训练或实机。下方历史启动词和旧的“进行中”状态按原日期阅读。后续按用户最新指示处理。
+
+当前优先梳理在抓住门把手后，底盘、腿部姿态、机械臂、腕姿和夹持能否共同改变运动。保留原站对照，另行讨论移动开合门的可行走廊、接触约束与同起点因果对照。IROS 与长期多模态学生继续分开计分。
+
+<!-- Dec15End -->
+
 # dog-and-arm 项目指令
 
 **COORD-02 · D54 已进入开发仿真**　[七模块与实测曲线](reports/iros_20261214/coordination/README.md) · [后台队列和数据字典](reports/iros_20261214/coordination/RUNBOOK.md) · [追加中的执行记录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-coord-20261214/reports/iros_20261214/coordination/run) · [执行日报](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-coord-20261214/logs/daily/2026-12-14.md)
