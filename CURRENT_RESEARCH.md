@@ -1,5 +1,7 @@
 # 当前研究决定与交接
 
+[长期研究与 IROS 的问题定义、归因与验收边界](reports/iros_20261215/research_questions.md)
+
 2026-12-15，北京时间。有效范围为 dog-and-arm。后续以用户最新决定和 main 中对本页的更新为准。分支内的历史启动说明只表示该分支当时的状态。
 
 ## 用户已确定
@@ -28,4 +30,4 @@ D54 的 /root/autodl-tmp/iros-causal-20261215/status.json 中 27/36 和 pending=
 ## 本轮关键提交
 
 [起始核验 9601c66e](https://github.com/kaiwen123-yang/dog-and-arm/commit/9601c66e99c60b96f6499e28da32cbe13bd1a2ed) · [历史重算 d6f5fb71](https://github.com/kaiwen123-yang/dog-and-arm/commit/d6f5fb71569ba74530f344c93df12364f5aebf17) · [暂停 9a2a8f1b](https://github.com/kaiwen123-yang/dog-and-arm/commit/9a2a8f1b1bd53de3f13e7ff94029d3efe895999d) · [逐轨迹分解 6053f78a](https://github.com/kaiwen123-yang/dog-and-arm/commit/6053f78a868b7cc14f561078c7e04892b2f62a4c) · [报告 e4a94ca3](https://github.com/kaiwen123-yang/dog-and-arm/commit/e4a94ca31370e448f2b478c1a4dabb4a062d1199) · [当日日报](logs/daily/2026-12-15.md)
-
+
