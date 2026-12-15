@@ -11,6 +11,10 @@
 3. 每完成一件小任务就记录、提交、推送并回读，含理论、失败、反例与纠正。当日写入北京时间日报，标明依据、命令、版本、分母、限制和提交位置。切换方向时同步修改此页，写明变动理由和证据。没有新证据或用户新指示时，保留现有决定。
 4. 若以后获准恢复实验，用可恢复的 tmux 队列，不设整批墙钟截止。D54 上先查已有任务与实际余量，不抢其他项目的显卡。GitHub 使用 AutoDL 官方学术加速。已核验且无依赖的冗余文件按项目规则处理，不在 PC 或 H 盘重复打包。
 
+## 12 月 15 日补充 · 先把联动基线做稳
+
+用户已确定先建立能按预期运动的稳定基线，再讨论模块创新。优先解决抓住把手后机身与机械臂如何同时改变位姿、何时必须动身体、怎样证明协同有用。具体算法与新验收协议仍是提案，当前不启动训练或新物理实验。下一次接续先读 [基线设计与验证顺序](reports/iros_20261215/baseline.md)。旧 117 项不作为下一步自动启动项。
+
 ## 能复查的状态
 
 | 事实 | 证据 |
@@ -30,4 +34,5 @@ D54 的 /root/autodl-tmp/iros-causal-20261215/status.json 中 27/36 和 pending=
 ## 本轮关键提交
 
 [起始核验 9601c66e](https://github.com/kaiwen123-yang/dog-and-arm/commit/9601c66e99c60b96f6499e28da32cbe13bd1a2ed) · [历史重算 d6f5fb71](https://github.com/kaiwen123-yang/dog-and-arm/commit/d6f5fb71569ba74530f344c93df12364f5aebf17) · [暂停 9a2a8f1b](https://github.com/kaiwen123-yang/dog-and-arm/commit/9a2a8f1b1bd53de3f13e7ff94029d3efe895999d) · [逐轨迹分解 6053f78a](https://github.com/kaiwen123-yang/dog-and-arm/commit/6053f78a868b7cc14f561078c7e04892b2f62a4c) · [报告 e4a94ca3](https://github.com/kaiwen123-yang/dog-and-arm/commit/e4a94ca31370e448f2b478c1a4dabb4a062d1199) · [当日日报](logs/daily/2026-12-15.md)
-
+
+
