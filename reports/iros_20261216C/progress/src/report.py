@@ -162,7 +162,7 @@ def report(final):
     n=len(allrows)+len(close);steps=sum(r['steps']for r in [*allrows.values(),*close])
     record=dict(physical_complete=final,opening=len(allrows),closing=len(close),total=n,steps=steps,phases=phases)
     l=['# 有效推进、腿部贡献、推门整合与随机关门','',
-       ('物理验证完成，最终远端提交需另查 delivery/published.json。'if final else'在途快照。'),
+       ('物理与配对核验已完成，最终发布状态见 [远端回执](delivery/published.json)。'if final else'在途快照。'),
        f"已收 {n:,} 条回执，含开启 {len(allrows)} 条、关门后继 {len(close)} 条，共 {steps:,} 个 2 ms 步。含复演、失败、诊断和共享起点。下表仅计已结算批次，关门按三法六起点齐全的整组更新。",'',
        '## 1　旧前拉持续受阻八个起点','',
        '旧基线六种方法在 901–908 的持续后渐撤均为 0/8。各组保留 5 mm、握持期 6 N 和 55 s 原判据。成功同时要求原整程、关节余量和开启双指连续。不同版本的成功不能拼起来。','',
@@ -236,6 +236,36 @@ def report(final):
         '## 证据范围','',
         '仿真开发使用已知几何、门角和门速，动力学估力带有模型假设。每个母起点的不同外载后继并非独立样本。只出现移动或激活信号不能证明该动作是成功所需。','',
         '[主线方法与交接](https://github.com/kaiwen123-yang/dog-and-arm/tree/main/reports/iros_20261216C)']
+    l+=['','### 原八例全部载荷后继','',
+        '只有满足每种后继八个起点、共 32 个条件的整组版本才能进入下表。整程列不扣短暂缺指，严格列要求开启期双指连续。不同抓取准备的成绩按初始条件配对。','',
+        '| 控制器 | 无载 | 持续后渐撤 | 突撤 | 反向 | 整程 | 严格 |','|---|---:|---:|---:|---:|---:|---:|']
+    def oldlaw(tag):
+        parent=P('../iros-dynamic-20261216/receipts')
+        out=[read(p) for p in sorted(parent.glob(tag+'-pull60-90[1-8]-*.json'))]
+        assert len(out)==32
+        return out
+    record['old_all']={}
+    for g in ['joint1','joint3','bodygeom','bodyroll','bodyyaw','bodylift','bodyall','admit','shear4']:
+        full=oldlaw(g) if g.startswith('joint') else [v for v in rows if v['group']==g and 901<=v['env']<=908]
+        if len(full)!=32:continue
+        assert len({(v['env'],v['profile'])for v in full})==32
+        ns=[sum(v['pass_strict']and not v['off_fingers'] for v in full if v['profile']==pr)for pr in ('quiet','sustain','release','reverse')]
+        record['old_all'][g]=dict(profiles=ns,strict=sum(ns),full=sum(v['pass_strict'] for v in full))
+        l.append(f"| {g} | {ns[0]} | {ns[1]} | {ns[2]} | {ns[3]} | {sum(v['pass_strict']for v in full)}/32 | {sum(ns)}/32 |")
+    flat=[r for r in rows if r['group']=='flat']
+    if flat:
+        flips=[x['id']for x in flat if x['passed']!=allrows[x['case']['reference']]['passed']]
+        early=sum(x['exhausted']is not None for x in flat)
+        l+=['',f"固定参考后移除两项腿姿的 flat 组已有 {len(flat)} 个配对，{len(flips)} 个严格成败变化，{early} 个在原时钟用完后继续执行。变化项为 {joined(flips)}。"]
+    l+=['','### 进度不足是否引起真实动作','',
+        '| 组别 | 已核验 | 切换或附加恢复 | 比较版本 | 相同摘要 |','|---|---:|---:|---|---:|']
+    for g,other,col in [('testGate','testHold','handoff_to_allocator'),('extraNew','extraStart','recovery_trigger')]:
+        a=grouped(rows,[g,other])
+        if not a:continue
+        changed=sum(v[g][col]is not None for v in a.values())
+        same=sum(v[g]['digest']==v[other]['digest']for v in a.values())
+        l+=[f"| {g} | {len(a)} | {changed} | {other} | {same} |"]
+    l+=['','原姿态消融中 flat 是去除升降和俯仰，noheight 只去升降，nopitch 只去俯仰。实际非零控制量需要另看逐次命令，触发不意味着完整流程受益。']
     s=io.StringIO()
     w=csv.writer(s);w.writerow('stage id task slot profile group passed strict_continuous reason angle peak_N gap_mm margin_rad open_steps steps digest'.split())
     for x in sorted(allrows.values(),key=lambda r:r['id']):
