@@ -1,0 +1,48 @@
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/process.py", line 263, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/process.py", line 212, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ^^^^^^^^^
+  File "/root/autodl-tmp/iros-dynamic-20261216/src/surge.py", line 61, in execute
+    r=engine.run(c)
+      ^^^^^^^^^^^^^
+  File "/root/autodl-tmp/iros-dynamic-20261216/src/engine.py", line 155, in run
+    result=pilot.evaluate(ROOT/'shadow',c)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/iros-dynamic-20261216/parent/pilot.py", line 222, in evaluate
+    p6.run(cfg,d,False,False,False,step_observer=driver.observe,integrator=driver,arm_factory=Arm)
+  File "<instrumented-p6-run>", line 108, in run
+  File "/root/autodl-tmp/iros-dynamic-20261216/src/admittance.py", line 34, in goal
+    u=gain*(aim-self.offset)
+            ~~~^~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2,) (12,) 
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/autodl-tmp/iros-dynamic-20261216/src/admittance.py", line 91, in <module>
+    run()
+  File "/root/autodl-tmp/iros-dynamic-20261216/src/admittance.py", line 74, in run
+    rows=collect(jobs)
+         ^^^^^^^^^^^^^
+  File "/root/autodl-tmp/iros-dynamic-20261216/src/admittance.py", line 71, in collect
+    data.extend(pool.map(s.execute,jobs[i:i+2]))
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/process.py", line 642, in _chain_from_iterable_of_lists
+    for element in iterable:
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+ValueError: operands could not be broadcast together with shapes (2,) (12,) 
