@@ -119,7 +119,7 @@ def safe_bytes(path):
     require((before.st_ino,before.st_mtime_ns,before.st_size)==
             (after.st_ino,after.st_mtime_ns,len(data)),'changing input '+path)
     if not path.endswith('.npz'):
-        require(not re.search(rb'github_pat_[A-Za-z0-9]|gh[pousr]_[A-Za-z0-9]{20}|-----BEGIN [^-]*PRIVATE KEY'
+        require(not re.search(rb'[g]ithub_pat_[A-Za-z0-9]|gh[pousr]_[A-Za-z0-9]{20}|-----BEGI[N] [^-]*PRIVATE KEY'
                               rb'|https?://[^/\s]+:[^/\s]+@|code[x]://|[a-zA-Z]:[\\/]Users[\\/]',data),
                 'review public text before publication '+path)
     return data
