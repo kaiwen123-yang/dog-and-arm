@@ -66,11 +66,24 @@ def report():
         a=read(out/'load_report.json')
         text+=["已复核 %s/480 条，%s/24 个母起点已齐。见[外载分析](delivery/load_report.md)。"%(a['n'],a['completed_roots'])]
     else:text+=['未结算。']
+    text+=['','## 持续外载下的额外手端诊断','']
+    if (out/'react.done.json').is_file():
+        results=read(out/'react.done.json')
+        text+=['| 固定机身路径上的手端控制 | 整程 / 32 | 连续 / 32 | 持续受阻 / 8 |','|---|---:|---:|---:|']
+        for k,name in [('previous','原固定路径'),('static','mid04'),('depth','mid04 加早期抓深'),('coupled','mid04 加早期抓深与估力')]:
+            a=results['summary'][k]
+            text.append(f"| {name} | {a['full']} | {a['both']} | {a['sustain']} |")
+        text+=['','[96 项新增对照](delivery/react.done.json)复用已见的 8 个拉门起点和 4 种外载，原版重用已有 32 条。属于看过失败后的开发诊断。']
+    else:text+=['96 项早期抓深、估力和新手端对照与原 480 项分列，在两组都完成后配对。']
     write('followup.md',('\n'.join(text)+'\n').encode())
     write(out/'matched_summary.json',json.dumps(data,ensure_ascii=False,indent=1).encode())
     return data
 def close():
     for s in ['factor','hand','mid','load','transfer']:assert (out/(s+'.done.json')).is_file()
+    import time,subprocess
+    while not (out/'react.issued.json').is_file():time.sleep(15)
+    subprocess.run([sys.executable,'-B','src/react.py','--collect'],check=True)
+    assert read(out/'react.done.json')['n']==96
     assert read('analysis.json')['complete'] and read(out/'load_report.json')['complete']
     assert all(v['n']==43 for v in report().values())
     touched=set();stages={};total=0
@@ -85,7 +98,7 @@ def close():
             r=row(k);assert r['build']==cfg['build'] and r['case']==c
             verified(P.cwd(),r)
             total+=r['steps'];touched.add(k)
-    assert len(touched)==967 and touched=={p.stem for p in P('receipts').glob('*.json')}
+    assert len(touched)==1063 and touched=={p.stem for p in P('receipts').glob('*.json')}
     write(out/'closed.json',json.dumps(dict(at=datetime.datetime.now().isoformat(timespec='seconds'),counts=stages,
         verified_new_receipts=len(touched),physics_steps=total,training=0,arrays=3*len(touched)),indent=1).encode())
 if __name__=='__main__':
