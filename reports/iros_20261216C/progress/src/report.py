@@ -19,6 +19,9 @@ def load(sealed=False):
         if tag=='rotateA'and (D/'rotateA.aborted.json').exists():
             accepted=set(read(D/'rotateA.aborted.json')['preserved'])
             cases=[c for c in cases if key(c) in accepted]
+        if tag in ('routeA','routeB','routeC'):
+            assert not list(P('receipts').glob('route*.json')) and read(D/'route.aborted.json')['accepted']==0
+            continue
         valid=0;steps=0
         for c in cases:
             k=key(c);assert k not in plans;plans[k]=tag
@@ -133,7 +136,7 @@ def report(final):
        '| 版本 | 成功 | 通过起点 | 906 终角 | 908 终角 |','|---|---:|---|---:|---:|']
     rmap=defaultdict(dict)
     for r in rows:
-        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','route')):
+        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','buffer')):
             rmap[r['group']][r['env']]=r
     for g,v in sorted(rmap.items()):
         if len(v)!=8:continue
