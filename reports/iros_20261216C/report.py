@@ -191,6 +191,26 @@ def report(final):
         '五组沿用完全相同的机身策略、扰动、初态与抓稳前缀。旧 1001–1008 仅考察整合后有无退化，不计作新样本。松手反馈只允许延迟松手。']
     compare_table(rows,[('后推 15°，1301–1308',1301,1308),('后推 25°，1311–1318',1311,1318)],['mix0','mix1','mix2','mix3','mix4'],
         '顺序为基础组、平面让位、让位加五步插值、仅反馈松手、三模块同时启用。',l,record)
+    if (D/'noInterp.done.json').exists():
+        designs=read(D/'noInterp.design.json')
+        reused=set(designs['reuse'])
+        assert len(reused)==26 and len(designs['fresh'])==38
+        a=[]
+        for r in rows:
+            if r['group']!='mix4' or not 1301<=r['env']<=1318:continue
+            if r['id']in reused:
+                assert r['substep']['n']==0
+                b=r
+            else:
+                b=allrows[r['id'].replace('mix4-','noInterp-')]
+                assert b['case']['env']==r['case']['env'] and b['prefix']==r['prefix']
+            a.append((r,b))
+        assert len(a)==64
+        gain=[f"{r['env']}-{r['profile']}" for r,b in a if r['passed'] and not b['passed']]
+        loss=[f"{r['env']}-{r['profile']}" for r,b in a if b['passed'] and not r['passed']]
+        l+=['','### 事后补充插值消融','',
+            f"保持让位和反馈松手，去掉位置插值时严格完成 {sum(b['passed']for r,b in a)}/64。完整组合为 {sum(r['passed']for r,b in a)}/64。加回插值新增成功 {joined(gain)}，退化 {joined(loss)}。复用 26 个从未启用插值的条件，只补做 38 次。"]
+        record['noInterp']=dict(reused=26,fresh=38,gain=gain,loss=loss,off=sum(b['passed']for r,b in a),on=sum(r['passed']for r,b in a))
     compare_table(rows,[('冻结的前拉迁移 1401–1408',1401,1408)],['testFixed','testJoint','testHold','testGate'],
         '四法为旧固定路径、旧联合分配、新抓持与推进但不切换机身策略、完整门控。1401–1408 在旧八例开发后重新抽取，使用相同扰动范围。单独统计，不能把同母起点的四种后继当作四个独立样本。',l,record)
     compare_table(rows,[('卸载恢复版本独立迁移 1501–1508',1501,1508)],['extraBase','extraStart','extraNew'],
