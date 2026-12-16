@@ -16,7 +16,8 @@ def score():
     z=read('delivery/xy_panel.checked.json')
     x=read('delivery/components.checked.json') if P('delivery/components.checked.json').exists()else None
     h=read('extra/handover/progress.json')
-    done=a['complete'] and z['complete'] and x and h['n']==104 and P('delivery/closed.json').exists() and P('delivery/handover.checked.json').is_file()
+    smooth=read('delivery/substep.checked.json') if P('delivery/substep.checked.json').exists() else None
+    done=smooth and a['complete'] and z['complete'] and x and h['n']==104 and P('delivery/closed.json').exists() and P('delivery/handover.checked.json').is_file()
     l=['# 动态外载、机身分配与松手时机','',
     ('物理和配对已经结算，原始数组的发布还需通过 Git 对象核验。' if done else '阶段报告。只纳入已通过配对核验的条件，后续自动更新。'),
     '各项均为已知门几何的仿真开发实验。四种外载共享起点，使用重复观察，不将执行条数当作独立样本量。','',
@@ -51,6 +52,17 @@ def score():
             if q['profile']=='reverse':
                 l+=[f"| {q['slot']} | {join([round(t,3)for t in q['peak']])} | {join(['过'if f else '败'for f in q['full']])} |"]
     else:l+=['','独立分量消融待核验，复用以上两组。']
+    if smooth:
+        assert smooth['n']==32
+        l+=['','### 关节参考分步执行','',
+            '检测到平面参考首次超过 0.01 mm 后，在每次更新后的五个 2 ms 步中线性插值六轴手臂位置，保留瞬时偏置补偿。事后处理沿用同样本，复用两个原条件。','',
+            '| 条件 | 零响应 / 原让位 / 让位加插值 | 整程且双指连续 |','|---|---:|---:|']
+        for p,t in profs.items():
+            q=smooth['summary'][p]
+            l+=[f"| {t} | {join(q['full'])} | {join(q['continuous'])} |"]
+        w=smooth['window']
+        if w:
+            l+=['',f"三组均有反向后 0 至 90 ms 完整窗口的 {smooth['window_n']} 对，门力总变差中位数依次为 {join([round(t,3)for t in w['tv90']])} N。最大相邻步变化的中位数为 {join([round(t,3)for t in w['largest']])} N。该时间窗按原失败最早终点选取，不代表整程稳定性。"]
     l+=['','## 15° 后推与松手交接','',
         '920 只用于提出机制。原联合在四种载荷通过 2/4，增加固定等待和反馈放手均通过 4/4。以下只看 1101–1108 晚到载荷起点，按三法齐全的整组统计。保持时间差限三组均已完成保持者，故另列有效分母。','',
         '| 条件 | 每法条件 | 原 / 固定 / 反馈 | 整程且双指连续 | 可比 | 固定 / 反馈保持时间增量中位 s |',
@@ -71,7 +83,7 @@ def score():
     put('extra/overview.md','\n'.join(l)+'\n')
     print('joint',a['joint'],'xy',z['n'],'components',bool(x),'release',h['n'],'done',bool(done),flush=True)
     if done:
-        put('extra/summary_done.json',json.dumps(dict(joint=a['joint'],xy=z['n'],components=x['n'],handover=h['n'],records=1362,training=0))+'\n')
+        put('extra/summary_done.json',json.dumps(dict(joint=a['joint'],xy=z['n'],components=x['n'],handover=h['n'],substep=smooth['n'],records=1394,training=0))+'\n')
     return bool(done)
 def run():
     with P('rollup.lock').open('a')as lock:
@@ -79,7 +91,7 @@ def run():
         last=None
         while True:
             inputs=[P(k)for k in ('analysis.json','delivery/xy_panel.checked.json','delivery/components.checked.json',
-                'extra/handover/progress.json','delivery/closed.json','delivery/handover.checked.json','src/mechanism.py')]
+                'extra/handover/progress.json','delivery/closed.json','delivery/handover.checked.json','delivery/substep.checked.json','src/mechanism.py')]
             stamp=tuple(p.stat().st_mtime_ns if p.exists()else None for p in inputs)
             if stamp!=last:
                 if inputs[-1].exists():sp.run([sys.executable,'-B','src/mechanism.py'],check=True)
