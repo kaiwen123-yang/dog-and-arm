@@ -1,8 +1,8 @@
-**[当前研究决定](CURRENT_RESEARCH.md) · 模型训练暂停，既有固定控制测试已结算。**
+**[2026-12-16 轮腿臂实验结算](reports/iros_20261216/README.md) · [当前研究决定](CURRENT_RESEARCH.md)**
 
-[运动基线及研究复核](reports/iros_20261215/review/README.md) · [同手端对照设计](reports/iros_20261215/review/queue.md) · [算法与主实验建议](reports/iros_20261215/review/protocol.md) · [逐日记录](logs/daily/2026-12-15.md)
+[实测回放](reports/iros_20261216/movie/README.md) · [交互式对照](reports/iros_20261216/result.html) · [手端与迁移](reports/iros_20261216/followup.md) · [动态外载](reports/iros_20261216/load_report.md) · [逐日记录](logs/daily/2026-12-16.md)
 
-2026-12-15 晚。已有带载轮腿臂同时运动，尚未证实面对动态外载的自主分配和犬臂主动关门。已验证下一批设计清单，无新增物理或训练任务。下方旧启动词和临时状态按历史阅读。
+D54 独立物理队列 1,069 次已核验，含复演、调参、消融和迁移。模型训练保持暂停，旧 HOLD 不变。处理新任务先核对最新用户指示和当前研究决定。下方旧启动词按各时点历史阅读。
 
 <!-- Dec15End -->
 

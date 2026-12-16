@@ -81,8 +81,9 @@ def report():
 def close():
     for s in ['factor','hand','mid','load','transfer']:assert (out/(s+'.done.json')).is_file()
     import time,subprocess
-    while not (out/'react.issued.json').is_file():time.sleep(15)
+    while not (out/'react.issued.json').is_file() or not (out/'gate709.done.json').is_file():time.sleep(15)
     subprocess.run([sys.executable,'-B','src/react.py','--collect'],check=True)
+    subprocess.run([sys.executable,'-B','src/evidence.py','--complete'],check=True)
     assert read(out/'react.done.json')['n']==96
     assert read('analysis.json')['complete'] and read(out/'load_report.json')['complete']
     assert all(v['n']==43 for v in report().values())
@@ -98,7 +99,7 @@ def close():
             r=row(k);assert r['build']==cfg['build'] and r['case']==c
             verified(P.cwd(),r)
             total+=r['steps'];touched.add(k)
-    assert len(touched)==1063 and touched=={p.stem for p in P('receipts').glob('*.json')}
+    assert len(touched)==1069 and touched=={p.stem for p in P('receipts').glob('*.json')}
     write(out/'closed.json',json.dumps(dict(at=datetime.datetime.now().isoformat(timespec='seconds'),counts=stages,
         verified_new_receipts=len(touched),physics_steps=total,training=0,arrays=3*len(touched)),indent=1).encode())
 if __name__=='__main__':
