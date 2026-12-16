@@ -92,7 +92,11 @@ def grouped(rows,names):
     out={k:x for k,x in d.items()if set(x)==set(names)}
     for k,a in out.items():
         ref=a[names[0]]
-        assert all(r['prefix']==ref['prefix']and r['case']['env']==ref['case']['env']and r['opening']==ref['opening']for r in a.values())
+        if names[0]=='extraBase':
+            assert all(r['initial']==ref['initial'] and r['case']['env']==ref['case']['env']for r in a.values())
+            assert a['extraStart']['prefix']==a['extraNew']['prefix']
+        else:
+            assert all(r['prefix']==ref['prefix']and r['case']['env']==ref['case']['env']and r['opening']==ref['opening']for r in a.values())
     return out
 def desc(g,names):
     return ' / '.join(str(sum(x[h]['passed'] for x in g.values()))for h in names)
@@ -120,15 +124,40 @@ def compare_table(rows,avail,methods,title,lines,record):
                 same=sum(q[methods[i]]['digest']==q[methods[j]]['digest']for q in z.values())
                 a[methods[i]+'-'+methods[j]]=dict(gain=gain,loss=loss,same=same)
         lines+=['','| 目标版本与参照 | 新增成功 | 退化 | 同轨 |','|---|---|---|---:|']
-        for left,right in ([('testFixed','testGate'),('testJoint','testGate'),('testHold','testGate')] if methods[0]=='testFixed' else [('bodygeom','bodyall'),('bodyroll','bodyyaw'),('bodyyaw','bodylift'),('bodylift','bodyall'),('bodyyaw','bodyall')]if methods[0]=='bodygeom'else
+        for left,right in ([('extraBase','extraNew'),('extraStart','extraNew')] if methods[0]=='extraBase' else [('testFixed','testGate'),('testJoint','testGate'),('testHold','testGate')] if methods[0]=='testFixed' else [('bodygeom','bodyall'),('bodyroll','bodyyaw'),('bodyyaw','bodylift'),('bodylift','bodyall'),('bodyyaw','bodyall')]if methods[0]=='bodygeom'else
                              [('mix0','mix4'),('mix0','mix2'),('mix1','mix2'),('mix2','mix4'),('mix3','mix4')]):
             q=a[left+'-'+right]
             lines.append(f"| {right} 对 {left} | {joined(q['gain'])} | {joined(q['loss'])} | {q['same']}/{len(z)} |")
         out[source[0]]=dict(n=len(z),scores=desc(z,methods),contrasts=a)
     record[methods[0]]=out
+def relief_records(final):
+    base=P('extra/relief')
+    plan=read(base/'registry.json')
+    h=sha((base/'registry.json').read_bytes())
+    assert plan['source']==sha(P('src/closing_relief.py').read_bytes())
+    assert plan['parent']==sha((C/'registry.json').read_bytes())
+    rows=[]
+    for j in plan['jobs']:
+        f=base/("fresh60_%d_%s_relief.json"%(j['root'],j['wave']['kind']))
+        if not f.is_file():continue
+        r=read(f)
+        assert r['job']==j and r['plan']==h
+        q=read((C/r['reference']).with_suffix('.json'))
+        assert r['integration_sha']==q['integration_sha']and r['reference_sha']==q['array_sha']
+        if final:
+            assert sha((base/r['array']).read_bytes())==r['array_sha']
+            with np.load(base/r['array'],allow_pickle=False)as v:
+                assert len(v['retreat_deg'])<=r['steps']and v['retreat_deg'].max()<=.2300001
+                if not r['identical']:assert len(v['dense'])==r['steps']
+                else:assert r['suffix_sha']==q['suffix_sha']
+        rows.append((r,q))
+    if final:assert len(rows)==54 and sum(r['steps'] for r,q in rows)==read(D/'relief.done.json')['steps']
+    return rows
 def report(final):
     phases,allrows=load(final)
     close,groups=closed(final)
+    relief=relief_records(final)
+    close.extend(r for r,q in relief)
     rows=[r for r in allrows.values()if phases[r['phase_label']]['settled']]
     n=len(allrows)+len(close);steps=sum(r['steps']for r in [*allrows.values(),*close])
     record=dict(physical_complete=final,opening=len(allrows),closing=len(close),total=n,steps=steps,phases=phases)
@@ -140,7 +169,7 @@ def report(final):
        '| 版本 | 成功 | 通过起点 | 906 终角 | 908 终角 |','|---|---:|---|---:|---:|']
     rmap=defaultdict(dict)
     for r in rows:
-        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','buffer','admit','reopen')):
+        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','buffer','admit','reopen','shear')):
             rmap[r['group']][r['env']]=r
     for g,v in sorted(rmap.items()):
         if len(v)!=8:continue
@@ -164,6 +193,8 @@ def report(final):
         '顺序为基础组、平面让位、让位加五步插值、仅反馈松手、三模块同时启用。',l,record)
     compare_table(rows,[('冻结的前拉迁移 1401–1408',1401,1408)],['testFixed','testJoint','testHold','testGate'],
         '四法为旧固定路径、旧联合分配、新抓持与推进但不切换机身策略、完整门控。1401–1408 在旧八例开发后重新抽取，使用相同扰动范围。单独统计，不能把同母起点的四种后继当作四个独立样本。',l,record)
+    compare_table(rows,[('卸载恢复版本独立迁移 1501–1508',1501,1508)],['extraBase','extraStart','extraNew'],
+        '旧联合版、相同预置抓深和卸载准备的参考版、在 908 持续案例筛出的 shear4。后两者抓稳前缀相同，旧联合只匹配开局和物理参数。未触发时两新版本必须同轨。',l,record)
     l+=['','## 4　随机动态载荷关门','',
         '六个既有真实握持状态各自分出九种后继。控制器不读计划时序和载荷。固定速度、含延迟和噪声的原柔顺、同观测条件加进度误差预测三法并排。严格成功包含正关门接触功、双指、限力与最终退离。','',
         '| 载荷 | 固定 / 原反馈 / 预测 | 各法完整分母 | 实际加载条数 | 峰力中位 N |','|---|---:|---:|---:|---:|']
@@ -184,6 +215,23 @@ def report(final):
             loss=[str(i)+'-'+tag for tag,i,a,b in pairs_all if a['strict'] and not b['strict']]
             delta=[b['peak_N']-a['peak_N'] for _,_,a,b in pairs_all if a['strict'] and b['strict']]
             l.append(f"| {m} | {sum(b['strict'] for _,_,a,b in pairs_all)}/{len(pairs_all)} | {joined(gain)} | {joined(loss)} | {len(delta)} | {round(statistics.median(delta),4) if delta else '—'} |")
+    l+=['','### 事后增加闭门目标退让','',
+        '同一组时序下，增加不超过 0.23° 的臂参考退让。沿用原柔顺估力与速度控制。受载组与零载回归分开。','',
+        '| 条件 | 已齐 | 原柔顺 → 退让 | 新增 | 退化 |','|---|---:|---:|---|---|']
+    for label in ['loaded','none']:
+        z=[(r,q)for r,q in relief if (r['job']['wave']['kind']=='none')==(label=='none')]
+        if not z:continue
+        id_of=lambda r:str(r['job']['root'])+'-'+r['job']['wave']['kind']
+        gain=[id_of(r)for r,q in z if r['strict']and not q['strict']]
+        loss=[id_of(r)for r,q in z if q['strict']and not r['strict']]
+        l.append(f"| {label} | {len(z)} | {sum(q['strict']for r,q in z)} → {sum(r['strict']for r,q in z)} | {joined(gain)} | {joined(loss)} |")
+    record['supplemental_closure']=len(relief)
+    l+=['','### 908 事后分解','',
+        'shear4 在观察原失败后从 8 个版本中选出。分解使用相同握持状态与真实的早期受阻过程，11.732 秒前要求接触记录相同。fixed 类型的参考重播只用于归因，不能当作新起点。','',
+        '| 版本 | 整程且双指连续 | 终角 ° | 开启时长 s | 峰力 N | 参考耗尽 |','|---|---:|---:|---:|---:|---|']
+    for v in sorted(rows,key=lambda x:x['group']):
+        if v['env']==908 and v['profile']=='sustain'and v['group'].startswith(('split','shear')):
+            l.append(f"| {v['group']} | {int(v['passed'])} | {v['door_deg']:.3f} | {.002*v['open_steps']:.3f} | {v['peak_N']:.3f} | {v.get('exhausted') is not None} |")
     l+=['','none 为无扰动回归，rise 为渐增后突撤，reverse 为途中反向，assist 为助推，late 为晚到，double 为双脉冲，sharp 为陡增，sustained 为较长阻挡，ripple 为周期波动。各次从同一分叉恢复，不能视为独立整程开关门。','',
         '## 证据范围','',
         '仿真开发使用已知几何、门角和门速，动力学估力带有模型假设。每个母起点的不同外载后继并非独立样本。只出现移动或激活信号不能证明该动作是成功所需。','',
@@ -202,8 +250,8 @@ def loop():
     last=None
     while True:
         v=read('phases.json')
-        finish=v['frozen'] and all((D/(g+'.done.json')).exists()for g in v['opening']+['closing'])
-        stamp=(len(list(P('receipts').glob('*.json'))),len(list(C.glob('fresh*.json'))),len(list(D.glob('*.verified.json'))),finish)
+        finish=v['frozen'] and all((D/(g+'.done.json')).exists()for g in v['opening']+v['separate'])
+        stamp=(len(list(P('receipts').glob('*.json'))),len(list(C.glob('fresh*.json'))),len(list(P('extra/relief').glob('fresh*.json'))),len(list(D.glob('*.verified.json'))),finish)
         if stamp!=last:
             report(finish);last=stamp
         if finish or '--now'in sys.argv:return
