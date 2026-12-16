@@ -80,12 +80,27 @@ with sp.Popen(pub.command(pub.DB,'cat-file','--batch'),stdin=sp.PIPE,stdout=sp.P
                 with np.load(io.BytesIO(data),allow_pickle=False)as z:
                     assert len(z['dense'])==len(z['external_Nm'])==r['steps']
                 count+=1;close_steps+=r['steps']
+    more=git('ls-tree','-rz','--name-only',head,'--',pub.OUT+'extra/relief').decode().split('\0')
+    if more[0]:
+        spec=get('extra/relief/registry.json')
+        token=sha(P('extra/relief/registry.json').read_bytes())
+        for j in spec['jobs']:
+            name='extra/relief/fresh60_%d_%s_relief.json'%(j['root'],j['wave']['kind'])
+            if pub.OUT+name not in more:
+                assert partial
+                continue
+            r=get(name)
+            assert r['job']==j and r['plan']==token
+            assert sha(get('extra/relief/'+r['array']))==r['array_sha']
+            q=get('extra/closing/'+P(r['reference']).stem+'.json')
+            assert r['reference_sha']==q['array_sha']
+            count+=1;close_steps+=r['steps']
     if not partial:
         meta=get('delivery/final.json')
-        assert meta['n']==len(idx)+count and meta['receipts']==len(idx)==state['count'] and count==164
+        assert meta['n']==len(idx)+count and meta['receipts']==len(idx)==state['count'] and count==218
         assert meta['steps']==steps+close_steps
         assert {s:r['n']for s,r in meta['stages'].items()}==phase
-        for p in ['analysis.md','analysis.json','cells.csv','delivery/phases.json','src/random_close.py','src/close_start.py','src/report.py','src/seal.py','publish.sh','monitor.sh','extra/closing/progress.json']:
+        for p in ['analysis.md','analysis.json','cells.csv','delivery/phases.json','src/random_close.py','src/close_start.py','src/report.py','src/seal.py','src/closing_relief.py','publish.sh','monitor.sh','extra/closing/progress.json']:
             get(p)
         for p in sorted(P('delivery').glob('*.json')):get(str(p))
         assert get('analysis.json')['physical_complete']

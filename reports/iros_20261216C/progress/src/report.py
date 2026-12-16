@@ -126,9 +126,34 @@ def compare_table(rows,avail,methods,title,lines,record):
             lines.append(f"| {right} 对 {left} | {joined(q['gain'])} | {joined(q['loss'])} | {q['same']}/{len(z)} |")
         out[source[0]]=dict(n=len(z),scores=desc(z,methods),contrasts=a)
     record[methods[0]]=out
+def relief_records(final):
+    base=P('extra/relief')
+    plan=read(base/'registry.json')
+    h=sha((base/'registry.json').read_bytes())
+    assert plan['source']==sha(P('src/closing_relief.py').read_bytes())
+    assert plan['parent']==sha((C/'registry.json').read_bytes())
+    rows=[]
+    for j in plan['jobs']:
+        f=base/("fresh60_%d_%s_relief.json"%(j['root'],j['wave']['kind']))
+        if not f.is_file():continue
+        r=read(f)
+        assert r['job']==j and r['plan']==h
+        q=read((C/r['reference']).with_suffix('.json'))
+        assert r['integration_sha']==q['integration_sha']and r['reference_sha']==q['array_sha']
+        if final:
+            assert sha((base/r['array']).read_bytes())==r['array_sha']
+            with np.load(base/r['array'],allow_pickle=False)as v:
+                assert len(v['retreat_deg'])<=r['steps']and v['retreat_deg'].max()<=.2300001
+                if not r['identical']:assert len(v['dense'])==r['steps']
+                else:assert r['suffix_sha']==q['suffix_sha']
+        rows.append((r,q))
+    if final:assert len(rows)==54 and sum(r['steps'] for r,q in rows)==read(D/'relief.done.json')['steps']
+    return rows
 def report(final):
     phases,allrows=load(final)
     close,groups=closed(final)
+    relief=relief_records(final)
+    close.extend(r for r,q in relief)
     rows=[r for r in allrows.values()if phases[r['phase_label']]['settled']]
     n=len(allrows)+len(close);steps=sum(r['steps']for r in [*allrows.values(),*close])
     record=dict(physical_complete=final,opening=len(allrows),closing=len(close),total=n,steps=steps,phases=phases)
@@ -140,7 +165,7 @@ def report(final):
        '| 版本 | 成功 | 通过起点 | 906 终角 | 908 终角 |','|---|---:|---|---:|---:|']
     rmap=defaultdict(dict)
     for r in rows:
-        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','buffer','admit','reopen')):
+        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','buffer','admit','reopen','shear')):
             rmap[r['group']][r['env']]=r
     for g,v in sorted(rmap.items()):
         if len(v)!=8:continue
@@ -184,6 +209,23 @@ def report(final):
             loss=[str(i)+'-'+tag for tag,i,a,b in pairs_all if a['strict'] and not b['strict']]
             delta=[b['peak_N']-a['peak_N'] for _,_,a,b in pairs_all if a['strict'] and b['strict']]
             l.append(f"| {m} | {sum(b['strict'] for _,_,a,b in pairs_all)}/{len(pairs_all)} | {joined(gain)} | {joined(loss)} | {len(delta)} | {round(statistics.median(delta),4) if delta else '—'} |")
+    l+=['','### 事后增加闭门目标退让','',
+        '同一组时序下，增加不超过 0.23° 的臂参考退让。沿用原柔顺估力与速度控制。受载组与零载回归分开。','',
+        '| 条件 | 已齐 | 原柔顺 → 退让 | 新增 | 退化 |','|---|---:|---:|---|---|']
+    for label in ['loaded','none']:
+        z=[(r,q)for r,q in relief if (r['job']['wave']['kind']=='none')==(label=='none')]
+        if not z:continue
+        id_of=lambda r:str(r['job']['root'])+'-'+r['job']['wave']['kind']
+        gain=[id_of(r)for r,q in z if r['strict']and not q['strict']]
+        loss=[id_of(r)for r,q in z if q['strict']and not r['strict']]
+        l.append(f"| {label} | {len(z)} | {sum(q['strict']for r,q in z)} → {sum(r['strict']for r,q in z)} | {joined(gain)} | {joined(loss)} |")
+    record['supplemental_closure']=len(relief)
+    l+=['','### 908 事后分解','',
+        'shear4 在观察原失败后从 8 个版本中选出。分解使用相同握持状态与真实的早期受阻过程，11.732 秒前要求接触记录相同。fixed 类型的参考重播只用于归因，不能当作新起点。','',
+        '| 版本 | 整程且双指连续 | 终角 ° | 开启时长 s | 峰力 N | 参考耗尽 |','|---|---:|---:|---:|---:|---|']
+    for v in sorted(rows,key=lambda x:x['group']):
+        if v['env']==908 and v['profile']=='sustain'and v['group'].startswith(('split','shear')):
+            l.append(f"| {v['group']} | {int(v['passed'])} | {v['door_deg']:.3f} | {.002*v['open_steps']:.3f} | {v['peak_N']:.3f} | {v.get('exhausted') is not None} |")
     l+=['','none 为无扰动回归，rise 为渐增后突撤，reverse 为途中反向，assist 为助推，late 为晚到，double 为双脉冲，sharp 为陡增，sustained 为较长阻挡，ripple 为周期波动。各次从同一分叉恢复，不能视为独立整程开关门。','',
         '## 证据范围','',
         '仿真开发使用已知几何、门角和门速，动力学估力带有模型假设。每个母起点的不同外载后继并非独立样本。只出现移动或激活信号不能证明该动作是成功所需。','',
@@ -202,8 +244,8 @@ def loop():
     last=None
     while True:
         v=read('phases.json')
-        finish=v['frozen'] and all((D/(g+'.done.json')).exists()for g in v['opening']+['closing'])
-        stamp=(len(list(P('receipts').glob('*.json'))),len(list(C.glob('fresh*.json'))),len(list(D.glob('*.verified.json'))),finish)
+        finish=v['frozen'] and all((D/(g+'.done.json')).exists()for g in v['opening']+v['separate'])
+        stamp=(len(list(P('receipts').glob('*.json'))),len(list(C.glob('fresh*.json'))),len(list(P('extra/relief').glob('fresh*.json'))),len(list(D.glob('*.verified.json'))),finish)
         if stamp!=last:
             report(finish);last=stamp
         if finish or '--now'in sys.argv:return
