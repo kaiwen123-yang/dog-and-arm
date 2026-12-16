@@ -92,7 +92,11 @@ def grouped(rows,names):
     out={k:x for k,x in d.items()if set(x)==set(names)}
     for k,a in out.items():
         ref=a[names[0]]
-        assert all(r['prefix']==ref['prefix']and r['case']['env']==ref['case']['env']and r['opening']==ref['opening']for r in a.values())
+        if names[0]=='extraBase':
+            assert all(r['initial']==ref['initial'] and r['case']['env']==ref['case']['env']for r in a.values())
+            assert a['extraStart']['prefix']==a['extraNew']['prefix']
+        else:
+            assert all(r['prefix']==ref['prefix']and r['case']['env']==ref['case']['env']and r['opening']==ref['opening']for r in a.values())
     return out
 def desc(g,names):
     return ' / '.join(str(sum(x[h]['passed'] for x in g.values()))for h in names)
@@ -120,7 +124,7 @@ def compare_table(rows,avail,methods,title,lines,record):
                 same=sum(q[methods[i]]['digest']==q[methods[j]]['digest']for q in z.values())
                 a[methods[i]+'-'+methods[j]]=dict(gain=gain,loss=loss,same=same)
         lines+=['','| 目标版本与参照 | 新增成功 | 退化 | 同轨 |','|---|---|---|---:|']
-        for left,right in ([('testFixed','testGate'),('testJoint','testGate'),('testHold','testGate')] if methods[0]=='testFixed' else [('bodygeom','bodyall'),('bodyroll','bodyyaw'),('bodyyaw','bodylift'),('bodylift','bodyall'),('bodyyaw','bodyall')]if methods[0]=='bodygeom'else
+        for left,right in ([('extraBase','extraNew'),('extraStart','extraNew')] if methods[0]=='extraBase' else [('testFixed','testGate'),('testJoint','testGate'),('testHold','testGate')] if methods[0]=='testFixed' else [('bodygeom','bodyall'),('bodyroll','bodyyaw'),('bodyyaw','bodylift'),('bodylift','bodyall'),('bodyyaw','bodyall')]if methods[0]=='bodygeom'else
                              [('mix0','mix4'),('mix0','mix2'),('mix1','mix2'),('mix2','mix4'),('mix3','mix4')]):
             q=a[left+'-'+right]
             lines.append(f"| {right} 对 {left} | {joined(q['gain'])} | {joined(q['loss'])} | {q['same']}/{len(z)} |")
@@ -189,6 +193,8 @@ def report(final):
         '顺序为基础组、平面让位、让位加五步插值、仅反馈松手、三模块同时启用。',l,record)
     compare_table(rows,[('冻结的前拉迁移 1401–1408',1401,1408)],['testFixed','testJoint','testHold','testGate'],
         '四法为旧固定路径、旧联合分配、新抓持与推进但不切换机身策略、完整门控。1401–1408 在旧八例开发后重新抽取，使用相同扰动范围。单独统计，不能把同母起点的四种后继当作四个独立样本。',l,record)
+    compare_table(rows,[('卸载恢复版本独立迁移 1501–1508',1501,1508)],['extraBase','extraStart','extraNew'],
+        '旧联合版、相同预置抓深和卸载准备的参考版、在 908 持续案例筛出的 shear4。后两者抓稳前缀相同，旧联合只匹配开局和物理参数。未触发时两新版本必须同轨。',l,record)
     l+=['','## 4　随机动态载荷关门','',
         '六个既有真实握持状态各自分出九种后继。控制器不读计划时序和载荷。固定速度、含延迟和噪声的原柔顺、同观测条件加进度误差预测三法并排。严格成功包含正关门接触功、双指、限力与最终退离。','',
         '| 载荷 | 固定 / 原反馈 / 预测 | 各法完整分母 | 实际加载条数 | 峰力中位 N |','|---|---:|---:|---:|---:|']
