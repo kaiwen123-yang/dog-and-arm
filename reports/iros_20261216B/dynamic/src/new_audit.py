@@ -129,7 +129,7 @@ def main(full=False):
         '| 方法 | 静态触发 | 加载前已触发 | 加载至分叉首次触发 | 触发延迟中位 s |',
         '|---|---:|---:|---:|---:|']
     for arm,e in events.items():
-        note.append('| %s | %d/%d | %d/%d | %d/%d | %s |'%(LABELS[int(arm[-1])],e['quiet'],e['nq'],e['before'],e['nl'],e['within'],e['nl'],e['median_latency_s']))
+        note.append('| %s | %d/%d | %d/%d | %d/%d | %s |'%(LABELS[int(arm[-1])],e['quiet'],e['nq'],e['before'],e['nl'],e['within'],e['nl'],'—' if e['median_latency_s'] is None else e['median_latency_s']))
     note+=['','信号按每 100 ms 的分配器日志首次超过 0.25 测量，因此与 20 ms 估力内部采样不等价。原站、固定和几何组也计算诊断信号，几何分配器只读几何量，手端仍保留力反馈。联合去增量力只去掉新估力增量，继承的 P6 真几何和早期受载检测仍在。','',
            '各控制之间共享外载前缀。持续、突撤、反向共享加载起始，按母起点计量，不能把三种后继当成独立触发。共同成功的次要指标有选择偏差。原判计入所有起点，另列双指连续。无独立实机或训练结论。','',
            '[逐案表](cells.csv) · [完整差异与分组](analysis.json)']
