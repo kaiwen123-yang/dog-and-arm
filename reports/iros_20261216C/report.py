@@ -19,6 +19,13 @@ def load(sealed=False):
         if tag=='rotateA'and (D/'rotateA.aborted.json').exists():
             accepted=set(read(D/'rotateA.aborted.json')['preserved'])
             cases=[c for c in cases if key(c) in accepted]
+        if tag in ('routeA','routeB','routeC'):
+            assert not list(P('receipts').glob('route*.json')) and read(D/'route.aborted.json')['accepted']==0
+            continue
+        if tag.startswith('resume'):
+            ids=set(read(D/'resume.aborted.json')['accepted'])
+            cases=[c for c in cases if key(c) in ids]
+            if not cases:continue
         valid=0;steps=0
         for c in cases:
             k=key(c);assert k not in plans;plans[k]=tag
@@ -33,7 +40,7 @@ def load(sealed=False):
             valid+=1;steps+=r['steps']
             r['phase_label']=tag;r['passed']=bool(r['pass_strict']and not r['off_fingers'])
             rows[k]=r
-        done=tag=='rotateA' or name.exists()
+        done=tag in ('rotateA','resumeA') or name.exists()
         if name.exists():
             q=read(name);assert q['count']==len(cases) and q['build']==w['build']
             if sealed:assert steps==q['steps']
@@ -113,7 +120,7 @@ def compare_table(rows,avail,methods,title,lines,record):
                 same=sum(q[methods[i]]['digest']==q[methods[j]]['digest']for q in z.values())
                 a[methods[i]+'-'+methods[j]]=dict(gain=gain,loss=loss,same=same)
         lines+=['','| 目标版本与参照 | 新增成功 | 退化 | 同轨 |','|---|---|---|---:|']
-        for left,right in ([('bodygeom','bodyall'),('bodyroll','bodyyaw'),('bodyyaw','bodylift'),('bodylift','bodyall'),('bodyyaw','bodyall')]if methods[0]=='bodygeom'else
+        for left,right in ([('testFixed','testGate'),('testJoint','testGate'),('testHold','testGate')] if methods[0]=='testFixed' else [('bodygeom','bodyall'),('bodyroll','bodyyaw'),('bodyyaw','bodylift'),('bodylift','bodyall'),('bodyyaw','bodyall')]if methods[0]=='bodygeom'else
                              [('mix0','mix4'),('mix0','mix2'),('mix1','mix2'),('mix2','mix4'),('mix3','mix4')]):
             q=a[left+'-'+right]
             lines.append(f"| {right} 对 {left} | {joined(q['gain'])} | {joined(q['loss'])} | {q['same']}/{len(z)} |")
@@ -133,13 +140,13 @@ def report(final):
        '| 版本 | 成功 | 通过起点 | 906 终角 | 908 终角 |','|---|---:|---|---:|---:|']
     rmap=defaultdict(dict)
     for r in rows:
-        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','route')):
+        if r['profile']=='sustain' and 901<=r['env']<=908 and r['group'].startswith(('drive','body','grip','entry','join','align','buffer','admit','reopen')):
             rmap[r['group']][r['env']]=r
     for g,v in sorted(rmap.items()):
         if len(v)!=8:continue
         win=[k for k,x in sorted(v.items())if x['passed']]
         l.append(f"| {g} | {len(win)}/8 | {joined(win)} | {v[906]['door_deg']:.2f}° | {v[908]['door_deg']:.2f}° |")
-    l+=['','seat 组有开门首拍参考不连续，仅列工程诊断，不作为控制优劣证据。entry 修正连续性后独立计分。align 改变接近姿态，首轮在 906、908 后选取部分方案，未完成的组合不计作八起点成绩。','',
+    l+=['','resume 首版存在张口累加，只保留已落盘的实现诊断。reopen 使用非累积偏置。route 首版变量冲突未出具回执，由 buffer 独立重跑。seat 组有开门首拍参考不连续，仅列工程诊断，不作为控制优劣证据。entry 修正连续性后独立计分。align 改变接近姿态，首轮在 906、908 后选取部分方案，未完成的组合不计作八起点成绩。','',
         '## 2　机身分配','',
         '每 100 ms 计算 0.5 s 实测进度、限制下可达角速度和机身动作。bodygeom 是本轮使用同一可行性框架去掉进度项的对照，与历史原版几何控制不同。']
     compare_table(rows,[('已见 901–908',901,908),('新起点 1201–1208',1201,1208)],['bodygeom','bodyroll','bodyyaw','bodylift','bodyall'],
@@ -151,10 +158,12 @@ def report(final):
         if v['group']not in ('flat','noheight','nopitch'):continue
         q=allrows[v['case']['reference']]
         l.append(f"| {v['env']} {v['profile']} | {v['group']} | {int(q['passed'])} → {int(v['passed'])} | {q['door_deg']:.2f} → {v['door_deg']:.2f} | {'是' if v['exhausted']is not None else '否'} |")
-    l+=['','## 3　推门的整合控制','',
+    l+=['','## 3　推门的整合控制与前拉迁移','',
         '五组沿用完全相同的机身策略、扰动、初态与抓稳前缀。旧 1001–1008 仅考察整合后有无退化，不计作新样本。松手反馈只允许延迟松手。']
     compare_table(rows,[('后推 15°，1301–1308',1301,1308),('后推 25°，1311–1318',1311,1318)],['mix0','mix1','mix2','mix3','mix4'],
         '顺序为基础组、平面让位、让位加五步插值、仅反馈松手、三模块同时启用。',l,record)
+    compare_table(rows,[('冻结的前拉迁移 1401–1408',1401,1408)],['testFixed','testJoint','testHold','testGate'],
+        '四法为旧固定路径、旧联合分配、新抓持与推进但不切换机身策略、完整门控。1401–1408 在旧八例开发后重新抽取，使用相同扰动范围。单独统计，不能把同母起点的四种后继当作四个独立样本。',l,record)
     l+=['','## 4　随机动态载荷关门','',
         '六个既有真实握持状态各自分出九种后继。控制器不读计划时序和载荷。固定速度、含延迟和噪声的原柔顺、同观测条件加进度误差预测三法并排。严格成功包含正关门接触功、双指、限力与最终退离。','',
         '| 载荷 | 固定 / 原反馈 / 预测 | 各法完整分母 | 实际加载条数 | 峰力中位 N |','|---|---:|---:|---:|---:|']
@@ -166,6 +175,15 @@ def report(final):
         cs[tag]=dict(strict=tallies,exposed=exposed,peak_N=peaks)
         l.append(f"| {tag} | {' / '.join(map(str,tallies))} | {len(z)} | {' / '.join(map(str,exposed))} | {' / '.join(map(str,peaks))} |")
     record['closure']=cs
+    if groups:
+        l+=['','| 闭门配对 | 完成 / 条件 | 比固定新增 | 相对固定退化 | 共同成功数 | 共同成功峰力差中位 N |','|---|---:|---:|---:|---:|---:|']
+        for m in names:
+            pairs_all=[(tag,k,v['fixed'],v[m])for tag,g in groups if tag!='none'for k,v in g.items()]
+            if not pairs_all:continue
+            gain=[str(i)+'-'+tag for tag,i,a,b in pairs_all if not a['strict'] and b['strict']]
+            loss=[str(i)+'-'+tag for tag,i,a,b in pairs_all if a['strict'] and not b['strict']]
+            delta=[b['peak_N']-a['peak_N'] for _,_,a,b in pairs_all if a['strict'] and b['strict']]
+            l.append(f"| {m} | {sum(b['strict'] for _,_,a,b in pairs_all)}/{len(pairs_all)} | {joined(gain)} | {joined(loss)} | {len(delta)} | {round(statistics.median(delta),4) if delta else '—'} |")
     l+=['','none 为无扰动回归，rise 为渐增后突撤，reverse 为途中反向，assist 为助推，late 为晚到，double 为双脉冲，sharp 为陡增，sustained 为较长阻挡，ripple 为周期波动。各次从同一分叉恢复，不能视为独立整程开关门。','',
         '## 证据范围','',
         '仿真开发使用已知几何、门角和门速，动力学估力带有模型假设。每个母起点的不同外载后继并非独立样本。只出现移动或激活信号不能证明该动作是成功所需。','',
@@ -177,7 +195,7 @@ def report(final):
     put('cells.csv',s.getvalue());put('analysis.md','\n'.join(l)+'\n');put('analysis.json',record)
     print(time.strftime('%F %T'),n,len(allrows),len(close),steps,'final',final,flush=True)
     if final:
-        assert len(allrows)==sum(read(D/(g+'.done.json'))['received']for g in read('phases.json')['opening'])+6+2
+        assert len(allrows)==sum(read(D/(g+'.done.json'))['received']for g in read('phases.json')['opening'])+6+2+len(read(D/'resume.aborted.json')['accepted'])
         put('delivery/final.json',dict(receipts=len(allrows),close=len(close),n=n,steps=steps,training=0,
                  masks=read(D/'clamp.done.json')['received'],stages=phases,local_time=time.strftime('%F %T')))
 def loop():
