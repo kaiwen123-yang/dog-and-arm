@@ -284,6 +284,56 @@ def load(root):
         check(sha(json.dumps(plans,sort_keys=True).encode())==REG,'load plans changed')
     return dict(blocks=blocks,rows=rows,equiv=equiv)
 
+def new_panels(root):
+    """Report only complete matched sets. Partial cells count toward progress, not the comparison."""
+    def cells(mode):
+        transfer=mode=='transfer'
+        groupnames=['refStill','refMoving','newStill','newMoving'] if transfer else ['devFixed','reactstatic','reactdepth','reactcoupled']
+        pretty=['旧手端 · 驻车','旧手端 · 联动','新手端 · 驻车','新手端 · 联动'] if transfer else ['原固定路径','只加中段方案','加早期抓深','抓深与估力']
+        total=192 if transfer else 96
+        by={};n=0
+        for i in range(1,5):
+            fn=root/'delivery'/(mode+('%02d'%i)+'.plan.json')
+            if not fn.exists():continue
+            plan=read(fn)
+            for c in plan['jobs']:
+                path=root/'receipts'/(ident(c)+'.json')
+                if not path.exists():continue
+                r=read(path)
+                check(r['case']==c and r['build']==plan['build'],path.name)
+                n+=1
+                idx=(r['env'],r['profile'])
+                g=by.setdefault(idx,{})
+                g[c['group']]=r
+                if not transfer and 'devFixed' not in g:
+                    old=root/'receipts'/('devFixed-pull60-%d-both-%s-p6.json'%idx)
+                    if old.exists():g['devFixed']=read(old)
+        complete={}
+        for k,g in by.items():
+            if set(g)!=set(groupnames):continue
+            start=next(iter(g.values()))
+            check(all(r['case']['env']==start['case']['env'] and r['prefix']==start['prefix'] and r['initial']==start['initial'] for r in g.values()),'group match')
+            complete[k]=g
+        title='新扰动 · 驻车与联动' if transfer else '动态拉门 · 早期抓深反馈'
+        p=[f'<article style="min-width:0"><h3>{title}</h3><p>已到 {n} / {total} · 完整配对 {len(complete)} 组</p>',
+           f'<progress value="{n}" max="{total}" style="width:100%;accent-color:#168d83"></progress>']
+        if complete:
+            p.append('<div style="overflow-x:auto"><table style="width:100%;min-width:290px;font-size:13px"><tr><th>方法</th><th>整程</th><th>连续</th><th>救回 / 退化</th></tr>')
+            for j,label in enumerate(groupnames):
+                ok=both=gain=loss=0
+                for g in complete.values():
+                    v=g[label]
+                    a=v['pass_strict']
+                    b=g[groupnames[j%2 if transfer else 0]]['pass_strict']
+                    ok+=a;both+=a and v['both_steps']==v['open_steps']
+                    gain+=int(a and not b);loss+=int(b and not a)
+                net='—' if j<(2 if transfer else 1) else f'{gain} / {loss}'
+                p.append(f'<tr><td>{pretty[j]}</td><td>{ok}</td><td>{both}</td><td>{net}</td></tr>')
+            p.append('</table></div>')
+        p.append('<p style="font-size:13px">'+('固定机身方式，比较新旧手端。旧版与新版共享每个初态。' if transfer else '固定移动路径，与上一节原固定路径比较。原版 32 项复用，不重复计数。')+'</p></article>')
+        return ''.join(p)
+    return '<section id="newcases"><h2><span class="no">04</span>手端能否迁移到其他条件</h2><p>表中只计全部方法已齐的同条件对照，连续要求整程通过且开启全程双指有载。未齐前不做方法排序。</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:26px">'+cells('transfer')+cells('react')+'</div></section>'
+
 def result(root):
     f,ref=table(root)
     h=hand(root,ref)
@@ -292,7 +342,7 @@ def result(root):
     timepoint=dt.datetime.now(BJ).strftime('%Y-%m-%d %H:%M:%S')
     obj=dict(f=f,h=h,l=l,mid=mid,at=timepoint)
     s=json.dumps(obj,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<','\\u003c')
-    return HTML.replace('__JSON__',s).encode(),obj
+    return HTML.replace('<footer>',new_panels(root)+'<footer>').replace('__JSON__',s).encode(),obj
 
 def render(args):
     html,data=result(args.root.resolve())
