@@ -23,7 +23,8 @@ def report():
     records=[]
     for i,k in sorted(pick.items()):
         ref=row(k,old)
-        cases=[k,'handcombined-pull60-%d-both-quiet-p6'%i,'mid%02d-pull60-%d-both-quiet-p6'%(win,i)]
+        suffix=k.split('-',1)[1]
+        cases=[k,'handcombined-'+suffix,'mid%02d-'%win+suffix]
         group=[ref]
         for u in cases[1:]:
             v=row(u) if (P('receipts')/(u+'.json')).is_file() else None
@@ -45,6 +46,8 @@ def report():
         full=sum(flags(r)[0] for r in rr);strict=sum(flags(r)[1] for r in rr)
         data[label]=dict(n=len(rr),full=full,continuous=strict,fail=losses,dropped=dropped)
         text.append(f"| {label} | {len(rr)} | {full} | {strict} | {losses or '无'} | {dropped or '无'} |")
+    if (out/'hand.done.json').is_file():assert list(data.values())[1]['n']==43
+    if (out/'mid.done.json').is_file():assert list(data.values())[2]['n']==43
     text+=['','403 用于选择中段参数，93、411、510 也参与过方法设计，旧组不能替代未知样本。逐项核对初态、抓稳前缀与物理环境。没有更改原判。','',
            '## 新扰动 48 个起点，每个起点 4 个方法','']
     if (out/'transfer.done.json').is_file():
