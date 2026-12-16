@@ -86,8 +86,18 @@ with sp.Popen(pub.command(pub.DB,'cat-file','--batch'),env=dict(os.environ,GIT_A
         info=file('delivery/closed.json')
         assert info['n']==len(idx)==882 and info['steps']==steps and info['decisions']==decisions
         assert info['closing']['n']==close_files and info['closing']['steps']==close_steps
-        assert extra_groups=={'dynamic_closure':36,'admittance_v2':19,'surge':15,'xy_panel':64}
+        assert extra_groups=={'dynamic_closure':36,'admittance_v2':19,'surge':15,'xy_panel':64,'components':64,'handover':104}
         assert file('delivery/xy_panel.checked.json')['complete']
+        for kind,n in [('xy_panel',64),('components',64),('handover',104)]:
+            report=file('delivery/'+kind+'.checked.json')
+            assert report['n']==n
+            plan=file('extra/'+kind+'/registry.json')
+            assert sum(map(len,plan['jobs']))==n
+            for batch in plan['jobs']:
+                for job in batch:
+                    key='-'.join([job['group'],job['task'],str(job['env']['slot']),job['dr'],job['profile'],job['law']])
+                    rec=file('extra/'+kind+'/receipts/'+key+'.json')
+                    assert rec['build']==plan['build'] and rec['case']==job
         for path in ['analysis.md','analysis.json','cells.csv','result.html','extra/hand_report.md','extra/hand_report.json',
                      'delivery/monitor.done.json','delivery/second.done.json','delivery/program.done.json']:
             file(path)
