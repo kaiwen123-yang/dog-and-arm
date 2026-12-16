@@ -98,7 +98,8 @@ with sp.Popen(pub.command(pub.DB,'cat-file','--batch'),env=dict(os.environ,GIT_A
                     key='-'.join([job['group'],job['task'],str(job['env']['slot']),job['dr'],job['profile'],job['law']])
                     rec=file('extra/'+kind+'/receipts/'+key+'.json')
                     assert rec['build']==plan['build'] and rec['case']==job
-        for path in ['analysis.md','analysis.json','cells.csv','result.html','extra/hand_report.md','extra/hand_report.json',
+        assert file('extra/summary_done.json')['records']==len(idx)+sum(extra_groups.values())+close_files==1362
+        for path in ['extra/overview.md','extra/mechanism.md','analysis.md','analysis.json','cells.csv','result.html','extra/hand_report.md','extra/hand_report.json',
                      'delivery/monitor.done.json','delivery/second.done.json','delivery/program.done.json']:
             file(path)
         assert pub.tip()==head
