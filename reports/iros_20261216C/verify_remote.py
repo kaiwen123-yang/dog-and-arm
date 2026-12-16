@@ -9,7 +9,7 @@ def blob(sha):
     data=base64.b64decode(q['content'])
     assert q['sha']==sha==oid(data)
     return json.loads(data)
-r=json.loads(P(sys.argv[1]if len(sys.argv)>1 else'readback3.json').read_bytes())
+r=json.loads(P(sys.argv[1]if len(sys.argv)>1 else'delivery/published.json').read_bytes())
 head=r['commit']
 q=api('git/commits/'+head)
 assert q['sha']==head
@@ -30,7 +30,19 @@ for e in raw:
 extra=[k for k in files if k.startswith(('extra/closing/fresh','extra/relief/fresh')) and k.endswith('.json')]
 assert len(extra)==r['closing']and len(extra)+len(raw)==r['n']
 matched=[]
-for k in ['src/progress.py','src/gate_motion.py','src/shear.py','src/integrated.py','src/random_close.py','src/closing_relief.py','src/decompose.py',
+required=[]
+if not r['partial']:
+    ack=json.loads(P('acknowledged.json').read_bytes())
+    assert ack['data']==head and ack['ok'] and ack['n']==r['n'] and ack['steps']==r['steps']
+    tip=api('git/ref/heads/codex/iros-progress-20261216')['object']['sha']
+    assert tip==ack['head']
+    end=api('git/commits/'+tip)
+    assert len(end['parents'])==1 and end['parents'][0]['sha']==head
+    rec=api('contents/reports/iros_20261216C/progress/delivery/published.json?ref='+tip)
+    assert blob(rec['sha'])==r
+    required=['analysis.md','analysis.json','cells.csv','delivery/final.json','delivery/extra.done.json','delivery/noInterp.done.json',
+        'delivery/clamp.done.json','delivery/mix.done.json','delivery/split.done.json','delivery/body.done.json','src/report.py','src/seal.py']
+for k in required+['src/progress.py','src/gate_motion.py','src/shear.py','src/integrated.py','src/random_close.py','src/closing_relief.py','src/decompose.py',
           'delivery/shear.done.json','delivery/admit.done.json','delivery/closing.done.json','delivery/relief.done.json']:
     assert files[k]==oid(P(k.split('/')[-1]).read_bytes()),k
     matched.append(k)

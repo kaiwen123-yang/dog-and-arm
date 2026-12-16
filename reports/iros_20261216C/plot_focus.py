@@ -29,7 +29,7 @@ if __name__=='__main__':
     for x,c,s in [(.055,grey,'原固定路径'),(.27,blue,'上轮联合分配'),(.51,teal,'同一套门控控制器'),(.785,red,'单独的卸载恢复版')]:
         fig.add_artist(Line2D([x,x+.026],[.851]*2,transform=fig.transFigure,c=c,lw=2.6))
         note(x+.033,.844,s,11,c,True)
-    for j,(i,p,title,ymax)in enumerate([(906,'sustain','A   906 持续受阻     末段牵引救回',64),(908,'release','B   908 突撤     三组到达时间不同',64),
+    for j,(i,p,title,ymax)in enumerate([(906,'sustain','A   906 持续受阻     末段牵引救回',64),(908,'release','B   908 突撤     固定路径停在 17°',64),
           (908,'sustain','C   908 持续受阻     保护抓握仍会停滞',19),(908,'sustain','D   908 持续受阻     夹偏（mm）',5.45)]):
         a=axs.flat[j]
         style(a,56,(-.7,ymax)if j!=3 else (0,ymax),[0,20,40,60]if j<2 else ([0,5,10,15]if j==2 else [0,1,2,3,4,5]))

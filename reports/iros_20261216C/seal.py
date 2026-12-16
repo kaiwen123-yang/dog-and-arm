@@ -26,6 +26,14 @@ def day_count(commit):
     return n
 if not partial:
     assert head==state['head']==pub.tip() and not state['pending']
+# A finished physical marker can appear after the publisher enumerated its inputs.
+# Request another collection before opening git cat-file if that snapshot predates the final marker.
+if not partial:
+    for item in ['delivery/final.json','analysis.json','analysis.md','cells.csv','src/seal.py']:
+        tree=git('ls-tree','-r',head,'--',pub.OUT+item).split()
+        if len(tree)<3 or tree[2].decode()!=pub.oid(P(item).read_bytes()):
+            print('awaiting final report in the next incremental push',item,flush=True)
+            sys.exit(0)
 if not partial and P('delivery/published.json').exists():
     rec=read('delivery/published.json')
     assert rec['verified']and not rec['partial']
