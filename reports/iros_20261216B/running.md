@@ -4,6 +4,8 @@ D54 独立根目录 `/root/autodl-tmp/iros-dynamic-20261216`，关门积分来�
 
 [原始分支](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-dynamic-20261216/reports/iros_20261216B/dynamic) · [自动更新的研究结果](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-dynamic-20261216/reports/iros_20261216B/dynamic/extra/overview.md) · [同起点复核](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-dynamic-20261216/reports/iros_20261216B/dynamic/extra/mechanism.md) · [发布回执目录](https://github.com/kaiwen123-yang/dog-and-arm/tree/codex/iros-dynamic-20261216/reports/iros_20261216B/dynamic/delivery) · [主线日报](../../logs/daily/2026-12-16.md)
 
+**本轮已结算。** 18:25:51 开始，19:49:00 完成最后一项物理执行。核验覆盖全部 1,394 次和 37,739,277 个物理步。[数据提交](readback.json)与[最终发布确认](acknowledged.json)已回读。执行分支共 89 次增量提交，全部带日报。服务器中本轮的 tmux 会话均已正常结束。自动汇总页保留在最终读回之前生成的内容。
+
 ## 先区分三个计数
 
 1. **已出回执**指物理调用完成且已落盘。包括提前失败、复演和同一母起点的多个后继。不含构造时报错、未接收的运行、回放渲染或只读后处理。

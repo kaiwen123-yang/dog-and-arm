@@ -2,7 +2,7 @@
 
 [自动更新的配对结果](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-dynamic-20261216/reports/iros_20261216B/dynamic/extra/overview.md) · [关门回放](reports/iros_20261216B/close/pull60_cycle.mp4) · [受载响应](reports/iros_20261216B/reversal/smoothing.md) · [松手对照](reports/iros_20261216B/release_results.md) · [前一轮 1,069 条](reports/iros_20261216/README.md) · [日报](logs/daily/2026-12-16.md)
 
-D54 新计划共 1,394 次物理执行。先查独立运行根和 [自动核验流程](reports/iros_20261216B/running.md)，已做和在途工作不重发。训练暂停，无实机动作。下方为历史入口。
+D54 1,394 次新物理执行已全部核验。先查独立运行根和 [自动核验流程](reports/iros_20261216B/running.md)，已做和在途工作不重发。训练暂停，无实机动作。下方为历史入口。
 
 <!-- Dec15End -->
 
