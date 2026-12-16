@@ -56,10 +56,38 @@ with sp.Popen(pub.command(pub.DB,'cat-file','--batch'),env=dict(os.environ,GIT_A
             if a not in seen:seen[a]=sha256(file(a)).hexdigest()
             assert seen[a]==r['array_sha']
             close_files+=1;close_steps+=r['steps']
+    extra_groups=collections.Counter()
+    extra_steps=0
+    tagged=git('ls-tree','-rz','--name-only',head,'--',pub.OUT+'close/dynamic_close',pub.OUT+'extra').decode().strip('\0').split('\0')
+    for name in tagged:
+        if not name.endswith('.json'):continue
+        short=name[len(pub.OUT):]
+        if short.startswith('close/dynamic_close/fresh60_'):
+            r=file(short)
+            if r['array']:
+                path='close/dynamic_close/'+r['array']
+                assert sha256(file(path)).hexdigest()==r['array_sha']
+            else:
+                assert r['tag']=='replay' and r['same_as_reference']
+                b=file('close/evidence/'+r['reference'])
+                assert b['suffix_sha']==r['suffix_sha']
+            extra_groups['dynamic_closure']+=1;extra_steps+=r['steps']
+        elif '/receipts/' in short:
+            r=file(short)
+            prefix=short.split('receipts/')[0]
+            for part,field in (('snapshots','trace_sha'),('films','physical_sha'),('contacts','contact_trace_sha'),('decisions','decision_sha')):
+                buf=file(prefix+part+'/'+r['id']+'.npz')
+                if part=='decisions':raw=buf
+                else:
+                    with np.load(io.BytesIO(buf),allow_pickle=False)as z:raw=z['x'].tobytes()+z['door'].tobytes() if part=='snapshots' else z['sample'].tobytes()
+                assert sha256(raw).hexdigest()==r[field]
+            extra_groups[prefix.rstrip('/').split('/')[-1]]+=1;extra_steps+=r['steps']
     if final:
         info=file('delivery/closed.json')
         assert info['n']==len(idx)==882 and info['steps']==steps and info['decisions']==decisions
         assert info['closing']['n']==close_files and info['closing']['steps']==close_steps
+        assert extra_groups=={'dynamic_closure':36,'admittance_v2':19,'surge':15,'xy_panel':64}
+        assert file('delivery/xy_panel.checked.json')['complete']
         for path in ['analysis.md','analysis.json','cells.csv','result.html','extra/hand_report.md','extra/hand_report.json',
                      'delivery/monitor.done.json','delivery/second.done.json','delivery/program.done.json']:
             file(path)
@@ -67,5 +95,7 @@ with sp.Popen(pub.command(pub.DB,'cat-file','--batch'),env=dict(os.environ,GIT_A
 commits=int(git('rev-list','--count',s['base']+'..'+head))
 assert int(git('rev-list','--count',s['base']+'..'+head,'--','logs/daily'))==commits
 print(json.dumps(dict(commit=head,commits=commits,new_openings=len(idx),open_steps_all=steps,
+    extra=extra_groups,extra_steps=extra_steps,total_records=len(idx)+sum(extra_groups.values())+close_files,
+    total_steps=steps+extra_steps+close_steps,
     prefix_and_close=close_files,close_steps_all=close_steps,unique_raw_paths=len(seen),decision_logs=decisions,
     stages=stages,final=final,verified=True),indent=1))
