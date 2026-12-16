@@ -1,5 +1,15 @@
 # 当前研究决定与交接
 
+## 2026 年 12 月 16 日晚 · 接触稳定性、运动分配、主动关门
+
+[研究入口](reports/iros_20261216B/README.md) · [执行结果自动汇总](https://github.com/kaiwen123-yang/dog-and-arm/blob/codex/iros-dynamic-20261216/reports/iros_20261216B/dynamic/extra/overview.md) · [调度与发布](reports/iros_20261216B/running.md) · [本次逐项读回](reports/iros_20261216B/readback.json) · [北京时间日报](logs/daily/2026-12-16.md)
+
+- D54 根 /root/autodl-tmp/iros-dynamic-20261216，关门根 /root/autodl-tmp/iros-close-20261216。**在途快照**。本批计划 1,394 次，含复演、开发和多分支共用的前缀。此版主线记录核验到 1,322 条，六方法主表收入 504/576。最新状态以自动汇总、tmux dog-iros-16b-*、实际进程、回执与远端核验为准。先查 delivery/published.json 和服务器 acknowledged.json。不要把阶段快照当成最终成绩。
+- 用户要求同时推进三项控制开发。保留旧基线和原判断。无新训练或硬件授权。旧模拟任务、HOLD 和其他项目不要动。阶段优先级继续按 IROS 为主，长期 MM11 与材料记忆分开。D54 采用官方学术加速，每项工作、失败、修正和回读随当日日志一起增量推送，避免重复归档。
+- 开门现阶段最有依据的是方向相关的让位、抓深监视延长、位置参考分步执行及受载释放时机。后推 25° 新组从 27/32 到 31/32，限反向四次救回。插值后 31/32，仍有 1007。后推 15° 晚到外载时，原时机、固定延后、反馈释放在 32 格分别为 20、23、30。前拉持续受阻和径向压入的共败仍未解决。
+- 保留原站、固定移动、几何、仅纵向和去增量对照。机身分配的贡献应比较同手端、同释放策略、同接触余量，不能由旧反例倒推通用优势。主动回关已在 8 个新开门起点通过 6 个，另 2 个在开门阶段失败。6 个有效分叉的驻车为 0。下一步拆开滚动、姿态、腕姿和交接时序，再做独立新分布确认。不得合并不同开发版的最佳单项作为统一控制器成绩。
+
+
 ## 2026 年 12 月 16 日 · D54 物理开发结算
 
 [本次答复与研究结果](reports/iros_20261216/README.md) · [执行树](https://github.com/kaiwen123-yang/dog-and-arm/tree/086a96a3cd4d0972f5dccf1cbf05ffeec8ff9822/reports/iros_20261216/factor) · [核验记录](reports/iros_20261216/delivery_check.json) · [日报](logs/daily/2026-12-16.md)
