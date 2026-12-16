@@ -208,7 +208,8 @@ def inputs():
             static[name]=b
         else:
             tail[name]=b
-    for name in ('analysis.json','cells.csv','analysis.md'):
+    for name in ('analysis.json','cells.csv','analysis.md','result.html','delivery/load_report.md',
+                 'delivery/load_cells.csv','followup.md'):
         if (ROOT/name).exists():
             tail[name]=safe_bytes(name)
             if name.endswith('.json'):
@@ -403,9 +404,15 @@ def relay(repo):
     h=hash40(info['head'])
     prev=tip(repo) or BASE
     require(h!=BASE,'nothing staged')
-    if prev!=h:
+    # A previous D54 push may have succeeded without that commit being on the PC.
+    # Rebase the pack boundary on the last locally available object in that case.
+    prev_available=sp.run(command(repo,'cat-file','-e',prev+'^{commit}'),env=ENV,
+                          stdout=sp.DEVNULL,stderr=sp.DEVNULL).returncode==0
+    start=prev if prev_available else BASE
+    require(line('rev-parse',BASE+'^{commit}',repo=repo)==BASE,'local Git repository needs the high base')
+    if start!=h:
         # Stream through pipes so there is no persistent transfer archive.
-        with sp.Popen(remote('--pack',prev,h),stdout=sp.PIPE) as producer:
+        with sp.Popen(remote('--pack',start,h),stdout=sp.PIPE) as producer:
             try:
                 sp.run(command(repo,'index-pack','--stdin'),stdin=producer.stdout,env=ENV,check=True)
             finally:
