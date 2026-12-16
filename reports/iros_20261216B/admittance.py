@@ -6,7 +6,7 @@ import math
 class YieldXY(s.Surge):
     def __init__(self,c):
         super().__init__(c)
-        self.offset=np.zeros(2)
+        self.adm_xy=np.zeros(2)
         self.force0=np.zeros(2)
         self.ref_xy=np.zeros(2)
         self.peak_mm=np.zeros(2)
@@ -31,14 +31,14 @@ class YieldXY(s.Surge):
         ret=super().goal(phase,xy,yaw,theta,goal)
         aim=self.ref_xy if phase=='open' else np.zeros(2)
         gain=.002/self.c['response'][3]
-        u=gain*(aim-self.offset)
-        self.offset+=u/max(1.,np.linalg.norm(u)/.08)
-        self.peak_mm=np.maximum(self.peak_mm,abs(self.offset))
+        u=gain*(aim-self.adm_xy)
+        self.adm_xy+=u/max(1.,np.linalg.norm(u)/.08)
+        self.peak_mm=np.maximum(self.peak_mm,abs(self.adm_xy))
         return ret
     def tweak(self,phase,p,R,a):
         # Replace the earlier one-dimensional surge term.
         p,R=Compliant.tweak(self,phase,p,R,a)
-        if phase in ('open','hold') and self.offset.any():p=p+.001*np.r_[self.offset,0.]
+        if phase in ('open','hold') and self.adm_xy.any():p=p+.001*np.r_[self.adm_xy,0.]
         return p,R
     def finalize(self,r,flag):
         r=super().finalize(r,flag)
@@ -52,7 +52,7 @@ def panel():
         return alter(parent('push25',k,p)['case'],'xy%02d'%i,'whole','depth',generation='guarded',surge='xy',response=list(knobs[i]))
     return [case(i,615,'reverse')for i in range(len(knobs))],case
 def run():
-    s.OUT=ROOT/'extra/admittance'
+    s.OUT=ROOT/'extra/admittance_v2'
     s.Surge=YieldXY
     jobs,make=panel()
     s.boot(YieldXY)
